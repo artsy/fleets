@@ -22,7 +22,10 @@ We took small PRs that are easy to review.
 **[Minions at Stripe](https://stripe.dev/blog/minions-stripes-one-shot-end-to-end-coding-agents)**
 showed unattended agents producing PRs that humans review, with deterministic
 steps around the agent. We took the name "minion" and the idea that code, not
-the agent, decides what happens next.
+the agent, decides what happens next. Their
+[integration evals](https://stripe.dev/blog/stripe-integration-evals-methodology)
+shaped ours: paired runs with one thing changed, criteria graded one at a
+time, and a strict pass rate next to the average.
 
 **[Sourcegraph Batch Changes](https://sourcegraph.com/docs/batch-changes)**
 put a whole multi-repo change in one declarative spec and track every PR it

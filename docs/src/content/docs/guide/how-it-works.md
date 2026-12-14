@@ -107,3 +107,4 @@ blueprint:
 | Per-blueprint environment (tools, network, secrets) | Planned |
 | Screening untrusted input | Planned |
 | Auto-merge by blast radius | Planned |
+| Evals (`fleets eval`) | Planned |
