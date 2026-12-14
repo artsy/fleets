@@ -1,0 +1,61 @@
+# Writing a blueprint
+
+A blueprint is a list of steps. Code finds the work and checks the result; an
+agent only does the change in between; the last step is the only one that
+writes.
+
+## Step kinds
+
+| Kind       | What it does                                              | Model involved |
+| ---------- | --------------------------------------------------------- | -------------- |
+| `run:`     | Runs a command exactly as written                         | No             |
+| `agent:`   | An AI agent does work, from a `skill` or an `instruction` | Yes            |
+| `publish:` | Writes the result: `pr`, `report`, `comment` or `issue`   | No             |
+
+## Example
+
+```yaml
+# blueprints/graphql-deprecations/blueprint.yml
+blueprint: graphql-deprecations
+description: Migrate queries off deprecated GraphQL fields.
+output: pr
+steps:
+  - run: node scripts/find-deprecated-fields.js --json
+    as: locations
+  - agent:
+      instruction: >
+        Rewrite each location to use the replacement field named in the
+        deprecation reason. Change nothing else.
+      input: locations
+      max_files: 10
+  - run: yarn relay && yarn type-check && yarn jest --findRelatedTests {changed}
+    retry_agent: 2
+  - publish: pr
+```
+
+## The rules
+
+`fleets validate` refuses a blueprint that breaks any of these:
+
+1. Exactly one `publish:` step, and it is last. Its kind matches `output`.
+2. An `agent:` step never comes first: a `run:` step finds the work.
+3. The step before `publish:` is a `run:` step that checks the result.
+4. `retry_agent` only follows an agent step, and never exceeds the policy's
+   `max_retry_rounds`.
+
+## Tips
+
+- **Make the finder precise.** The tighter the first `run:` step, the smaller
+  and more reviewable the agent's change.
+- **Cap the work.** Use `max_files` so one PR stays easy to review.
+- **Check what matters.** The last `run:` step is what makes a PR trustworthy:
+  type-check, lint and the tests related to the change at minimum.
+- **Reports first.** A blueprint with `output: report` needs no write access and
+  is the safest way to try a new idea.
+
+## Where blueprints live
+
+- Your own: `blueprints/<name>/blueprint.yml` (or `blueprints/<name>.yml`),
+  referenced by name.
+- Built-in: shipped with the package, referenced as `fleets/<name>`. See
+  [Built-in blueprints](/reference/blueprints).

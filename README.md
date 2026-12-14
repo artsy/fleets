@@ -21,7 +21,7 @@ only then open a PR or post a report.
 | Job       | A blueprint aimed at a fleet, with a trigger and limits                                    |
 | Policy    | Org-wide limits every job inherits                                                         |
 
-See [docs/concepts.md](docs/concepts.md) for the rules behind each.
+See the [docs](docs/guide/concepts.md) for the rules behind each. Run `yarn docs:dev` to browse them locally.
 
 ## The one rule
 

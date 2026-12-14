@@ -1,0 +1,96 @@
+# Getting started
+
+fleets runs from a **private** config repo, so run logs and state stay private.
+Your organisation's GitHub App, installed on the repos you want, is what opens
+PRs.
+
+::: warning Early
+The config format, validation and planning work today. Running minions uses
+[GitHub Agentic Workflows](https://github.github.io/gh-aw/) templates that are
+still drafts.
+:::
+
+## Setting up with an agent
+
+If you use a coding agent (Claude Code, Codex, Cursor, OpenCode or similar),
+paste this into it from an empty private repo:
+
+```text
+Set up @artsy/fleets in this repository. Follow
+https://github.com/artsy/fleets/blob/main/docs/guide/getting-started.md
+
+1. Run `npx @artsy/fleets init` here. If a fleets.yml already exists, stop
+   and tell me.
+2. Run `npx @artsy/fleets validate` and fix anything it reports.
+3. Keep every job in dry run (`dry_run: true`). Do not change policy.yml.
+4. Tell me which GitHub topic marks the pilot fleet (fleets-pilot by default)
+   and that I need to add it to two or three repos, and to install our
+   GitHub App on them with read-only permissions.
+5. Open a PR with the result. Do not merge it, and do not create any
+   tokens, secrets or GitHub Apps yourself.
+```
+
+The agent does the file work; creating the GitHub App, granting permissions and
+adding secrets stay with a person.
+
+## 1. Create the config
+
+In an empty private repo:
+
+```sh
+npx @artsy/fleets init
+```
+
+This writes:
+
+```
+fleets.yml              # groups of repos
+policy.yml              # org-wide limits
+jobs/
+  repo-health.yml       # a weekly read-only report
+  weekly-cleanup.yml    # dead-code PRs, dry run first
+.github/workflows/
+  orchestrator.md       # gh-aw: picks repos, dispatches minions
+  minion.md             # gh-aw: runs one blueprint on one repo
+```
+
+## 2. Check it
+
+```sh
+npx @artsy/fleets validate
+```
+
+```
+✓ 3 fleets, 2 blueprints, 2 jobs
+```
+
+## 3. Preview a job
+
+List the repos your app is installed on as JSON, then:
+
+```sh
+npx @artsy/fleets plan repo-health --repos repos.json
+```
+
+```
+Job repo-health: blueprint fleets/repo-health on fleet pilot (2 repos)
+  run   artsy/force (dry-run)
+  skip  artsy/volt: repo paused
+```
+
+Nothing runs; it shows what would.
+
+## 4. Pick your pilot repos
+
+The starter `pilot` fleet matches repos with the GitHub topic `fleets-pilot`.
+Add that topic to two or three repos to start.
+
+## 5. Install the app read-only
+
+Install your GitHub App on the pilot repos with read permissions only. Grant
+write access when a job leaves dry run.
+
+## Next
+
+- [Concepts](./concepts) explains fleets, blueprints, minions, jobs and policy.
+- [Writing a blueprint](./blueprints) shows how to add your own.

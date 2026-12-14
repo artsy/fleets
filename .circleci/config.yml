@@ -33,6 +33,12 @@ workflows:
           yarn-run: build
           version: "22.23.4"
 
+      - node/run:
+          name: docs
+          pkg-manager: yarn-berry
+          yarn-run: docs:build
+          version: "22.23.4"
+
       # While package.json says "private": true, auto tags and writes the
       # changelog but does not publish to npm.
       - auto/publish:
