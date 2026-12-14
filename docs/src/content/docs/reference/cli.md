@@ -1,4 +1,6 @@
-# CLI
+---
+title: CLI
+---
 
 ```sh
 npx @artsy/fleets <command>
@@ -14,7 +16,7 @@ current folder). Refuses if `dir` already has a `fleets.yml`.
 Loads `fleets.yml`, `policy.yml`, `jobs/` and `blueprints/`, then checks:
 
 - every file against its schema
-- every blueprint against the [blueprint rules](/guide/blueprints#the-rules)
+- every blueprint against the [blueprint rules](/fleets/guide/blueprints/#the-rules)
 - every job's blueprint and fleet exist
 - no job's limits exceed policy
 

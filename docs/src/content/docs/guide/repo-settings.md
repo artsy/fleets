@@ -1,4 +1,6 @@
-# Repo settings
+---
+title: Repo settings
+---
 
 Any target repo can add a `.duchamp.yml` at its root. It is optional: without
 it, the repo follows the fleets and jobs it matches.

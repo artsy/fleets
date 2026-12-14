@@ -1,10 +1,13 @@
-# Getting started
+---
+title: Getting started
+description: Set up fleets in a private config repo, by hand or with a coding agent.
+---
 
 fleets runs from a **private** config repo, so run logs and state stay private.
 Your organisation's GitHub App, installed on the repos you want, is what opens
 PRs.
 
-::: warning Early
+:::caution[Early]
 The config format, validation and planning work today. Running minions uses
 [GitHub Agentic Workflows](https://github.github.io/gh-aw/) templates that are
 still drafts.
@@ -17,7 +20,7 @@ paste this into it from an empty private repo:
 
 ```text
 Set up @artsy/fleets in this repository. Follow
-https://github.com/artsy/fleets/blob/main/docs/guide/getting-started.md
+https://github.com/artsy/fleets/blob/main/docs/src/content/docs/guide/getting-started.md
 
 1. Run `npx @artsy/fleets init` here. If a fleets.yml already exists, stop
    and tell me.
@@ -92,5 +95,5 @@ write access when a job leaves dry run.
 
 ## Next
 
-- [Concepts](./concepts) explains fleets, blueprints, minions, jobs and policy.
-- [Writing a blueprint](./blueprints) shows how to add your own.
+- [Concepts](/fleets/guide/concepts/) explains fleets, blueprints, minions, jobs and policy.
+- [Writing a blueprint](/fleets/guide/blueprints/) shows how to add your own.

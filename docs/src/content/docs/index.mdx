@@ -1,0 +1,39 @@
+---
+title: fleets
+description: Make org-wide changes cheaper. Hire agents to roll out the same change across many repos.
+template: splash
+hero:
+  title: Make org-wide changes cheaper
+  tagline: Hire agents to roll out the same change across many repos.
+  image:
+    file: ../../assets/icon.svg
+    alt: A fleets minion
+  actions:
+    - text: Get started
+      link: /fleets/guide/getting-started/
+      icon: right-arrow
+    - text: Philosophy
+      link: /fleets/guide/philosophy/
+      variant: minimal
+---
+
+import { Card, CardGrid } from "@astrojs/starlight/components"
+
+<CardGrid>
+  <Card title="🚢 Fleets">
+    Groups of repos chosen by rules (topics, language) or by the repo opting
+    in. No hand-kept lists.
+  </Card>
+  <Card title="📐 Blueprints">
+    Reusable recipes: code finds the work, an agent makes the change, code
+    checks it, and only the last step writes.
+  </Card>
+  <Card title="🛠️ Minions">
+    Workers that run a blueprint on one repo, in dry run first, within
+    org-wide limits.
+  </Card>
+  <Card title="🛡️ Policy">
+    Open-PR limits, dry-run periods and auto-pause below a merge rate keep the
+    volume trustworthy.
+  </Card>
+</CardGrid>

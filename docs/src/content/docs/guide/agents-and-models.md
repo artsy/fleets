@@ -1,4 +1,6 @@
-# Agents and models
+---
+title: Agents and models
+---
 
 fleets is model-agnostic and agent-agnostic. Blueprints describe the work;
 which agent tool runs the `agent:` steps, and with which model, is a setting.
