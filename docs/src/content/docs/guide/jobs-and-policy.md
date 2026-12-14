@@ -50,6 +50,7 @@ policy:
 | `min_merge_rate`                | 0.5     | Below this, the job pauses itself                    |
 | `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
 | `agent`                         | none    | Default agent tool and model. See [Agents and models](/fleets/guide/agents-and-models/) |
+| `auto_merge.max` (planned)      | `off`   | Highest risk fleets may merge on its own: `off`, `low` or `medium`. See [Security](/fleets/guide/security/#merging-follows-the-blast-radius) |
 
 ## How a run is planned
 

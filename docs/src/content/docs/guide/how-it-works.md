@@ -27,7 +27,7 @@ flowchart TB
   M -- live --> PR["duchamp[bot] opens the PR"]
   R --> X
   PR --> X
-  X --> W["Owners merge, close or reply; answers go to memory"]
+  X --> W["Merged by owners, or by fleets if low risk; answers go to memory"]
 ```
 
 1. **Plan.** The orchestrator validates the config, lists the repos the
@@ -40,7 +40,9 @@ flowchart TB
    [Philosophy](/fleets/guide/philosophy/#1-code-decides-ai-does)).
 3. **Publish.** Only if every check passed, and only in live mode, the
    `publish:` step opens one PR as `duchamp[bot]`. In dry run it writes a
-   report instead.
+   report instead. If the repo opted in and code rates the PR's blast radius
+   low enough, fleets merges it once CI passes; otherwise it waits for a
+   person ([details](/fleets/guide/security/#merging-follows-the-blast-radius)).
 4. **Remember.** Every outcome lands in the job's overview and in memory:
    what was opened, skipped or failed, and later what was merged, closed or
    answered.
@@ -103,3 +105,5 @@ blueprint:
 | State store, memory and job overview | Planned |
 | Replies in the PR | Planned |
 | Per-blueprint environment (tools, network, secrets) | Planned |
+| Screening untrusted input | Planned |
+| Auto-merge by blast radius | Planned |
