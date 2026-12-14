@@ -8,7 +8,9 @@
 </p>
 
 <p align="center">
-  <a href="https://circleci.com/gh/artsy/fleets"><img src="https://circleci.com/gh/artsy/fleets.svg?style=shield" alt="CircleCI"></a>
+  <!-- CircleCI badge: add back when the repo is public (private projects need a status token):
+  <a href="https://app.circleci.com/pipelines/github/artsy/fleets"><img src="https://circleci.com/gh/artsy/fleets.svg?style=shield" alt="CircleCI"></a>
+  -->
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFBC00" alt="MIT license"></a>
 </p>
 
@@ -25,7 +27,7 @@ only then open a PR or post a report. Any agent tool, any model.
   are still drafts.
 - **Docs:** [`docs/`](docs/guide/getting-started.md) (VitePress; `yarn docs:dev`)
 - **Package:** `@artsy/fleets` (not yet published to npm)
-- **CI:** [CircleCI](https://circleci.com/gh/artsy/fleets): type-check, lint,
+- **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets): type-check, lint,
   tests, build and docs build on every PR
 - **Releases:** merging a PR with a `Version:` label to `main` tags a release
   ([auto](https://intuit.github.io/auto/))
