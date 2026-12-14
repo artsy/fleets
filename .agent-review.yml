@@ -1,0 +1,18 @@
+context: |
+  @artsy/fleets rolls out the same change across many repos. Fleets are groups
+  of repos, blueprints are run: (code), agent: (AI) and publish: steps, minions
+  run a blueprint on one repo, jobs aim a blueprint at a fleet.
+  TypeScript on Node 22, yarn 4, zod schemas, Jest, Biome. CircleCI already runs
+  type-check, lint, tests and build, so don't comment on formatting or types.
+
+focus_areas:
+  - "Blueprint rules in src/blueprints/validate.ts are the safety core: flag any change that lets an agent step come first, lets something other than the last step write, or weakens the run-step check before publish. Don't flag refactors that keep these rules."
+  - "Policy must only tighten, never loosen: flag a job-level setting that can exceed a policy limit (open PRs, retry rounds) or bypass dry run."
+  - "Planning in src/policy and fleet resolution in src/fleets should stay pure functions with inputs passed in; flag new network, file system or clock access there."
+  - "Schema changes in src/config/schema.ts change the config format users write: flag them unless docs/ and templates/ change in the same PR and the PR has a Version label for a breaking change."
+  - "New behaviour needs a test in test/. Flag logic changes in src/ without one."
+
+ignore_paths:
+  - ".yarn/**"
+  - "yarn.lock"
+  - "CHANGELOG.md"
