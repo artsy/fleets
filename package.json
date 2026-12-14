@@ -4,13 +4,11 @@
   "description": "Roll out the same change across many repos: fleets of repos, blueprints of deterministic and agent steps, minions that run them.",
   "license": "MIT",
   "private": true,
-  "packageManager": "yarn@1.22.22",
+  "packageManager": "yarn@4.18.1",
   "engines": {
     "node": ">=22"
   },
-  "bin": {
-    "fleets": "dist/cli/index.js"
-  },
+  "bin": "dist/cli/index.js",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "files": [

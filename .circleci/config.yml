@@ -1,7 +1,7 @@
 version: 2.1
 
-# Same setup as artsy/palette: the circleci/node orb pinned to Node 22 for
-# checks, and the artsy/auto orb for releases driven by Version labels on PRs.
+# The circleci/node orb pinned to Node 22 with yarn 4 (as in artsy/palette-mobile)
+# for checks, and the artsy/auto orb for releases driven by Version labels on PRs.
 orbs:
   auto: artsy/auto@3.0.0
   node: circleci/node@6.3.0
@@ -11,25 +11,25 @@ workflows:
     jobs:
       - node/run:
           name: type-check
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: type-check
           version: "22.23.4"
 
       - node/run:
           name: lint
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: lint
           version: "22.23.4"
 
       - node/run:
           name: test
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: test
           version: "22.23.4"
 
       - node/run:
           name: build
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: build
           version: "22.23.4"
 
