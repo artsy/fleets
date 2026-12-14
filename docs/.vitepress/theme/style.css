@@ -1,0 +1,65 @@
+/*
+ * fleets theme, from the logo: navy #081A40 and yellow #FFBC00.
+ * Navy carries text and links in light mode; yellow is the accent and the
+ * main button. In dark mode the page turns navy and links turn yellow.
+ */
+
+:root {
+  --fleets-navy: #081a40;
+  --fleets-navy-2: #0b2563;
+  --fleets-navy-3: #1d3a85;
+  --fleets-yellow: #ffbc00;
+  --fleets-yellow-2: #fcc63a;
+  --fleets-yellow-soft: rgba(251, 184, 1, 0.16);
+
+  --vp-c-brand-1: var(--fleets-navy);
+  --vp-c-brand-2: var(--fleets-navy-2);
+  --vp-c-brand-3: var(--fleets-navy-3);
+  --vp-c-brand-soft: var(--fleets-yellow-soft);
+
+  --vp-button-brand-bg: var(--fleets-yellow);
+  --vp-button-brand-text: var(--fleets-navy);
+  --vp-button-brand-border: transparent;
+  --vp-button-brand-hover-bg: var(--fleets-yellow-2);
+  --vp-button-brand-hover-text: var(--fleets-navy);
+  --vp-button-brand-hover-border: transparent;
+  --vp-button-brand-active-bg: var(--fleets-yellow-2);
+  --vp-button-brand-active-text: var(--fleets-navy);
+
+  --vp-home-hero-name-color: var(--fleets-navy);
+  --vp-home-hero-image-background-image: radial-gradient(
+    circle,
+    var(--fleets-yellow-soft) 0%,
+    transparent 70%
+  );
+  --vp-home-hero-image-filter: blur(56px);
+
+  --vp-custom-block-tip-border: var(--fleets-yellow);
+  --vp-custom-block-tip-bg: var(--fleets-yellow-soft);
+}
+
+.dark {
+  --vp-c-bg: #020d29;
+  --vp-c-bg-alt: #011033;
+  --vp-c-bg-elv: #06173f;
+  --vp-c-bg-soft: #0a1c48;
+
+  --vp-c-brand-1: var(--fleets-yellow);
+  --vp-c-brand-2: var(--fleets-yellow-2);
+  --vp-c-brand-3: #e0a400;
+  --vp-c-brand-soft: rgba(251, 184, 1, 0.14);
+
+  --vp-home-hero-name-color: var(--fleets-yellow);
+}
+
+/* Rounded, bold headings to echo the logo's lettering. */
+.vp-doc h1,
+.vp-doc h2,
+.VPHero .name {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.VPFeature {
+  border-top: 3px solid var(--fleets-yellow);
+}

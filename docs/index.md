@@ -5,6 +5,9 @@ hero:
   name: fleets
   text: Make org-wide changes cheaper
   tagline: Roll out the same change across many repos in days, not weeks.
+  image:
+    src: /icon.svg
+    alt: A fleets minion
   actions:
     - theme: brand
       text: Get started
