@@ -57,12 +57,21 @@ blueprints/     built-in blueprints, referenced as fleets/<name>
 templates/      starter config and gh-aw workflows copied by `fleets init`
 ```
 
+## Versioning
+
+`@artsy/fleets` stays on 0.x until the config format is stable: a minor bump
+may break things, a patch never does. Releases use
+[auto](https://intuit.github.io/auto/) with Artsy's shared labels: put
+`Version: Patch`, `Version: Minor` or `Version: Major` on a PR, and merging it
+to `main` tags the release and updates the changelog. The package is not
+published to npm while `package.json` has `"private": true`.
+
 ## Development
 
 ```sh
 yarn install
 yarn test
-yarn typecheck
+yarn type-check
 yarn lint
 yarn fleets validate --config templates/config
 ```

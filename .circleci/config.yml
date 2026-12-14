@@ -1,0 +1,48 @@
+version: 2.1
+
+# Same setup as Artsy's other npm packages (e.g. artsy/cohesion): the yarn orb
+# for checks, the auto orb for releases driven by Version labels on PRs.
+orbs:
+  yarn: artsy/yarn@6.5.0
+  auto: artsy/auto@3.0.0
+
+only_main: &only_main
+  filters:
+    branches:
+      only: main
+
+workflows:
+  build_and_verify:
+    jobs:
+      - yarn/workflow-queue
+      - yarn/update-cache:
+          requires:
+            - yarn/workflow-queue
+      - yarn/type-check:
+          requires:
+            - yarn/workflow-queue
+      - yarn/jest:
+          args: --runInBand
+          requires:
+            - yarn/workflow-queue
+      - yarn/run:
+          name: lint
+          script: lint
+          requires:
+            - yarn/workflow-queue
+      - yarn/run:
+          name: build
+          script: build
+          requires:
+            - yarn/workflow-queue
+      # While package.json says "private": true, auto tags and writes the
+      # changelog but does not publish to npm.
+      - auto/publish:
+          <<: *only_main
+          context: npm-deploy
+          requires:
+            - yarn/update-cache
+            - yarn/type-check
+            - yarn/jest
+            - lint
+            - build
