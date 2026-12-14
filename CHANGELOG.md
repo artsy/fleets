@@ -1,3 +1,24 @@
+# v0.2.2 (Mon Dec 14 2026)
+
+#### 🐛  Bug Fix
+
+- Add AGENTS.md and agent skills [#6](https://github.com/artsy/fleets/pull/6) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 🏠  Internal
+
+- Enable Duchamp AI PR review [#4](https://github.com/artsy/fleets/pull/4) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 📝  Documentation
+
+- Add a VitePress documentation site [#5](https://github.com/artsy/fleets/pull/5) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.2.1 (Mon Dec 14 2026)
 
 #### 🐛  Bug Fix
