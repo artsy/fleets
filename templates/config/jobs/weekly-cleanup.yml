@@ -1,0 +1,9 @@
+job: weekly-cleanup
+blueprint: fleets/dead-code
+fleet: pilot
+trigger:
+  schedule: "weekly on tuesday"
+limits:
+  open_prs_per_repo: 1
+  max_files: 10
+dry_run: true

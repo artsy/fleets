@@ -1,0 +1,22 @@
+blueprint: dead-code
+description: >
+  Remove unused exports and files that knip reports, after checking nothing
+  uses them dynamically. Opens at most one PR per repo, and only when
+  type-check, lint and related tests pass.
+output: pr
+steps:
+  - run: npx knip --reporter json
+    as: candidates
+  - run: fleets-filter rejected candidates
+    as: candidates
+  - agent:
+      instruction: >
+        Remove these unused exports and files. Before removing each one,
+        search for dynamic uses (string imports, reflection, config). Only
+        delete code; never add or rewrite it.
+      input: candidates
+      max_files: 10
+  - run: fleets-check removals-only
+  - run: "{repo.verify.typecheck} && {repo.verify.lint} && {repo.verify.test}"
+    retry_agent: 2
+  - publish: pr
