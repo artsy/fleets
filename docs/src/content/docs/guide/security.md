@@ -18,6 +18,25 @@ Run logs show what minions read: code, errors, findings. Keep the config repo,
 and with it the runs, private. If you publish your config, select repos by
 rules (topics, language), never by listing private repo names.
 
+## Every minion gets its own scope
+
+A minion works on one repo for one job, in a fresh environment of its own,
+and is thrown away when it finishes. Nothing is shared between minions: no
+context, no checkout, no credentials.
+
+- **Its own scope.** The agent sees one repo, one blueprint and that job's
+  memory for that repo. It can't read other repos or other jobs' runs, so a
+  manipulated agent can't reach past the one change it was given.
+- **Its own environment.** Each blueprint says what its minions need: tools,
+  network access, read-only secrets (planned). A dependency upgrade can reach
+  the package registry; a dead-code cleanup needs no network at all.
+- **Its own token.** The write token is minted per run, limited to the
+  target repo, and given only to the `publish:` step (planned, with the
+  GitHub App).
+
+A focused context also makes better changes: the agent isn't sharing its
+attention, or its mistakes, with a dozen other repos.
+
 ## Least privilege
 
 - Start the GitHub App with read permissions; add write when a job leaves dry
