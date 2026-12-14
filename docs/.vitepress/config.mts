@@ -5,7 +5,21 @@ export default defineConfig({
   description:
     "Roll out the same change across many repos: fleets, blueprints, minions.",
   cleanUrls: true,
+  head: [
+    ["link", { rel: "icon", type: "image/svg+xml", href: "/icon.svg" }],
+    [
+      "link",
+      { rel: "alternate icon", type: "image/png", href: "/favicon.png" },
+    ],
+    ["meta", { name: "theme-color", content: "#081A40" }],
+  ],
   themeConfig: {
+    logo: {
+      light: "/logo.svg",
+      dark: "/logo-dark.svg",
+      alt: "fleets",
+    },
+    siteTitle: false,
     nav: [
       { text: "Guide", link: "/guide/getting-started" },
       { text: "Reference", link: "/reference/cli" },
