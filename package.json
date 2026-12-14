@@ -23,7 +23,10 @@
     "test": "jest",
     "lint": "biome check .",
     "release": "auto shipit",
-    "fleets": "ts-node src/cli/index.ts"
+    "fleets": "ts-node src/cli/index.ts",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "vitepress build docs",
+    "docs:preview": "vitepress preview docs"
   },
   "dependencies": {
     "js-yaml": "^4.1.1",
@@ -39,7 +42,8 @@
     "jest": "^30.2.0",
     "ts-jest": "^29.4.6",
     "ts-node": "10.9.2",
-    "typescript": "5.9.2"
+    "typescript": "5.9.2",
+    "vitepress": "^1.6.4"
   },
   "repository": "https://github.com/artsy/fleets",
   "publishConfig": {
