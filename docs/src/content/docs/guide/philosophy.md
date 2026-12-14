@@ -56,8 +56,10 @@ blueprint should produce a report, not a PR.
 fleets proposes; repo owners decide.
 
 - Repos opt in, and can pause or tune any job from their own `.duchamp.yml`.
-- Every change arrives as a normal PR, reviewed and merged by the repo's
-  owners.
+- Every change arrives as a normal PR. Owners decide how much to trust it:
+  review everything, or let fleets merge small, low-risk changes on its own
+  ([merging follows the blast radius](/fleets/guide/security/#merging-follows-the-blast-radius),
+  planned).
 - New jobs start in dry run, PRs stay small (`max_files`, one open PR per job
   per repo), and a job pauses itself when its merge rate drops below policy.
   A bot that opens PRs people ignore is worse than no bot.
@@ -125,7 +127,8 @@ where no code can say whether the change worked.
 
 ## What fleets is not
 
-- **Not auto-merge.** Humans own the merge.
+- **Not unchecked auto-merge.** fleets merges only what code rates low risk,
+  in repos that opted in. Everything else waits for a person.
 - **Not a replacement for CI.** Each repo's own checks still run on every PR.
 - **Not a hosted service.** You run it, with your own app and keys.
 - **Not a volume machine.** Fewer PRs that get merged beat many that don't.
