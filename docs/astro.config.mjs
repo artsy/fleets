@@ -35,6 +35,7 @@ export default defineConfig({
             { label: "Getting started", slug: "guide/getting-started" },
             { label: "Philosophy", slug: "guide/philosophy" },
             { label: "Concepts", slug: "guide/concepts" },
+            { label: "How it works", slug: "guide/how-it-works" },
             { label: "Writing a blueprint", slug: "guide/blueprints" },
             { label: "Jobs and policy", slug: "guide/jobs-and-policy" },
             { label: "Agents and models", slug: "guide/agents-and-models" },
