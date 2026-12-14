@@ -25,11 +25,9 @@ only then open a PR or post a report. Any agent tool, any model.
 
 ## Meta
 
-- **State:** in development (0.x)
-- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/)
-- **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets)
+- **State:** development
+- **Website:** [artsy.github.io/fleets](https://artsy.github.io/fleets/)
 - **Point people:** [@MounirDhahri](https://github.com/MounirDhahri)
-- **For agents:** [`AGENTS.md`](AGENTS.md)
 
 ## Concepts
 
