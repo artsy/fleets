@@ -187,3 +187,79 @@
     transform: none;
   }
 }
+
+/* ---------- Diagrams ---------- */
+/*
+ * Mermaid inlines its own styles per diagram (scoped by id), so these need
+ * !important to win. Light: navy outlines on white and soft yellow groups.
+ * Dark: yellow outlines on navy.
+ */
+pre.mermaid {
+  background: transparent;
+}
+pre.mermaid svg :is(.node rect, .node polygon, .node circle, .node path) {
+  fill: #ffffff !important;
+  stroke: var(--fleets-navy) !important;
+  stroke-width: 1.5px !important;
+  rx: 8px;
+}
+pre.mermaid svg .cluster rect {
+  fill: #fff6d6 !important;
+  stroke: var(--fleets-yellow) !important;
+  stroke-width: 1.5px !important;
+  rx: 10px;
+}
+pre.mermaid svg :is(.flowchart-link, .edgePath .path) {
+  stroke: var(--fleets-navy) !important;
+  stroke-width: 1.5px !important;
+}
+pre.mermaid svg :is(marker path, .arrowheadPath) {
+  fill: var(--fleets-navy) !important;
+  stroke: var(--fleets-navy) !important;
+}
+pre.mermaid svg :is(.nodeLabel, .cluster-label, .label, text) {
+  color: var(--fleets-navy) !important;
+  fill: var(--fleets-navy) !important;
+}
+pre.mermaid svg :is(.edgeLabel, .edgeLabel rect, .labelBkg) {
+  background-color: #ffffff !important;
+  fill: #ffffff !important;
+}
+
+:root:not([data-theme="light"])
+  pre.mermaid
+  svg
+  :is(.node rect, .node polygon, .node circle, .node path) {
+  fill: #020d29 !important;
+  stroke: var(--fleets-yellow) !important;
+}
+:root:not([data-theme="light"]) pre.mermaid svg .cluster rect {
+  fill: #0b1d4a !important;
+}
+:root:not([data-theme="light"])
+  pre.mermaid
+  svg
+  :is(.flowchart-link, .edgePath .path) {
+  stroke: var(--fleets-yellow-2) !important;
+}
+:root:not([data-theme="light"])
+  pre.mermaid
+  svg
+  :is(marker path, .arrowheadPath) {
+  fill: var(--fleets-yellow-2) !important;
+  stroke: var(--fleets-yellow-2) !important;
+}
+:root:not([data-theme="light"])
+  pre.mermaid
+  svg
+  :is(.nodeLabel, .cluster-label, .label, text) {
+  color: #ffffff !important;
+  fill: #ffffff !important;
+}
+:root:not([data-theme="light"])
+  pre.mermaid
+  svg
+  :is(.edgeLabel, .edgeLabel rect, .labelBkg) {
+  background-color: #020d29 !important;
+  fill: #020d29 !important;
+}

@@ -33,7 +33,9 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.astro"],
+      "includes": [
+        "**/*.astro"
+      ],
       "linter": {
         "rules": {
           "correctness": {
@@ -44,11 +46,16 @@
       }
     },
     {
-      "includes": ["docs/src/styles/**"],
+      "includes": [
+        "docs/src/styles/**"
+      ],
       "linter": {
         "rules": {
           "style": {
             "noDescendingSpecificity": "off"
+          },
+          "complexity": {
+            "noImportantStyles": "off"
           }
         }
       }
