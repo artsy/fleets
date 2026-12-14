@@ -1,0 +1,7 @@
+# Org-wide limits every job inherits. Jobs can tighten these, never loosen them.
+policy:
+  dry_run_days: 14
+  max_open_prs_per_job_per_repo: 1
+  max_retry_rounds: 2
+  min_merge_rate: 0.5
+  min_prs_before_auto_pause: 10

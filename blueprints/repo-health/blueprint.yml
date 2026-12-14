@@ -1,0 +1,16 @@
+blueprint: repo-health
+description: >
+  A short weekly health note for one repo: open Sentry issues, CI duration,
+  outdated dependencies and long-open PRs. Read-only; nothing is written to
+  the repo.
+output: report
+steps:
+  - run: fleets-collect sentry-top-issues ci-duration outdated-deps stale-prs
+    as: facts
+  - agent:
+      instruction: >
+        Write a health note of at most five lines from these facts only.
+        Do not add numbers, causes or advice that the facts do not contain.
+      input: facts
+  - run: fleets-check report-uses-only-facts
+  - publish: report

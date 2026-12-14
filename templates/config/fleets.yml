@@ -1,0 +1,14 @@
+# Fleets are groups of repos, chosen by rules. A repo can also join a fleet
+# from its own .duchamp.yml (fleets: [frontend]). Avoid listing private repo
+# names here if this config ever becomes public.
+fleets:
+  pilot:
+    match:
+      topics: [fleets-pilot]
+  frontend:
+    match:
+      topics: [web]
+      languages: [TypeScript]
+  everything:
+    match:
+      all: true

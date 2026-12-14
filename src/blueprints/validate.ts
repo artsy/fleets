@@ -1,0 +1,81 @@
+import type { Config } from "../config/load"
+import type { Blueprint, Policy, Step } from "../config/schema"
+
+export type StepKind = "run" | "agent" | "publish"
+
+export function kindOf(step: Step): StepKind {
+  if ("agent" in step) return "agent"
+  if ("publish" in step) return "publish"
+  return "run"
+}
+
+/**
+ * The rules that make a blueprint trustworthy: code finds the work and checks
+ * the result, the agent only makes the change in between, and only the last
+ * step writes.
+ */
+export function blueprintProblems(bp: Blueprint, policy: Policy): string[] {
+  const problems: string[] = []
+  const kinds = bp.steps.map(kindOf)
+  const last = kinds.length - 1
+
+  const publishes = kinds.filter((k) => k === "publish").length
+  if (publishes !== 1 || kinds[last] !== "publish") {
+    problems.push("needs exactly one publish step, as the last step")
+  }
+  const publish = bp.steps[last]
+  if (publish && "publish" in publish && publish.publish !== bp.output) {
+    problems.push(
+      `publishes "${publish.publish}" but declares output "${bp.output}"`,
+    )
+  }
+
+  const firstAgent = kinds.indexOf("agent")
+  if (firstAgent === 0) {
+    problems.push("an agent step cannot come first: a run step finds the work")
+  }
+  if (firstAgent !== -1 && kinds[last - 1] !== "run") {
+    problems.push(
+      "the step before publish must be a run step that checks the result",
+    )
+  }
+
+  bp.steps.forEach((step, i) => {
+    if (!("retry_agent" in step) || step.retry_agent === undefined) return
+    if (firstAgent === -1 || i < firstAgent) {
+      problems.push(`step ${i + 1}: retry_agent needs an agent step before it`)
+    }
+    if (step.retry_agent > policy.max_retry_rounds) {
+      problems.push(
+        `step ${i + 1}: retry_agent ${step.retry_agent} exceeds policy max ${policy.max_retry_rounds}`,
+      )
+    }
+  })
+
+  return problems
+}
+
+/** Every problem in a loaded config, as `where: what` lines. Empty means valid. */
+export function configProblems(config: Config): string[] {
+  const problems: string[] = []
+  for (const [id, bp] of Object.entries(config.blueprints)) {
+    for (const p of blueprintProblems(bp, config.policy)) {
+      problems.push(`blueprint ${id}: ${p}`)
+    }
+  }
+  for (const job of Object.values(config.jobs)) {
+    if (!config.blueprints[job.blueprint]) {
+      problems.push(`job ${job.job}: unknown blueprint "${job.blueprint}"`)
+    }
+    if (!config.fleets[job.fleet]) {
+      problems.push(`job ${job.job}: unknown fleet "${job.fleet}"`)
+    }
+    const limit = job.limits.open_prs_per_repo
+    if (limit && limit > config.policy.max_open_prs_per_job_per_repo) {
+      problems.push(
+        `job ${job.job}: open_prs_per_repo ${limit} exceeds policy max ${config.policy.max_open_prs_per_job_per_repo}`,
+      )
+    }
+  }
+  return problems
+}
