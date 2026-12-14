@@ -1,0 +1,48 @@
+version: 2.1
+
+# Same setup as artsy/palette: the circleci/node orb pinned to Node 22 for
+# checks, and the artsy/auto orb for releases driven by Version labels on PRs.
+orbs:
+  auto: artsy/auto@3.0.0
+  node: circleci/node@6.3.0
+
+workflows:
+  build_and_verify:
+    jobs:
+      - node/run:
+          name: type-check
+          pkg-manager: yarn
+          yarn-run: type-check
+          version: "22.23.4"
+
+      - node/run:
+          name: lint
+          pkg-manager: yarn
+          yarn-run: lint
+          version: "22.23.4"
+
+      - node/run:
+          name: test
+          pkg-manager: yarn
+          yarn-run: test
+          version: "22.23.4"
+
+      - node/run:
+          name: build
+          pkg-manager: yarn
+          yarn-run: build
+          version: "22.23.4"
+
+      # While package.json says "private": true, auto tags and writes the
+      # changelog but does not publish to npm.
+      - auto/publish:
+          context: npm-deploy
+          filters:
+            branches:
+              only: main
+          node-version: "22.23.4"
+          requires:
+            - type-check
+            - lint
+            - test
+            - build
