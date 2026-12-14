@@ -25,19 +25,11 @@ only then open a PR or post a report. Any agent tool, any model.
 
 ## Meta
 
-- **State:** development (0.x). The config format, validation and planning
-  work; running minions uses
-  [GitHub Agentic Workflows](https://github.github.io/gh-aw/) templates that
-  are still drafts.
-- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/), source in [`docs/`](docs/src/content/docs/guide/getting-started.md) (Astro Starlight; `yarn docs:dev`). Start with the [philosophy](docs/src/content/docs/guide/philosophy.md); see [inspiration](docs/src/content/docs/guide/inspiration.md) for the work fleets learned from.
-- **Package:** `@artsy/fleets` (not yet published to npm)
-- **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets): type-check, lint,
-  tests, build and docs build on every PR
-- **Releases:** merging a PR with a `Version:` label to `main` tags a release
-  ([auto](https://intuit.github.io/auto/))
-- **Branch:** `main`
-- **Point people:** AI Enablement (Jira project AIE)
-- **For agents:** [`AGENTS.md`](AGENTS.md) and [`skills/`](skills)
+- **State:** in development (0.x)
+- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/)
+- **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets)
+- **Point people:** AI Enablement (Jira AIE)
+- **For agents:** [`AGENTS.md`](AGENTS.md)
 
 ## Concepts
 
