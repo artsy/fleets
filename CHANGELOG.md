@@ -1,3 +1,16 @@
+# v0.3.2 (Mon Dec 14 2026)
+
+#### 🐛  Bug Fix
+
+- Update the README version on every release [#18](https://github.com/artsy/fleets/pull/18) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.3.1 (Mon Dec 14 2026)
 
 #### 🐛  Bug Fix
