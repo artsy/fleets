@@ -25,7 +25,7 @@ only then open a PR or post a report. Any agent tool, any model.
   work; running minions uses
   [GitHub Agentic Workflows](https://github.github.io/gh-aw/) templates that
   are still drafts.
-- **Docs:** [`docs/`](docs/guide/getting-started.md) (VitePress; `yarn docs:dev`). Start with the [philosophy](docs/guide/philosophy.md).
+- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/), source in [`docs/`](docs/guide/getting-started.md) (VitePress; `yarn docs:dev`). Start with the [philosophy](docs/guide/philosophy.md).
 - **Package:** `@artsy/fleets` (not yet published to npm)
 - **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets): type-check, lint,
   tests, build and docs build on every PR

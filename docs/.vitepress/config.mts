@@ -6,12 +6,21 @@ export default withMermaid(
     title: "fleets",
     description:
       "Roll out the same change across many repos: fleets, blueprints, minions.",
+    // Served at https://artsy.github.io/fleets/ by GitHub Pages.
+    base: "/fleets/",
     cleanUrls: true,
     head: [
-      ["link", { rel: "icon", type: "image/svg+xml", href: "/icon.svg" }],
       [
         "link",
-        { rel: "alternate icon", type: "image/png", href: "/favicon.png" },
+        { rel: "icon", type: "image/svg+xml", href: "/fleets/icon.svg" },
+      ],
+      [
+        "link",
+        {
+          rel: "alternate icon",
+          type: "image/png",
+          href: "/fleets/favicon.png",
+        },
       ],
       ["meta", { name: "theme-color", content: "#081A40" }],
     ],
