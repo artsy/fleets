@@ -13,8 +13,8 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: Concepts
-      link: /guide/concepts
+      text: Philosophy
+      link: /guide/philosophy
 
 features:
   - title: Fleets
