@@ -64,8 +64,16 @@ export function configProblems(config: Config): string[] {
     }
   }
   for (const job of Object.values(config.jobs)) {
-    if (!config.blueprints[job.blueprint]) {
+    const bp = config.blueprints[job.blueprint]
+    if (!bp) {
       problems.push(`job ${job.job}: unknown blueprint "${job.blueprint}"`)
+    } else if (
+      bp.steps.some((s) => kindOf(s) === "agent") &&
+      !(job.agent?.harness ?? config.policy.agent.harness)
+    ) {
+      problems.push(
+        `job ${job.job}: blueprint has agent steps but no agent harness is set in the job or policy`,
+      )
     }
     if (!config.fleets[job.fleet]) {
       problems.push(`job ${job.job}: unknown fleet "${job.fleet}"`)

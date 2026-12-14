@@ -47,6 +47,8 @@ in this repo) passing.
   in `docs/` (VitePress).
 - Keep `src/policy` and `src/fleets` pure: inputs in, result out, no network,
   file system or clock access.
+- Stay model- and agent-agnostic: blueprints never name a tool or model;
+  those live in `policy.agent` and `job.agent` (`src/agents`).
 - New logic needs a test in `test/`.
 - A change to `src/config/schema.ts` changes what users write: update
   `docs/` and `templates/` in the same PR.

@@ -1,6 +1,9 @@
 ---
 
 # Draft: see the note in orchestrator.md.
+# Model-agnostic: the agent tool and model come from the job or policy
+# (inputs.harness, inputs.model). Map them to gh-aw's engine settings for the
+# engines you use; nothing here assumes one vendor.
 
 on:
 workflow_dispatch:
@@ -24,6 +27,8 @@ max: 1
 You are a minion working on one repository for one job.
 
 1. Read `jobs/${{ github.event.inputs.job }}.yml` and the blueprint it names.
+   Agent steps run with `${{ github.event.inputs.harness }}` and model
+   `${{ github.event.inputs.model }}` (if set).
 2. Follow the blueprint's steps in order. Run `run:` steps exactly as written,
    with no changes. Do the work of `agent:` steps yourself, within their
    instruction and limits.

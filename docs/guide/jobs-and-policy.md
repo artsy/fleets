@@ -25,6 +25,7 @@ dry_run: true
 | `trigger`   | `schedule: <when>`, `event: pull_request`, or `manual: true` |
 | `limits`    | Can tighten policy limits, never loosen them                 |
 | `dry_run`   | `true` (default): report what would change, open no PRs      |
+| `agent`     | Optional: agent tool and model for this job, over the policy default. See [Agents and models](./agents-and-models) |
 
 ## Policy
 
@@ -46,6 +47,7 @@ policy:
 | `max_retry_rounds`              | 2       | Cap on `retry_agent`                                 |
 | `min_merge_rate`                | 0.5     | Below this, the job pauses itself                    |
 | `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
+| `agent`                         | none    | Default agent tool and model. See [Agents and models](./agents-and-models) |
 
 ## How a run is planned
 

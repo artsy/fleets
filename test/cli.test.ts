@@ -56,6 +56,7 @@ describe("cli", () => {
     expect(out).toContain("run   artsy/force (dry-run)")
     expect(out).toContain("skip  artsy/volt: repo paused")
     expect(out).not.toContain("gravity")
+    expect(out).toContain("Agent: claude-code")
   })
 
   it("validate reports a job pointing at a missing blueprint", () => {

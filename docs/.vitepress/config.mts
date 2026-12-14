@@ -18,6 +18,7 @@ export default defineConfig({
           { text: "Concepts", link: "/guide/concepts" },
           { text: "Writing a blueprint", link: "/guide/blueprints" },
           { text: "Jobs and policy", link: "/guide/jobs-and-policy" },
+          { text: "Agents and models", link: "/guide/agents-and-models" },
           { text: "Repo settings", link: "/guide/repo-settings" },
           { text: "Security", link: "/guide/security" },
           { text: "Using with agents", link: "/guide/agents" },

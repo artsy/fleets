@@ -1,3 +1,4 @@
+export { describeAgent, resolveAgent, usesAgent } from "./agents/resolve"
 export {
   blueprintProblems,
   configProblems,
