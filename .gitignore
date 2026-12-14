@@ -3,3 +3,8 @@ dist/
 coverage/
 *.log
 .env
+
+# yarn 4
+.yarn/*
+!.yarn/releases
+.pnp.*

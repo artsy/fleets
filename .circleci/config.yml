@@ -11,25 +11,25 @@ workflows:
     jobs:
       - node/run:
           name: type-check
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: type-check
           version: "22.23.4"
 
       - node/run:
           name: lint
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: lint
           version: "22.23.4"
 
       - node/run:
           name: test
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: test
           version: "22.23.4"
 
       - node/run:
           name: build
-          pkg-manager: yarn
+          pkg-manager: yarn-berry
           yarn-run: build
           version: "22.23.4"
 
