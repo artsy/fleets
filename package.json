@@ -42,10 +42,12 @@
     "@types/node": "^24.3.1",
     "auto": "11.3.6",
     "jest": "^30.2.0",
+    "mermaid": "^12.4.1",
     "ts-jest": "^29.4.6",
     "ts-node": "10.9.2",
     "typescript": "5.9.2",
-    "vitepress": "^1.6.4"
+    "vitepress": "^1.6.4",
+    "vitepress-plugin-mermaid": "^2.0.17"
   },
   "repository": "https://github.com/artsy/fleets",
   "publishConfig": {
