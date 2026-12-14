@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 import path from "node:path"
+import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
 import { configProblems } from "../blueprints/validate"
 import { ConfigError, loadConfig } from "../config/load"
 import { RepoConfigSchema } from "../config/schema"
@@ -89,6 +90,9 @@ function plan(
   console.log(
     `Job ${job.job}: blueprint ${job.blueprint} on fleet ${job.fleet} (${members.length} repos)`,
   )
+  if (usesAgent(config.blueprints[job.blueprint])) {
+    console.log(`Agent: ${describeAgent(resolveAgent(job, config.policy))}`)
+  }
   if (result.paused) console.log(`⏸ paused: ${result.paused}`)
   for (const d of result.decisions) {
     console.log(

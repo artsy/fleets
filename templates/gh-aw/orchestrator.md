@@ -26,6 +26,7 @@ max: 10
 3. For each job in `jobs/` whose trigger is due, run
    `npx @artsy/fleets plan <job> --repos repos.json --state state/<job>.json`.
 4. For every line marked `run`, dispatch the `minion` workflow with
-   `target_repo`, `job` and `mode` (live or dry-run). Never dispatch a repo
+   `target_repo`, `job`, `mode` (live or dry-run), and the `harness` and
+   `model` from the plan's `Agent:` line. Never dispatch a repo
    marked `skip`.
 5. Summarise what you dispatched and what you skipped, with reasons.

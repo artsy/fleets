@@ -24,6 +24,8 @@ description: Add a job that runs a blueprint on a fleet with a schedule or trigg
    - `trigger`: `schedule: <when>`, `event: pull_request`, or `manual: true`.
    - `limits` may only tighten policy, never loosen it.
    - Always start with `dry_run: true`.
+   - Only add an `agent:` block (harness, model) if this job should use a
+     different agent tool or model than `policy.yml`.
 3. Run `npx @artsy/fleets validate`.
 4. Preview: `npx @artsy/fleets plan <job> --repos repos.json`.
 5. In the PR, include the plan output and say the job is in dry run.

@@ -1,0 +1,61 @@
+# Agents and models
+
+fleets is model-agnostic and agent-agnostic. Blueprints describe the work;
+which agent tool runs the `agent:` steps, and with which model, is a setting.
+
+## Where the setting lives
+
+| Place | Role |
+| --- | --- |
+| `policy.yml` → `agent` | The organisation's default |
+| `jobs/<job>.yml` → `agent` | Overrides the default for one job, field by field |
+| Blueprints | Never name a tool or model; `fleets validate` rejects it |
+
+```yaml
+# policy.yml
+policy:
+  agent:
+    harness: opencode
+    model: gpt-5
+    base_url_env: LITELLM_BASE_URL
+    api_key_env: LITELLM_API_KEY
+```
+
+```yaml
+# jobs/weekly-cleanup.yml: same blueprint, different tool for this job
+job: weekly-cleanup
+blueprint: fleets/dead-code
+fleet: frontend
+trigger: { schedule: "weekly" }
+agent:
+  harness: claude-code
+  model: claude-sonnet-5-5
+```
+
+## Fields
+
+| Field | Meaning |
+| --- | --- |
+| `harness` | The agent tool: for example `claude-code`, `codex`, `opencode`, `gemini-cli`, `copilot`. Required when a job's blueprint has agent steps |
+| `model` | The model, as the tool or your gateway names it |
+| `base_url_env` | Name of the env var with a gateway URL, such as a LiteLLM proxy |
+| `api_key_env` | Name of the env var with the API key |
+
+The env fields hold variable **names**, never values, so config stays safe to
+review and share.
+
+## Why it matters
+
+- **Swap without rewriting.** Try a new model on one job by changing two lines;
+  every blueprint keeps working.
+- **Compare honestly.** Run the same blueprint on two jobs with different
+  agents and compare merge rates.
+- **One gateway.** Point every tool at a gateway such as LiteLLM for one place
+  to manage keys, costs and routing.
+
+`fleets plan` prints the agent each job will use:
+
+```
+Job weekly-cleanup: blueprint fleets/dead-code on fleet frontend (12 repos)
+Agent: claude-code, model claude-sonnet-5-5
+```

@@ -5,3 +5,12 @@ policy:
   max_retry_rounds: 2
   min_merge_rate: 0.5
   min_prs_before_auto_pause: 10
+
+  # Which agent tool runs agent: steps, and with which model. Any tool, any
+  # model: blueprints never name one. Jobs can override this with their own
+  # agent: block.
+  agent:
+    harness: claude-code # or codex, opencode, gemini-cli, copilot, ...
+    # model: claude-sonnet-5-5 # as your tool or gateway names it
+    # base_url_env: LITELLM_BASE_URL # env var with a gateway URL, if any
+    # api_key_env: LITELLM_API_KEY # env var with the API key

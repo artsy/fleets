@@ -64,6 +64,30 @@ export const BlueprintSchema = z
   })
   .strict()
 
+/**
+ * Which agent tool runs `agent:` steps, and with which model. Lives in policy
+ * (org default) and jobs (override), never in blueprints, so a blueprint works
+ * with any tool and any model.
+ */
+export const AgentConfigSchema = z
+  .object({
+    /** The agent tool, e.g. claude-code, codex, opencode, gemini-cli, copilot. */
+    harness: z.string().min(1).optional(),
+    /** Model name as the tool or gateway knows it. */
+    model: z.string().min(1).optional(),
+    /** Name of the env var holding a gateway URL (e.g. LiteLLM), if any. */
+    base_url_env: z
+      .string()
+      .regex(/^[A-Z_][A-Z0-9_]*$/)
+      .optional(),
+    /** Name of the env var holding the API key. */
+    api_key_env: z
+      .string()
+      .regex(/^[A-Z_][A-Z0-9_]*$/)
+      .optional(),
+  })
+  .strict()
+
 export const TriggerSchema = z.union([
   z.object({ schedule: z.string().min(1) }).strict(),
   z.object({ event: z.enum(["pull_request", "issue_comment"]) }).strict(),
@@ -84,6 +108,7 @@ export const JobSchema = z
       .strict()
       .default({}),
     dry_run: z.boolean().default(true),
+    agent: AgentConfigSchema.optional(),
   })
   .strict()
 
@@ -98,6 +123,8 @@ export const PolicySchema = z
         /** Pause a job whose merge rate drops below this, once it has enough history. */
         min_merge_rate: z.number().min(0).max(1).default(0.5),
         min_prs_before_auto_pause: z.number().int().positive().default(10),
+        /** Default agent tool and model for every job. */
+        agent: AgentConfigSchema.default({}),
       })
       .strict()
       .default({}),
@@ -131,3 +158,4 @@ export type Job = z.infer<typeof JobSchema>
 export type Policy = z.infer<typeof PolicySchema>["policy"]
 export type RepoConfig = z.infer<typeof RepoConfigSchema>
 export type OutputKind = z.infer<typeof OutputKind>
+export type AgentConfig = z.infer<typeof AgentConfigSchema>
