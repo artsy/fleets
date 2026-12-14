@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="docs/public/logo.svg" alt="fleets" width="440">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/src/assets/logo-dark.svg">
+    <img src="docs/src/assets/logo.svg" alt="fleets" width="440">
+  </picture>
 </p>
 
 <p align="center">
@@ -11,6 +14,7 @@
   <!-- CircleCI badge: add back when the repo is public (private projects need a status token):
   <a href="https://app.circleci.com/pipelines/github/artsy/fleets"><img src="https://circleci.com/gh/artsy/fleets.svg?style=shield" alt="CircleCI"></a>
   -->
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fartsy.github.io%2Ffleets%2Fversion.json" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFBC00" alt="MIT license"></a>
 </p>
 
