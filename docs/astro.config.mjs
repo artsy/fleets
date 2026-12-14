@@ -50,6 +50,7 @@ export default defineConfig({
           items: [
             { label: "CLI", slug: "reference/cli" },
             { label: "Built-in blueprints", slug: "reference/blueprints" },
+            { label: "Development", slug: "reference/development" },
           ],
         },
       ],

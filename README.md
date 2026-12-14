@@ -28,7 +28,7 @@ only then open a PR or post a report. Any agent tool, any model.
 - **State:** in development (0.x)
 - **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/)
 - **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets)
-- **Point people:** AI Enablement (Jira AIE)
+- **Point people:** [@MounirDhahri](https://github.com/MounirDhahri)
 - **For agents:** [`AGENTS.md`](AGENTS.md)
 
 ## Concepts
@@ -65,29 +65,7 @@ permissions to start. Grant write access only when a job leaves dry run.
 
 ## Development
 
-```sh
-yarn install
-yarn type-check
-yarn lint
-yarn test
-yarn build
-yarn docs:dev
-yarn fleets validate --config templates/config
-```
-
-```
-src/
-  config/       schemas and loader for fleets.yml, policy.yml, jobs/, blueprints/
-  blueprints/   the run / agent / publish rules
-  fleets/       resolve a fleet's rules to repos
-  policy/       decide which repos run, in which mode
-  agents/       resolve which agent tool and model a job uses
-  cli/          fleets init | validate | plan
-blueprints/     built-in blueprints, referenced as fleets/<name>
-templates/      starter config and gh-aw workflows copied by `fleets init`
-skills/         step-by-step guides for agents (and people)
-docs/           the Starlight site
-```
+See [Development](https://artsy.github.io/fleets/reference/development/).
 
 ## License
 
