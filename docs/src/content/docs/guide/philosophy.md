@@ -6,7 +6,10 @@ title: Philosophy
 it out to every repo is not: each repo is a little different, each PR waits in
 a different team's queue, and nobody can see how far along it is. So the cost
 of a change grows with the number of repos and teams it touches, not with the
-size of the change. fleets exists to break that link.
+size of the change.
+
+fleets breaks that link by hiring agents to do the rollout, under rules that
+code enforces and people control.
 
 ```mermaid
 flowchart TB
@@ -27,7 +30,7 @@ flowchart TB
   Today ~~~ Fleets
 ```
 
-The principles below are what make that safe enough to trust.
+Five principles make that safe enough to trust.
 
 ## 1. Code decides, AI does
 
@@ -48,61 +51,73 @@ flowchart LR
 `fleets validate` enforces this shape. If you can't write the check, the
 blueprint should produce a report, not a PR.
 
-## 2. Change once, land everywhere
-
-A change is written once, as a blueprint, and a job aims it at a fleet. Fleets
-are chosen by rules (topics, language, a repo opting in), not by lists someone
-has to maintain, so new repos join without anyone remembering to add them.
-
-## 3. Owners keep control
+## 2. Owners keep control
 
 fleets proposes; repo owners decide.
 
 - Repos opt in, and can pause or tune any job from their own `.duchamp.yml`.
-- Every change arrives as a normal PR, reviewed and merged by the repo's owners.
-- The bot never approves or merges its own work.
+- Every change arrives as a normal PR, reviewed and merged by the repo's
+  owners.
+- New jobs start in dry run, PRs stay small (`max_files`, one open PR per job
+  per repo), and a job pauses itself when its merge rate drops below policy.
+  A bot that opens PRs people ignore is worse than no bot.
 
-## 4. Trust before volume
+## 3. Everyone sees the same picture
 
-A bot that opens many PRs people ignore is worse than no bot. fleets earns its
-volume in steps, and steps back on its own when trust drops.
+The person running a rollout and the people receiving it should see the same
+thing, without asking around.
 
-```mermaid
-flowchart LR
-  D["Dry run: reports what would change"] -- "period over, a person turns it off" --> L["Live: PRs, capped per repo"]
-  L -- "merge rate below policy" --> Pz["Job pauses itself until a person steps in"]
-```
+- Each job has one live overview: which repos are done, open, skipped or
+  paused, and why.
+- Every PR explains itself: which blueprint made it, why this repo, what the
+  check proved, who owns the job, and how to opt out. It links to the overview.
+- A repo owner can see every job that touches their repo.
 
-What counts is the merge rate, not the PR count.
+## 4. fleets remembers
 
-## 5. Small, reviewable, reversible
+Every run leaves notes, and the next run starts from them.
 
-Limits keep every change easy to say yes to: one open PR per job per repo,
-a cap on files per PR, agent retries capped by policy. A PR that takes
-minutes to review gets merged; one that takes an hour gets ignored.
+- **Answers.** A closed PR is an answer. fleets does not propose the same
+  change again, so a team only has to say no once.
+- **Feedback.** Review comments shape the next PR for that repo.
+- **Repo quirks.** How to run the tests, which paths to leave alone, what broke
+  last time.
+- **Outcomes.** What was merged where, which feeds the merge rate.
 
-## 6. Remember what people said no to
+Memory is plain files in the private config repo, so people can read, correct
+or wipe it. It belongs to fleets, not to any one agent or model.
 
-A closed PR is an answer. fleets records it and does not propose the same
-change again, so a team only has to say no once.
+## 5. Talk to it where you work
 
-## 7. Any agent, any model
+Repo owners never need to open the config repo. They answer in the PR: merge
+it, close it, or reply ("not in this repo", "retry with the new API"). Authors
+work in the config repo, with the CLI or an agent. Both feed the same memory
+and the same overview.
 
-Blueprints describe the work, never the tool. Which agent runs the `agent:`
-steps, and with which model, is a setting in policy or in a job. That keeps
-blueprints portable, lets you compare agents on the same work, and means a
-better model next year is a two-line change.
+:::note[Planned]
+The overview, memory and PR replies are not built yet. Today fleets plans jobs
+and enforces dry run, limits and auto-pause; the state store that holds memory
+comes next.
+:::
 
-## 8. Private runs, open code
+## Good fits, bad fits
 
-Runs read real code, errors and findings, so they run from a private config
-repo. The engine itself has nothing secret and is built to be shared.
+fleets suits changes that are **mechanical and checkable**: dependency
+upgrades, deprecations, config drift, lint and security fixes, removing dead
+code. It is the wrong tool for anything that needs a design discussion, or
+where no code can say whether the change worked.
 
-## 9. People and agents use the same paths
+## Design choices
 
-The CLI, the docs, `AGENTS.md` and the skills describe the same steps. Anything
-a person can do with fleets, an agent can do by following the same guide, and
-`fleets validate` checks both the same way.
+- **Any agent, any model.** Blueprints describe the work, never the tool. The
+  agent and model are a setting in policy or in a job, so blueprints stay
+  portable and a better model is a two-line change.
+- **Private runs, open code.** Runs read real code and findings, so they run
+  from a private config repo. The engine has nothing secret and is built to be
+  shared.
+- **People and agents use the same paths.** The CLI, the docs, `AGENTS.md` and
+  the skills describe the same steps, and `fleets validate` checks both the
+  same way.
 
 ## What fleets is not
 
