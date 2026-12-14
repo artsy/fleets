@@ -109,6 +109,10 @@ where no code can say whether the change worked.
 
 ## Design choices
 
+- **One minion, one job, one repo.** Each minion gets its own scope and its
+  own environment, set up for its blueprint, instead of one agent juggling
+  many repos in a shared context. The work stays focused, and a bad run can't
+  spill into other repos. See [Security](/fleets/guide/security/#every-minion-gets-its-own-scope).
 - **Any agent, any model.** Blueprints describe the work, never the tool. The
   agent and model are a setting in policy or in a job, so blueprints stay
   portable and a better model is a two-line change.

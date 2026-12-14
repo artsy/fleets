@@ -47,7 +47,10 @@ flowchart TB
 
 ## Who can do what
 
-The agent is the part most likely to be manipulated, so it holds the least.
+Every minion runs alone: one repo, one job, a fresh environment with only the
+tools and access its blueprint asks for, thrown away when it finishes. Minions
+share no context and no credentials. The agent is the part most likely to be
+manipulated, so it holds the least.
 
 | Step | Runs in | Can read | Can write |
 | --- | --- | --- | --- |
@@ -99,3 +102,4 @@ blueprint:
 | PR body as above | Planned |
 | State store, memory and job overview | Planned |
 | Replies in the PR | Planned |
+| Per-blueprint environment (tools, network, secrets) | Planned |
