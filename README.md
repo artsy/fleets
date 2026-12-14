@@ -97,13 +97,6 @@ skills/         step-by-step guides for agents (and people)
 docs/           the Starlight site
 ```
 
-### Versioning
-
-`@artsy/fleets` stays on 0.x until the config format is stable: a minor bump
-may break things, a patch never does. Label every PR `Version: Patch`,
-`Version: Minor` or `Version: Major`, or `Docs` / `Version: Trivial` for no
-release.
-
 ## License
 
 MIT License. See [LICENSE](LICENSE).
