@@ -25,6 +25,7 @@
     "test": "jest",
     "lint": "biome check .",
     "release": "auto shipit",
+    "version": "node scripts/sync-readme-version.mjs && git add README.md",
     "fleets": "ts-node src/cli/index.ts",
     "docs:dev": "astro dev --root docs",
     "docs:build": "astro build --root docs",

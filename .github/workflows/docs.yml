@@ -1,13 +1,10 @@
 name: Docs
 
 # Builds the Starlight site and deploys it to GitHub Pages on every merge to
-# main and every release (which refreshes the README's version badge):
-# https://artsy.github.io/fleets/
+# main: https://artsy.github.io/fleets/
 on:
   push:
     branches: [main]
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
