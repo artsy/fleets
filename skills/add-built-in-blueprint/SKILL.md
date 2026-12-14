@@ -13,7 +13,7 @@ Built-ins must work for any organisation, any language setup and any agent.
 2. Add `blueprints/<name>/README.md`: what it does, a step table (step,
    kind, what it does), permissions it needs, and any planned commands it
    relies on.
-3. Add a row to `docs/reference/blueprints.md`.
+3. Add a row to `docs/src/content/docs/reference/blueprints.md`.
 4. Update the count in `test/cli.test.ts` (`✓ N fleets, N blueprints, N jobs`)
    if the starter config's validate output changes.
 5. Run `yarn test`, `yarn lint`, `yarn docs:build`, and

@@ -1,4 +1,6 @@
-# Philosophy
+---
+title: Philosophy
+---
 
 **Make org-wide changes cheaper.** A one-line change is cheap to write. Rolling
 it out to every repo is not: each repo is a little different, each PR waits in

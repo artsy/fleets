@@ -4,7 +4,7 @@
 
 <p align="center">
   <strong>Make org-wide changes cheaper.</strong><br>
-  Roll out the same change across many repos, in days instead of weeks.
+  Hire agents to roll out the same change across many repos.
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ only then open a PR or post a report. Any agent tool, any model.
   work; running minions uses
   [GitHub Agentic Workflows](https://github.github.io/gh-aw/) templates that
   are still drafts.
-- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/), source in [`docs/`](docs/guide/getting-started.md) (VitePress; `yarn docs:dev`). Start with the [philosophy](docs/guide/philosophy.md).
+- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/), source in [`docs/`](docs/src/content/docs/guide/getting-started.md) (Astro Starlight; `yarn docs:dev`). Start with the [philosophy](docs/src/content/docs/guide/philosophy.md).
 - **Package:** `@artsy/fleets` (not yet published to npm)
 - **CI:** [CircleCI](https://app.circleci.com/pipelines/github/artsy/fleets): type-check, lint,
   tests, build and docs build on every PR
@@ -65,7 +65,7 @@ Then install your GitHub App on the repos you want, with read-only
 permissions to start. Grant write access only when a job leaves dry run.
 
 **With a coding agent:** paste the prompt from
-[Getting started → Setting up with an agent](docs/guide/getting-started.md#setting-up-with-an-agent).
+[Getting started → Setting up with an agent](docs/src/content/docs/guide/getting-started.md#setting-up-with-an-agent).
 
 ## Development
 
@@ -90,7 +90,7 @@ src/
 blueprints/     built-in blueprints, referenced as fleets/<name>
 templates/      starter config and gh-aw workflows copied by `fleets init`
 skills/         step-by-step guides for agents (and people)
-docs/           the VitePress site
+docs/           the Starlight site
 ```
 
 ### Versioning

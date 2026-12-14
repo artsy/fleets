@@ -1,4 +1,6 @@
-# Built-in blueprints
+---
+title: Built-in blueprints
+---
 
 Built-in blueprints ship with the package. Reference them as `fleets/<name>`.
 
@@ -27,7 +29,7 @@ The safest first job. It needs read permissions only and opens no PRs.
    retries.
 6. **Publish** (pr).
 
-::: info Planned commands
+:::note[Planned commands]
 `fleets-collect`, `fleets-check` and `fleets-filter` are not built yet. Until
 they are, the gh-aw minion performs those steps with the tools it has.
 :::

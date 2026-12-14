@@ -1,4 +1,6 @@
-# Writing a blueprint
+---
+title: Writing a blueprint
+---
 
 A blueprint is a list of steps. Code finds the work and checks the result; an
 agent only does the change in between; the last step is the only one that
@@ -58,4 +60,4 @@ steps:
 - Your own: `blueprints/<name>/blueprint.yml` (or `blueprints/<name>.yml`),
   referenced by name.
 - Built-in: shipped with the package, referenced as `fleets/<name>`. See
-  [Built-in blueprints](/reference/blueprints).
+  [Built-in blueprints](/fleets/reference/blueprints/).

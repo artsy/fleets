@@ -1,4 +1,6 @@
-# Using fleets with agents
+---
+title: Using fleets with agents
+---
 
 fleets is built to be driven by coding agents as much as by people, with any
 agent tool and any model.
@@ -37,4 +39,4 @@ work.
 
 ## Setting up with an agent
 
-See the prompt in [Getting started](./getting-started#setting-up-with-an-agent).
+See the prompt in [Getting started](/fleets/guide/getting-started/#setting-up-with-an-agent).

@@ -1,4 +1,6 @@
-# Security
+---
+title: Security
+---
 
 A system that can open PRs in every repo needs firm limits. These are the ones
 fleets is built around.

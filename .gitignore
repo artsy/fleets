@@ -9,6 +9,6 @@ coverage/
 !.yarn/releases
 .pnp.*
 
-# VitePress
-docs/.vitepress/cache/
-docs/.vitepress/dist/
+# Astro Starlight
+docs/.astro/
+docs/dist/

@@ -6,10 +6,11 @@
       "**",
       "!dist",
       "!node_modules",
-      "!docs/.vitepress/cache",
-      "!docs/.vitepress/dist",
+      "!docs/.astro",
+      "!docs/dist",
       "!.yarn",
-      "!**/*.md"
+      "!**/*.md",
+      "!**/*.mdx"
     ]
   },
   "formatter": {
@@ -32,12 +33,22 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.vue"],
+      "includes": ["**/*.astro"],
       "linter": {
         "rules": {
           "correctness": {
             "noUnusedImports": "off",
             "noUnusedVariables": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": ["docs/src/styles/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noDescendingSpecificity": "off"
           }
         }
       }
