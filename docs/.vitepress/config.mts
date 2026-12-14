@@ -20,6 +20,7 @@ export default defineConfig({
           { text: "Jobs and policy", link: "/guide/jobs-and-policy" },
           { text: "Repo settings", link: "/guide/repo-settings" },
           { text: "Security", link: "/guide/security" },
+          { text: "Using with agents", link: "/guide/agents" },
         ],
       },
       {
