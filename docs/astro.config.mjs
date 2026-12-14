@@ -41,6 +41,7 @@ export default defineConfig({
             { label: "Repo settings", slug: "guide/repo-settings" },
             { label: "Security", slug: "guide/security" },
             { label: "Using with agents", slug: "guide/agents" },
+            { label: "Inspiration", slug: "guide/inspiration" },
           ],
         },
         {
