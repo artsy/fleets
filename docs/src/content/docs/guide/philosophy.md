@@ -9,20 +9,22 @@ of a change grows with the number of repos and teams it touches, not with the
 size of the change. fleets exists to break that link.
 
 ```mermaid
-flowchart LR
-  subgraph Today["Today: one change, many queues"]
-    direction TB
-    C1[Write the change] --> R1[Repo A: wait for team A]
-    C1 --> R2[Repo B: wait for team B]
-    C1 --> R3[Repo C: wait for team C]
-    R1 & R2 & R3 --> W[Weeks, and some never land]
+flowchart TB
+  subgraph Today["Today: by hand"]
+    direction LR
+    T[Write the change] --> TC[PR in repo C]
+    T --> TB[PR in repo B]
+    T --> TA[PR in repo A]
+    TC --> TQ[Each waits in its own team's queue]
+    TB --> TQ
+    TA --> TQ
   end
-  subgraph Fleets["With fleets: one change, one run"]
-    direction TB
-    B[Write a blueprint] --> J[Aim it at a fleet]
-    J --> P[Checked PRs in every repo]
-    P --> D[Days, with progress you can see]
+  subgraph Fleets["With fleets: once"]
+    direction LR
+    B[Write a blueprint] --> J[A job aims it at a fleet]
+    J --> M[A minion per repo opens a checked PR]
   end
+  Today ~~~ Fleets
 ```
 
 The principles below are what make that safe enough to trust.
@@ -39,8 +41,8 @@ flowchart LR
   F["run: find the work"] --> A["agent: make the change"]
   A --> V["run: check it"]
   V -- passes --> P["publish: PR or report"]
-  V -- fails --> A
-  V -- "fails twice" --> S[Stop and record]
+  V -- "fails, retries left" --> A
+  V -- "fails, no retries left" --> S["Stop: nothing is published"]
 ```
 
 `fleets validate` enforces this shape. If you can't write the check, the
@@ -67,10 +69,8 @@ volume in steps, and steps back on its own when trust drops.
 
 ```mermaid
 flowchart LR
-  R[Reports only] --> D[Dry run: proposals checked by people]
-  D --> L["Live: PRs, one per repo at a time"]
-  L -- "merge rate below policy" --> Pz[Job pauses itself]
-  Pz -- "fixed and re-enabled" --> D
+  D["Dry run: reports what would change"] -- "period over, a person turns it off" --> L["Live: PRs, capped per repo"]
+  L -- "merge rate below policy" --> Pz["Job pauses itself until a person steps in"]
 ```
 
 What counts is the merge rate, not the PR count.
