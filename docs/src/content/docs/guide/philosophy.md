@@ -30,7 +30,7 @@ flowchart TB
   Today ~~~ Fleets
 ```
 
-Five principles make that safe enough to trust.
+Six principles make that safe enough to trust.
 
 ## 1. Code decides, AI does
 
@@ -96,8 +96,20 @@ it, close it, or reply ("not in this repo", "retry with the new API"). Authors
 work in the config repo, with the CLI or an agent. Both feed the same memory
 and the same overview.
 
+## 6. Prove it before it scales
+
+A blueprint that is wrong once is wrong in every repo. So every blueprint
+comes with evals: a few frozen repos and a list of what a good change must
+and should do. Code grades what it can; a model grades only the rest, one
+point at a time, from the diff and the check results.
+
+The same evals compare agents, models and blueprint versions side by side,
+with everything else fixed, and report cost next to quality. A job leaves dry
+run, and earns auto-merge, only when its blueprint passes. Once it is live,
+merges, reverts and replies keep feeding the evals.
+
 :::note[Planned]
-The overview, memory and PR replies are not built yet. Today fleets plans jobs
+The overview, memory, PR replies and evals are not built yet. Today fleets plans jobs
 and enforces dry run, limits and auto-pause; the state store that holds memory
 comes next.
 :::
