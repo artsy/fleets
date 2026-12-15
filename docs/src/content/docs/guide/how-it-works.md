@@ -36,7 +36,7 @@ flowchart TB
    dry-run period, the open-PR limit and auto-pause.
 2. **Run.** For each repo marked `run`, the orchestrator starts one minion.
    The minion checks out the repo and follows the blueprint step by step:
-   code finds the work, the agent makes the change, code checks it (see
+   code finds the work, a script or an agent makes the change, code checks it (see
    [Philosophy](/fleets/guide/philosophy/#1-code-decides-ai-does)).
 3. **Publish.** Only if every check passed, and only in live mode, the
    `publish:` step opens one PR as `duchamp[bot]`. In dry run it writes a

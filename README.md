@@ -7,7 +7,7 @@
 
 <p align="center">
   <strong>Make org-wide changes cheaper.</strong><br>
-  Hire agents to roll out the same change across many repos.
+  Roll out any change across many repos, with scripts or agents.
 </p>
 
 <p align="center">
@@ -39,10 +39,12 @@ only then open a PR or post a report. Any agent tool, any model.
 | Job       | A blueprint aimed at a fleet, with a trigger and limits                                    |
 | Policy    | Org-wide limits every job inherits, including the default agent and model                  |
 
-**The one rule: code decides, AI does.** In every blueprint a `run:` step
-finds the work, an `agent:` step makes the change, a `run:` step checks it, and
-only the final `publish:` writes anything. `fleets validate` refuses
-blueprints that break this.
+**The one rule: code first.** In every blueprint a `run:` step finds the work,
+a script or an agent makes the change, a `run:` step checks it, and only the
+final `publish:` writes anything. Agents are optional: use them only when a
+change needs judgment. `fleets validate` refuses blueprints that break this.
+
+fleets is not an agent. Think Renovate or Dependabot, but for any change.
 
 ## Getting started
 

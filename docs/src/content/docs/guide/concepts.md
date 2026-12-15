@@ -21,7 +21,7 @@ Archived repos and repos under `exclude` never belong.
 A blueprint is a list of steps. Each step is one of:
 
 - `run:` a command, run exactly as written, no model involved
-- `agent:` work done by an AI agent, from a `skill` or an `instruction`
+- `agent:` work done by an AI agent, from a `skill` or an `instruction`. Optional: a blueprint can be all `run:` steps when a script or codemod makes the change
 - `publish:` the only step that writes: `pr`, `report`, `comment` or `issue`
 
 `fleets validate` enforces:

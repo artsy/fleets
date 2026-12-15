@@ -8,7 +8,7 @@ agent tool and any model.
 ## AGENTS.md
 
 The repo's `AGENTS.md` tells an agent what fleets is, the one rule it must
-never weaken (code decides, AI does), how to work in the repo, and what it
+never weaken (code first), how to work in the repo, and what it
 must never do: create secrets, turn off dry run, or loosen policy without a
 person asking. `CLAUDE.md` simply includes it, for tools that read that file.
 
