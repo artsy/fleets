@@ -8,8 +8,9 @@ a different team's queue, and nobody can see how far along it is. So the cost
 of a change grows with the number of repos and teams it touches, not with the
 size of the change.
 
-fleets breaks that link by hiring agents to do the rollout, under rules that
-code enforces and people control.
+fleets breaks that link. It rolls out the same change across many repos, with
+scripts or agents, under rules that code enforces and people control. Think
+Renovate or Dependabot, but for any change.
 
 ```mermaid
 flowchart TB
@@ -32,16 +33,21 @@ flowchart TB
 
 Six principles make that safe enough to trust.
 
-## 1. Code decides, AI does
+## 1. Code first
 
-Agents are good at adapting one change to each repo's quirks. They are not a
-reliable judge of whether the change was needed or whether it worked. So every
-blueprint puts the agent between two pieces of code: a `run:` step that finds
-the work, and a `run:` step that proves the result. Only the last step writes.
+fleets runs on code, not on a model. Code decides which repos, whether a change
+is right and whether it ships, and it behaves the same way every time.
+
+The change itself is made by whatever fits best. If a script or codemod can
+make it, that's what runs, with no model involved. Agents are good at adapting
+a change to each repo's quirks, so when a change needs that judgment, an agent
+does it. Either way, the change sits between two pieces of code: a `run:` step
+that finds the work, and a `run:` step that proves the result. The agent never
+grades its own work, and only the last step writes.
 
 ```mermaid
 flowchart LR
-  F["run: find the work"] --> A["agent: make the change"]
+  F["run: find the work"] --> A["run: or agent: make the change"]
   A --> V["run: check it"]
   V -- passes --> P["publish: PR or report"]
   V -- "fails, retries left" --> A
@@ -139,6 +145,14 @@ where no code can say whether the change worked.
 
 ## What fleets is not
 
+- **Not an agent.** fleets decides which repos, when, and whether a change
+  ships. Scripts or agents make the change; fleets just calls them.
+- **Not AI-first.** If a codemod or a script can make the change, use it.
+  Reach for an agent only when the change needs judgment.
+- **Not tied to one agent.** Any agent works, or none at all. It's a setting,
+  not a dependency.
+- **Not another dependency bot.** It works like Renovate or Dependabot, but for
+  any change you can describe.
 - **Not unchecked auto-merge.** fleets merges only what code rates low risk,
   in repos that opted in. Everything else waits for a person.
 - **Not a replacement for CI.** Each repo's own checks still run on every PR.

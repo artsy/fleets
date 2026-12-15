@@ -2,9 +2,10 @@
 title: Writing a blueprint
 ---
 
-A blueprint is a list of steps. Code finds the work and checks the result; an
-agent only does the change in between; the last step is the only one that
-writes.
+A blueprint is a list of steps. Code finds the work and checks the result; a
+script or an agent makes the change in between; the last step is the only one
+that writes. Agents are optional: if a script or codemod can make the change,
+the blueprint needs no agent and no model at all.
 
 ## Step kinds
 
@@ -32,6 +33,21 @@ steps:
       max_files: 10
   - run: yarn relay && yarn type-check && yarn jest --findRelatedTests {changed}
     retry_agent: 2
+  - publish: pr
+```
+
+A blueprint with no agent, where a codemod makes the change:
+
+```yaml
+# blueprints/react-act-import/blueprint.yml
+blueprint: react-act-import
+description: Import act from react instead of react-dom/test-utils.
+output: pr
+steps:
+  - run: git grep -l "react-dom/test-utils" -- "*.tsx" "*.ts"
+    as: files
+  - run: npx jscodeshift -t codemods/act-import.ts {files}
+  - run: yarn type-check && yarn jest --findRelatedTests {changed}
   - publish: pr
 ```
 

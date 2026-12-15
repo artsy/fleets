@@ -47,8 +47,9 @@ inside GitHub Actions with safe defaults. It's where fleets runs its minions.
 
 - **Small and open.** fleets is a package and a config repo, not a platform.
   It runs on GitHub Actions with your own app and keys.
-- **Code boxes the agent in.** Every blueprint must find the work and check
-  the result with code; `fleets validate` refuses any other shape.
+- **Code first, agents optional.** A script or codemod makes the change when it
+  can, an agent only when the change needs judgment, and code always finds the
+  work and checks the result; `fleets validate` refuses any other shape.
 - **Any agent, any model.** Blueprints never name a tool.
 - **It remembers, and it talks in the PR.** Answers, feedback and repo quirks
   carry over to the next run, and owners reply where they already work

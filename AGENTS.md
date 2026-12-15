@@ -13,9 +13,10 @@ Docs: `docs/src/content/docs/guide/concepts.md`.
 
 ## The rule that matters most
 
-Code decides, AI does. In every blueprint a `run:` step finds the work, an
-`agent:` step makes the change, a `run:` step checks it, and only the last
-step, `publish:`, writes. Never weaken this, in config or in
+Code first. In every blueprint a `run:` step finds the work, a `run:` step
+(script or codemod) or an `agent:` step makes the change, a `run:` step checks
+it, and only the last step, `publish:`, writes. Agents are optional: prefer a
+script when one can make the change. Never weaken this, in config or in
 `src/blueprints/validate.ts`.
 
 ## Skills
