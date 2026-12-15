@@ -1,3 +1,28 @@
+# v0.3.3 (Tue Dec 15 2026)
+
+#### 🐛  Bug Fix
+
+- Reposition fleets as code first, with agents optional [#28](https://github.com/artsy/fleets/pull/28) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 📝  Documentation
+
+- Make evals a principle (planned) [#27](https://github.com/artsy/fleets/pull/27) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Document configurable auto-merge, and mark planned security parts [#26](https://github.com/artsy/fleets/pull/26) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Link the key docs pages from the home page [#25](https://github.com/artsy/fleets/pull/25) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Cut the README Meta to state, website and point people [#24](https://github.com/artsy/fleets/pull/24) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Move Development out of the README and set the point person [#23](https://github.com/artsy/fleets/pull/23) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Shorten the README Meta section [#22](https://github.com/artsy/fleets/pull/22) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Remove the Versioning section from the README [#21](https://github.com/artsy/fleets/pull/21) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Document that each minion gets its own scope and environment [#20](https://github.com/artsy/fleets/pull/20) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- Add a How it works page (design) [#19](https://github.com/artsy/fleets/pull/19) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.3.2 (Mon Dec 14 2026)
 
 #### 🐛  Bug Fix
