@@ -60,6 +60,10 @@ npx @artsy/fleets gh-aw <job>   # optional: a gh-aw minion workflow
 Then install your GitHub App on the repos you want, with read-only
 permissions to start. Grant write access only when a job leaves dry run.
 
+**Skills for coding agents:** in Claude Code, install them in your config repo
+with `/plugin install fleets --marketplace artsy/fleets` (see
+[Using with agents](docs/src/content/docs/guide/agents.md)).
+
 **With a coding agent:** paste the prompt from
 [Getting started → Setting up with an agent](docs/src/content/docs/guide/getting-started.md#setting-up-with-an-agent).
 

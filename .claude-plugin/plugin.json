@@ -1,0 +1,8 @@
+{
+  "name": "fleets",
+  "description": "Skills to set up and extend a fleets config repo: add fleets, blueprints and jobs, change policy, opt repos in.",
+  "author": { "name": "Artsy" },
+  "homepage": "https://artsy.github.io/fleets/",
+  "repository": "https://github.com/artsy/fleets",
+  "license": "MIT"
+}
