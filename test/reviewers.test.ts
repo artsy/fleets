@@ -8,9 +8,9 @@ import { pickReviewers } from "../src/reviewers/pick"
 
 const CODEOWNERS = `
 # Default owners
-*                 @artsy/platform
-/src/app/         @alice @artsy/web   # app code
-*.md              docs@artsy.net
+*                 @my-org/platform
+/src/app/         @alice @my-org/web   # app code
+*.md              docs@example.com
 src/**/payments/  @bob
 `
 
@@ -18,30 +18,30 @@ describe("codeowners", () => {
   const rules = parseCodeowners(CODEOWNERS)
 
   it("lets the last matching rule win", () => {
-    expect(ownersOf(rules, "package.json")).toEqual(["@artsy/platform"])
+    expect(ownersOf(rules, "package.json")).toEqual(["@my-org/platform"])
     expect(ownersOf(rules, "src/app/Home.tsx")).toEqual([
       "@alice",
-      "@artsy/web",
+      "@my-org/web",
     ])
     expect(ownersOf(rules, "src/app/x/payments/Pay.tsx")).toEqual(["@bob"])
-    expect(ownersOf(rules, "src/app/README.md")).toEqual(["docs@artsy.net"])
+    expect(ownersOf(rules, "src/app/README.md")).toEqual(["docs@example.com"])
   })
 
   it("anchors patterns with a leading slash", () => {
-    expect(ownersOf(rules, "lib/src/app/x.ts")).toEqual(["@artsy/platform"])
+    expect(ownersOf(rules, "lib/src/app/x.ts")).toEqual(["@my-org/platform"])
   })
 })
 
 describe("pickReviewers", () => {
-  const policy = ReviewersSchema.parse({ team: "artsy/engineering" })
+  const policy = ReviewersSchema.parse({ team: "my-org/engineering" })
 
   it("uses reviewers from config first", () => {
     expect(
-      pickReviewers(policy, ["@carol", "@artsy/web"], {
+      pickReviewers(policy, ["@carol", "@my-org/web"], {
         changedFiles: ["src/app/Home.tsx"],
         codeowners: CODEOWNERS,
       }),
-    ).toEqual({ source: "config", users: ["carol"], teams: ["artsy/web"] })
+    ).toEqual({ source: "config", users: ["carol"], teams: ["my-org/web"] })
   })
 
   it("falls back to CODEOWNERS, skipping emails and the excluded", () => {
@@ -51,7 +51,7 @@ describe("pickReviewers", () => {
         codeowners: CODEOWNERS,
         exclude: ["alice"],
       }),
-    ).toEqual({ source: "codeowners", users: [], teams: ["artsy/web"] })
+    ).toEqual({ source: "codeowners", users: [], teams: ["my-org/web"] })
   })
 
   it("then the last two authors still in the team", () => {
@@ -97,7 +97,7 @@ describe("cli reviewers", () => {
     main(["init", dir])
     fs.appendFileSync(
       path.join(dir, "fleets.yml"),
-      "\nrepos:\n  artsy/force:\n    reviewers: ['@alice']\n",
+      "\nrepos:\n  my-org/web:\n    reviewers: ['@alice']\n",
     )
     const input = path.join(dir, "input.json")
     fs.writeFileSync(input, JSON.stringify({ changedFiles: ["a.ts"] }))
@@ -110,14 +110,14 @@ describe("cli reviewers", () => {
       "--config",
       dir,
     ]
-    expect(main([...args, "--repo", "artsy/force"])).toBe(0)
+    expect(main([...args, "--repo", "my-org/web"])).toBe(0)
     expect(JSON.parse(log.mock.calls[0][0])).toEqual({
       source: "config",
       users: ["alice"],
       teams: [],
     })
     log.mockClear()
-    expect(main([...args, "--repo", "artsy/volt"])).toBe(0)
+    expect(main([...args, "--repo", "my-org/admin"])).toBe(0)
     expect(JSON.parse(log.mock.calls[0][0]).source).toBe("none")
   })
 })
