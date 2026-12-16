@@ -6,6 +6,7 @@ import { configProblems } from "../blueprints/validate"
 import { ConfigError, loadConfig } from "../config/load"
 import { RepoConfigSchema } from "../config/schema"
 import { type Repo, resolveFleet } from "../fleets/resolve"
+import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
 import { type JobState, planJob } from "../policy/select"
 
 const HELP = `fleets: roll out the same change across many repos
@@ -15,6 +16,8 @@ Usage:
   fleets validate [--config dir]         check fleets, blueprints, jobs, policy
   fleets plan <job> --repos <file>       show which repos a job would touch
         [--state <file>] [--config dir]
+  fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
+        [--config dir]
 
 --repos takes a JSON list of { name, topics, language?, archived?, config? },
 where config is the repo's parsed .duchamp.yml. In CI the orchestrator
@@ -36,14 +39,41 @@ function init(dir: string) {
     throw new Error(`${dir} already has a fleets.yml; nothing copied`)
   }
   fs.cpSync(path.join(TEMPLATES, "config"), dir, { recursive: true })
-  fs.cpSync(
-    path.join(TEMPLATES, "gh-aw"),
-    path.join(dir, ".github", "workflows"),
-    { recursive: true },
-  )
-  console.log(
-    `Starter config and gh-aw workflows copied to ${dir}. Next: fleets validate`,
-  )
+  console.log(`Starter config copied to ${dir}. Next: fleets validate`)
+}
+
+function ghAw(root: string, jobName: string, out: string): number {
+  const config = loadConfig(root)
+  const problems = configProblems(config)
+  const job = config.jobs[jobName]
+  if (!problems.length && !job) {
+    problems.push(
+      `unknown job "${jobName}". Jobs: ${Object.keys(config.jobs).join(", ")}`,
+    )
+  }
+  if (!problems.length) {
+    const bp = config.blueprints[job.blueprint]
+    problems.push(
+      ...ghAwProblems(job, bp, config.policy).map(
+        (p) => `job ${jobName}: ${p}`,
+      ),
+    )
+  }
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`)
+    return 1
+  }
+  fs.mkdirSync(out, { recursive: true })
+  for (const file of ghAwWorkflows(
+    job,
+    config.blueprints[job.blueprint],
+    config.policy,
+  )) {
+    fs.writeFileSync(path.join(out, file.name), file.content)
+    console.log(`wrote ${path.join(out, file.name)} (${file.mode})`)
+  }
+  console.log("Next: gh aw compile")
+  return 0
 }
 
 function validate(root: string): number {
@@ -121,6 +151,14 @@ export function main(argv: string[]): number {
           return 1
         }
         return plan(root, args[0], reposFile, flag(args, "--state"))
+      }
+      case "gh-aw": {
+        if (!args[0]) {
+          console.error("Usage: fleets gh-aw <job> [--out dir]")
+          return 1
+        }
+        const out = path.resolve(flag(args, "--out") ?? ".github/workflows")
+        return ghAw(root, args[0], out)
       }
       default:
         console.log(HELP)

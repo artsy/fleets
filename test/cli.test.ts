@@ -19,9 +19,6 @@ describe("cli", () => {
   it("init writes a config that validates, with the built-in blueprints", () => {
     const dir = tmp()
     expect(main(["init", dir])).toBe(0)
-    expect(fs.existsSync(path.join(dir, ".github/workflows/minion.md"))).toBe(
-      true,
-    )
     expect(main(["validate", "--config", dir])).toBe(0)
     expect(log).toHaveBeenLastCalledWith("✓ 3 fleets, 2 blueprints, 2 jobs")
   })

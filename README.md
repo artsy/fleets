@@ -51,10 +51,10 @@ fleets is not an agent. Think Renovate or Dependabot, but for any change.
 Use a **private** config repo, so run logs stay private.
 
 ```sh
-npx @artsy/fleets init          # fleets.yml, policy.yml, jobs/, gh-aw workflows
+npx @artsy/fleets init          # fleets.yml, policy.yml, jobs/
 npx @artsy/fleets validate
 npx @artsy/fleets plan repo-health --repos repos.json
-gh aw compile                   # compile the gh-aw workflows
+npx @artsy/fleets gh-aw weekly-cleanup  # optional: gh-aw minion workflows
 ```
 
 Then install your GitHub App on the repos you want, with read-only

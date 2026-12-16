@@ -8,8 +8,8 @@ npx @artsy/fleets <command>
 
 ## `fleets init [dir]`
 
-Copies the starter config and the gh-aw workflows into `dir` (default: the
-current folder). Refuses if `dir` already has a `fleets.yml`.
+Copies the starter config into `dir` (default: the current folder). Refuses if
+`dir` already has a `fleets.yml`.
 
 ## `fleets validate [--config dir]`
 
@@ -48,3 +48,33 @@ merged and closed PRs.
   "repos": { "artsy/force": { "openPrs": 0, "merged": 4, "closedUnmerged": 1 } }
 }
 ```
+
+## `fleets gh-aw <job> [--out dir] [--config dir]`
+
+Writes the job's minion as a
+[GitHub Agentic Workflows](https://github.github.com/gh-aw/) workflow, into
+`--out` (default: `.github/workflows`). Then run `gh aw compile`. Do not edit
+the files: change the job or blueprint and generate again.
+
+It always writes `fleets-<job>-dry-run.md`, and `fleets-<job>.md` only when
+the job has `dry_run: false`. Each runs on one repo, given as the
+`target_repo` input. Code decides the shape:
+
+| Blueprint | In the workflow |
+| --- | --- |
+| `run:` steps before the agent | `steps:`, before the agent. Outputs (`as:`) go to `.fleets/` |
+| `agent:` steps | The prompt. `retry_agent` checks become commands the agent may run |
+| `run:` steps after the agent | `post-steps:`, after the agent. A failure fails the run |
+| `publish: pr` | Live only: a `create-pull-request` safe output, as a draft, one PR, capped by `max_files`, only if the run passed |
+| `publish: issue` | Live only: a `create-issue` safe output |
+
+The dry-run workflow has no safe outputs, so it can't write anywhere: it
+uploads the diff instead. The agent tool comes from `policy.agent` or
+`job.agent`: `claude-code`, `codex` and `copilot` map to gh-aw engines.
+
+It refuses blueprints without agent steps (run those on plain Actions), run
+steps between agent steps, other harnesses, and gateway settings
+(`base_url_env`, `api_key_env`).
+
+The workflows read the target repo with `FLEETS_READ_TOKEN` and write with
+`FLEETS_WRITE_TOKEN`. Create those secrets yourself; fleets never does.

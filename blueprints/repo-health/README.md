@@ -11,5 +11,4 @@ permissions only and opens no PRs.
 | Publish        | report | Posted to the job's report channel                       |
 
 The collectors (`fleets-collect`) and checks (`fleets-check`) are planned
-commands; until they exist, the gh-aw minion template performs these steps
-with the GitHub and Sentry tools available to it.
+commands; until they exist, a minion can't run these steps.
