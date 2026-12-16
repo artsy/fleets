@@ -1,3 +1,20 @@
+# v0.10.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat: minions hand over only green PRs (fleets ci) [#41](https://github.com/artsy/fleets/pull/41) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 📝  Documentation
+
+- docs: simpler README in the artsy/README format [#42](https://github.com/artsy/fleets/pull/42) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.9.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
