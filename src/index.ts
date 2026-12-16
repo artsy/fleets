@@ -36,4 +36,12 @@ export type {
   SkipCode,
 } from "./policy/select"
 export { mergeRate, planJob } from "./policy/select"
+export type { OwnerRule } from "./reviewers/codeowners"
+export { ownersOf, parseCodeowners } from "./reviewers/codeowners"
+export type {
+  ReviewerInputs,
+  ReviewerPick,
+  ReviewerSource,
+} from "./reviewers/pick"
+export { pickReviewers, ReviewerInputsSchema } from "./reviewers/pick"
 export { describeFleet, describeTrigger, renderStatus } from "./status/render"

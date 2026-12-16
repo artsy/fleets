@@ -1,0 +1,123 @@
+import fs from "node:fs"
+import os from "node:os"
+import path from "node:path"
+import { main } from "../src/cli"
+import { ReviewersSchema } from "../src/config/schema"
+import { ownersOf, parseCodeowners } from "../src/reviewers/codeowners"
+import { pickReviewers } from "../src/reviewers/pick"
+
+const CODEOWNERS = `
+# Default owners
+*                 @artsy/platform
+/src/app/         @alice @artsy/web   # app code
+*.md              docs@artsy.net
+src/**/payments/  @bob
+`
+
+describe("codeowners", () => {
+  const rules = parseCodeowners(CODEOWNERS)
+
+  it("lets the last matching rule win", () => {
+    expect(ownersOf(rules, "package.json")).toEqual(["@artsy/platform"])
+    expect(ownersOf(rules, "src/app/Home.tsx")).toEqual([
+      "@alice",
+      "@artsy/web",
+    ])
+    expect(ownersOf(rules, "src/app/x/payments/Pay.tsx")).toEqual(["@bob"])
+    expect(ownersOf(rules, "src/app/README.md")).toEqual(["docs@artsy.net"])
+  })
+
+  it("anchors patterns with a leading slash", () => {
+    expect(ownersOf(rules, "lib/src/app/x.ts")).toEqual(["@artsy/platform"])
+  })
+})
+
+describe("pickReviewers", () => {
+  const policy = ReviewersSchema.parse({ team: "artsy/engineering" })
+
+  it("uses reviewers from config first", () => {
+    expect(
+      pickReviewers(policy, ["@carol", "@artsy/web"], {
+        changedFiles: ["src/app/Home.tsx"],
+        codeowners: CODEOWNERS,
+      }),
+    ).toEqual({ source: "config", users: ["carol"], teams: ["artsy/web"] })
+  })
+
+  it("falls back to CODEOWNERS, skipping emails and the excluded", () => {
+    expect(
+      pickReviewers(policy, undefined, {
+        changedFiles: ["src/app/Home.tsx", "src/app/README.md"],
+        codeowners: CODEOWNERS,
+        exclude: ["alice"],
+      }),
+    ).toEqual({ source: "codeowners", users: [], teams: ["artsy/web"] })
+  })
+
+  it("then the last two authors still in the team", () => {
+    expect(
+      pickReviewers(policy, undefined, {
+        changedFiles: ["src/x.ts"],
+        recentAuthors: ["dave", "renovate[bot]", "erin", "dave", "frank"],
+        teamMembers: ["Dave", "frank"],
+      }),
+    ).toEqual({ source: "recent_authors", users: ["dave", "frank"], teams: [] })
+  })
+
+  it("picks nobody from recent authors when the team is unknown", () => {
+    expect(
+      pickReviewers(policy, undefined, {
+        changedFiles: ["src/x.ts"],
+        recentAuthors: ["dave"],
+      }).source,
+    ).toBe("none")
+  })
+
+  it("follows the order the policy sets", () => {
+    const authorsFirst = ReviewersSchema.parse({
+      from: ["recent_authors", "codeowners"],
+      count: 1,
+    })
+    expect(
+      pickReviewers(authorsFirst, undefined, {
+        changedFiles: ["src/app/Home.tsx"],
+        codeowners: CODEOWNERS,
+        recentAuthors: ["dave", "erin"],
+      }),
+    ).toEqual({ source: "recent_authors", users: ["dave"], teams: [] })
+  })
+})
+
+describe("cli reviewers", () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it("prefers the repo's reviewers over the job's", () => {
+    const log = jest.spyOn(console, "log").mockImplementation(() => {})
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-"))
+    main(["init", dir])
+    fs.appendFileSync(
+      path.join(dir, "fleets.yml"),
+      "\nrepos:\n  artsy/force:\n    reviewers: ['@alice']\n",
+    )
+    const input = path.join(dir, "input.json")
+    fs.writeFileSync(input, JSON.stringify({ changedFiles: ["a.ts"] }))
+    log.mockClear()
+    const args = [
+      "reviewers",
+      "weekly-cleanup",
+      "--input",
+      input,
+      "--config",
+      dir,
+    ]
+    expect(main([...args, "--repo", "artsy/force"])).toBe(0)
+    expect(JSON.parse(log.mock.calls[0][0])).toEqual({
+      source: "config",
+      users: ["alice"],
+      teams: [],
+    })
+    log.mockClear()
+    expect(main([...args, "--repo", "artsy/volt"])).toBe(0)
+    expect(JSON.parse(log.mock.calls[0][0]).source).toBe("none")
+  })
+})
