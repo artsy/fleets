@@ -77,3 +77,20 @@ steps:
   referenced by name.
 - Built-in: shipped with the package, referenced as `fleets/<name>`. See
   [Built-in blueprints](/fleets/reference/blueprints/).
+
+## Scripts next to a blueprint
+
+A blueprint in a folder can keep its scripts beside `blueprint.yml`. A
+`run:` step runs in the target repo's checkout, with `$FLEETS_BLUEPRINT_DIR`
+set to the blueprint's folder, so it calls them like this:
+
+```yaml
+# blueprints/dead-code/blueprint.yml
+steps:
+  - run: "$FLEETS_BLUEPRINT_DIR/run-knip.sh --reporter json"
+    as: candidates
+  - run: "$FLEETS_BLUEPRINT_DIR/remove.sh"
+```
+
+The built-in [`dead-code`](/fleets/reference/blueprints/#dead-code) works
+this way: each step is a short script you can read and test on its own.

@@ -160,17 +160,17 @@ describe("gh-aw", () => {
     expect(ghAwProblems(job(), bp, policy)).toEqual([])
   })
 
-  it("cli writes the dry-run workflow, and refuses placeholders", () => {
+  it("cli writes the dry-run workflow, and refuses a scripts-only blueprint", () => {
     jest.spyOn(console, "log").mockImplementation(() => {})
     const err = jest.spyOn(console, "error").mockImplementation(() => {})
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-"))
     main(["init", dir])
     const out = path.join(dir, "wf")
-    // The built-in dead-code blueprint still uses {repo.verify.*}.
+    // The built-in dead-code blueprint has no agent: plain Actions, not gh-aw.
     expect(
       main(["gh-aw", "weekly-cleanup", "--config", dir, "--out", out]),
     ).toBe(1)
-    expect(err.mock.calls[0][0]).toContain("placeholder")
+    expect(err.mock.calls[0][0]).toContain("no agent steps")
 
     fs.mkdirSync(path.join(dir, "blueprints"))
     fs.writeFileSync(

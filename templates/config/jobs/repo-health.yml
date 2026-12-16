@@ -1,6 +1,0 @@
-job: repo-health
-blueprint: fleets/repo-health
-fleet: pilot
-trigger:
-  schedule: "weekly on monday"
-dry_run: false
