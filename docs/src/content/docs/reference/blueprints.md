@@ -31,5 +31,5 @@ The safest first job. It needs read permissions only and opens no PRs.
 
 :::note[Planned commands]
 `fleets-collect`, `fleets-check` and `fleets-filter` are not built yet. Until
-they are, the gh-aw minion performs those steps with the tools it has.
+they are, a minion can't run these steps.
 :::

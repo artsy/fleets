@@ -12,10 +12,11 @@ built yet. See [Status](#status) at the end.
 ## One run, end to end
 
 Everything starts in a **private config repo** that holds your fleets, jobs,
-policy and memory. GitHub Actions runs two workflows there, built with
-[GitHub Agentic Workflows](https://github.github.com/gh-aw/): an
+policy and memory. GitHub Actions runs two kinds of workflow there: an
 **orchestrator** that decides what to do, and a **minion** that does it in one
-repo.
+repo. Minions with agent steps can run on
+[GitHub Agentic Workflows](https://github.github.com/gh-aw/) (see
+[`fleets gh-aw`](/fleets/reference/cli/#fleets-gh-aw-job---out-dir---config-dir)).
 
 ```mermaid
 flowchart TB
@@ -98,7 +99,8 @@ blueprint:
 | Config, schemas and `fleets validate` | Works |
 | Fleet resolution and `fleets plan` (opt-outs, dry run, limits, auto-pause) | Works |
 | Agent and model settings per policy and job | Works |
-| Orchestrator and minion workflows | Drafts in `templates/gh-aw`, not compiled |
+| Minion workflows on gh-aw (`fleets gh-aw`) | Generated, not run yet |
+| Minion workflows on plain Actions, orchestrator | Planned |
 | Duchamp GitHub App | Not created |
 | `fleets-filter`, `fleets-check` and `fleets-collect` | Planned |
 | PR body as above | Planned |

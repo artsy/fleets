@@ -8,9 +8,10 @@ Your organisation's GitHub App, installed on the repos you want, is what opens
 PRs.
 
 :::caution[Early]
-The config format, validation and planning work today. Running minions uses
-[GitHub Agentic Workflows](https://github.github.io/gh-aw/) templates that are
-still drafts.
+The config format, validation and planning work today. Running minions doesn't
+yet: `fleets gh-aw` writes minion workflows for
+[GitHub Agentic Workflows](https://github.github.com/gh-aw/), but nothing
+dispatches them yet.
 :::
 
 ## Setting up with an agent
@@ -52,9 +53,6 @@ policy.yml              # org-wide limits
 jobs/
   repo-health.yml       # a weekly read-only report
   weekly-cleanup.yml    # dead-code PRs, dry run first
-.github/workflows/
-  orchestrator.md       # gh-aw: picks repos, dispatches minions
-  minion.md             # gh-aw: runs one blueprint on one repo
 ```
 
 ## 2. Check it
