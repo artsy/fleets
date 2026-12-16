@@ -1,3 +1,16 @@
+# v0.5.1 (Wed Dec 16 2026)
+
+#### 🐛  Bug Fix
+
+- fix: address the review on fleets gh-aw [#32](https://github.com/artsy/fleets/pull/32) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.5.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
