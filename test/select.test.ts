@@ -1,4 +1,8 @@
-import { JobSchema, PolicySchema, RepoConfigSchema } from "../src/config/schema"
+import {
+  JobSchema,
+  PolicySchema,
+  RepoOverrideSchema,
+} from "../src/config/schema"
 import type { Repo } from "../src/fleets/resolve"
 import { planJob } from "../src/policy/select"
 
@@ -19,12 +23,12 @@ const repos: Repo[] = [
   {
     name: "artsy/volt",
     topics: [],
-    config: RepoConfigSchema.parse({ pause: true }),
+    override: RepoOverrideSchema.parse({ pause: true }),
   },
   {
     name: "artsy/palette",
     topics: [],
-    config: RepoConfigSchema.parse({
+    override: RepoOverrideSchema.parse({
       jobs: { "weekly-cleanup": { enabled: false } },
     }),
   },
@@ -42,7 +46,7 @@ describe("planJob", () => {
     expect(plan.decisions).toEqual([
       { repo: "artsy/force", action: "run", mode: "live" },
       { repo: "artsy/volt", action: "skip", reason: "repo paused" },
-      { repo: "artsy/palette", action: "skip", reason: "job off in repo" },
+      { repo: "artsy/palette", action: "skip", reason: "job off for repo" },
     ])
   })
 

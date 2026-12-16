@@ -27,6 +27,7 @@ const bp = BlueprintSchema.parse({
 const config = (policy: ReturnType<typeof policyWith>, j = job): Config => ({
   root: ".",
   fleets: { all: { match: { all: true }, exclude: [] } },
+  repos: {},
   blueprints: { "dead-code": bp },
   jobs: { [j.job]: j },
   policy,

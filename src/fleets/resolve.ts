@@ -1,4 +1,4 @@
-import type { Fleet, RepoConfig } from "../config/schema"
+import type { Fleet, RepoOverride } from "../config/schema"
 
 /** What the engine knows about a repo the app is installed on. */
 export interface Repo {
@@ -6,19 +6,17 @@ export interface Repo {
   topics: string[]
   language?: string | null
   archived?: boolean
-  /** Parsed `.duchamp.yml`, when the repo has one. */
-  config?: RepoConfig
+  /** The repo's entry under `repos:` in fleets.yml, if any. */
+  override?: RepoOverride
 }
 
 /**
- * A repo belongs to a fleet when it matches any of the fleet's rules, or when
- * its own config says it joins that fleet. Archived and excluded repos never
- * belong.
+ * A repo belongs to a fleet when it matches any of the fleet's rules.
+ * Archived and excluded repos never belong.
  */
-export function inFleet(fleetName: string, fleet: Fleet, repo: Repo): boolean {
+export function inFleet(fleet: Fleet, repo: Repo): boolean {
   if (repo.archived) return false
   if (fleet.exclude.includes(repo.name)) return false
-  if (repo.config?.fleets.includes(fleetName)) return true
 
   const m = fleet.match
   if (m.all) return true
@@ -28,12 +26,8 @@ export function inFleet(fleetName: string, fleet: Fleet, repo: Repo): boolean {
   return false
 }
 
-export function resolveFleet(
-  fleetName: string,
-  fleet: Fleet,
-  repos: Repo[],
-): Repo[] {
+export function resolveFleet(fleet: Fleet, repos: Repo[]): Repo[] {
   return repos
-    .filter((r) => inFleet(fleetName, fleet, r))
+    .filter((r) => inFleet(fleet, r))
     .sort((a, b) => a.name.localeCompare(b.name))
 }

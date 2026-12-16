@@ -32,11 +32,11 @@ skipped. Changes nothing.
 ```json
 [
   { "name": "artsy/force", "topics": ["web"], "language": "TypeScript" },
-  { "name": "artsy/volt", "topics": [], "config": { "fleets": ["frontend"] } }
+  { "name": "artsy/volt", "topics": [] }
 ]
 ```
 
-`config` is the repo's parsed `.duchamp.yml`. In CI, the orchestrator builds
+Per-repo overrides come from `repos:` in `fleets.yml`. In CI, the orchestrator builds
 this list from the app's installations.
 
 `--state` is the job's state: when it was first enabled and, per repo, open,

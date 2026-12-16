@@ -39,7 +39,7 @@ export default defineConfig({
             { label: "Writing a blueprint", slug: "guide/blueprints" },
             { label: "Jobs and policy", slug: "guide/jobs-and-policy" },
             { label: "Agents and models", slug: "guide/agents-and-models" },
-            { label: "Repo settings", slug: "guide/repo-settings" },
+            { label: "Repo overrides", slug: "guide/repo-settings" },
             { label: "Security", slug: "guide/security" },
             { label: "Using with agents", slug: "guide/agents" },
             { label: "Inspiration", slug: "guide/inspiration" },

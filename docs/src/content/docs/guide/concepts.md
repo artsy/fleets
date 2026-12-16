@@ -12,7 +12,6 @@ when any rule matches:
 - `match.names`: the repo is listed by name (avoid for private repos if the
   config is public)
 - `match.all: true`: every repo the app is installed on
-- the repo's own `.duchamp.yml` lists the fleet under `fleets:`
 
 Archived repos and repos under `exclude` never belong.
 
@@ -52,17 +51,20 @@ A job is a blueprint on a fleet with a trigger (`schedule`, `event` or
 | `min_merge_rate`                | 0.5     | Below this, the job pauses itself                    |
 | `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
 
-## Repo settings
+## Repo overrides
 
-A target repo may add `.duchamp.yml`:
+Target repos hold no fleets config. Per-repo changes live in the config repo,
+under `repos:` in `fleets.yml`:
 
 ```yaml
-pause: false
-fleets: [frontend]
-jobs:
-  weekly-cleanup:
-    enabled: true
-    ignore: ["ios/**", "android/**"]
+repos:
+  eigen:
+    pause: false
+    jobs:
+      weekly-cleanup:
+        enabled: true
+        ignore: ["ios/**", "android/**"]
 ```
 
 `pause: true` skips the repo for every job. `enabled: false` skips one job.
+See [Repo overrides](/fleets/guide/repo-settings/).

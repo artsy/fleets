@@ -100,14 +100,16 @@ Three settings set the limit, and the lowest wins:
 # policy.yml: the org-wide ceiling
 auto_merge: { max: low }   # off | low | medium
 
-# .duchamp.yml: each repo opts in, up to the ceiling
-auto_merge: low
+# fleets.yml repos: each repo is opted in here, up to the ceiling
+repos:
+  force: { auto_merge: low }
 
 # blueprint: what the change claims; code verifies it
 risk: low
 ```
 
-Auto-merge is off by default, and a repo has to opt in. A job also needs a
+Auto-merge is off by default, and each repo has to be opted in, in the config
+repo. A job also needs a
 good merge record in live mode before it can merge on its own. Every
 auto-merge is listed in the job's overview, and a revert counts as a "no" in
 memory and in the merge rate. Auto-pause still stops a job whose PRs keep

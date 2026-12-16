@@ -1,5 +1,5 @@
-# Fleets are groups of repos, chosen by rules. A repo can also join a fleet
-# from its own .duchamp.yml (fleets: [frontend]). Avoid listing private repo
+# Fleets are groups of repos, chosen by rules. This repo alone decides which
+# repos are in: target repos hold no fleets config. Avoid listing private repo
 # names here if this config ever becomes public.
 fleets:
   pilot:
@@ -12,3 +12,12 @@ fleets:
   everything:
     match:
       all: true
+
+# Per-repo overrides, keyed by repo name as fleets match it.
+# repos:
+#   force:
+#     pause: false # true skips the repo for every job
+#     jobs:
+#       weekly-cleanup:
+#         enabled: true # false skips this job here
+#         ignore: ["src/__generated__/**"]

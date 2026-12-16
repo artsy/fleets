@@ -4,7 +4,6 @@ import path from "node:path"
 import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
 import { configProblems } from "../blueprints/validate"
 import { ConfigError, loadConfig } from "../config/load"
-import { RepoConfigSchema } from "../config/schema"
 import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
 import { type JobState, planJob } from "../policy/select"
@@ -22,9 +21,9 @@ Usage:
   fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
         [--config dir]
 
---repos takes a JSON list of { name, topics, language?, archived?, config? },
-where config is the repo's parsed .duchamp.yml. In CI the orchestrator
-builds it from the app's installations.`
+--repos takes a JSON list of { name, topics, language?, archived? }. In CI the
+orchestrator builds it from the app's installations. Per-repo overrides come
+from repos: in fleets.yml.`
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name)
@@ -140,10 +139,10 @@ function plan(
   }
   const repos = readJson<Repo[]>(reposFile).map((r) => ({
     ...r,
-    config: r.config ? RepoConfigSchema.parse(r.config) : undefined,
+    override: config.repos[r.name],
   }))
   const state = stateFile ? readJson<JobState>(stateFile) : undefined
-  const members = resolveFleet(job.fleet, config.fleets[job.fleet], repos)
+  const members = resolveFleet(config.fleets[job.fleet], repos)
   const result = planJob(job, members, config.policy, state)
 
   console.log(

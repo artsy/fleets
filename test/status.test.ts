@@ -26,8 +26,19 @@ describe("status", () => {
   it("lists every fleet, how it picks repos and which jobs use it", () => {
     const text = renderStatus(loadConfig(starter()))
     expect(text).toMatch(
-      /\| pilot \| topics: fleets-pilot;.* \| repo-health, weekly-cleanup \|/,
+      /\| pilot \| topics: fleets-pilot \| none \| repo-health, weekly-cleanup \|/,
     )
+  })
+
+  it("lists repo overrides", () => {
+    const dir = starter()
+    fs.appendFileSync(
+      path.join(dir, "fleets.yml"),
+      "\nrepos:\n  volt:\n    pause: true\n  force:\n    jobs:\n      weekly-cleanup: { enabled: false }\n",
+    )
+    const text = renderStatus(loadConfig(dir))
+    expect(text).toContain("| force | weekly-cleanup off |")
+    expect(text).toContain("| volt | paused for every job |")
   })
 
   it("is the same text for the same config", () => {

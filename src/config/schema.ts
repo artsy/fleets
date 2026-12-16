@@ -4,7 +4,7 @@ const name = z
   .string()
   .regex(/^[a-z0-9][a-z0-9-]*$/, "use lowercase letters, digits and dashes")
 
-/** A group of repos, chosen by rules so private repo names never need listing. */
+/** A group of repos, chosen by rules. The config repo alone decides membership. */
 export const FleetSchema = z
   .object({
     match: z
@@ -18,10 +18,6 @@ export const FleetSchema = z
       .default({}),
     exclude: z.array(z.string()).default([]),
   })
-  .strict()
-
-export const FleetsFileSchema = z
-  .object({ fleets: z.record(name, FleetSchema) })
   .strict()
 
 export const OutputKind = z.enum(["pr", "report", "comment", "issue"])
@@ -131,22 +127,35 @@ export const PolicySchema = z
   })
   .strict()
 
-/** Optional `.duchamp.yml` (or any name the org picks) inside a target repo. */
-export const RepoConfigSchema = z
+/**
+ * Per-repo overrides, in the config repo's fleets.yml under `repos:`. Target
+ * repos hold no fleets config: everything is decided here.
+ */
+export const RepoOverrideSchema = z
   .object({
+    /** Skip the repo for every job. */
     pause: z.boolean().default(false),
-    fleets: z.array(z.string()).default([]),
     jobs: z
       .record(
         z.string(),
         z
           .object({
+            /** false skips this one job in this repo. */
             enabled: z.boolean().default(true),
+            /** Paths the job leaves alone in this repo. */
             ignore: z.array(z.string()).default([]),
           })
           .strict(),
       )
       .default({}),
+  })
+  .strict()
+
+export const FleetsFileSchema = z
+  .object({
+    fleets: z.record(name, FleetSchema),
+    /** Per-repo overrides, keyed by repo name as fleets match it. */
+    repos: z.record(z.string(), RepoOverrideSchema).default({}),
   })
   .strict()
 
@@ -156,6 +165,6 @@ export type Step = z.infer<typeof StepSchema>
 export type Blueprint = z.infer<typeof BlueprintSchema>
 export type Job = z.infer<typeof JobSchema>
 export type Policy = z.infer<typeof PolicySchema>["policy"]
-export type RepoConfig = z.infer<typeof RepoConfigSchema>
+export type RepoOverride = z.infer<typeof RepoOverrideSchema>
 export type OutputKind = z.infer<typeof OutputKind>
 export type AgentConfig = z.infer<typeof AgentConfigSchema>

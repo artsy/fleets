@@ -85,5 +85,12 @@ export function configProblems(config: Config): string[] {
       )
     }
   }
+  for (const [repo, override] of Object.entries(config.repos)) {
+    for (const jobName of Object.keys(override.jobs)) {
+      if (!config.jobs[jobName]) {
+        problems.push(`repos.${repo}: unknown job "${jobName}"`)
+      }
+    }
+  }
   return problems
 }

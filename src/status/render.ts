@@ -25,8 +25,7 @@ export function describeFleet(fleet: Fleet): string {
   if (m.names?.length) parts.push(`names: ${m.names.join(", ")}`)
   if (m.topics?.length) parts.push(`topics: ${m.topics.join(", ")}`)
   if (m.languages?.length) parts.push(`languages: ${m.languages.join(", ")}`)
-  parts.push("repos that opt in with .duchamp.yml")
-  return parts.join("; ")
+  return parts.join("; ") || "none"
 }
 
 export function renderStatus(config: Config): string {
@@ -95,6 +94,27 @@ export function renderStatus(config: Config): string {
         .map(cell)
         .join(" | ")} |`,
     )
+  }
+
+  const overrides = Object.entries(config.repos).sort(([a], [b]) =>
+    a.localeCompare(b),
+  )
+  lines.push("", "## Repo overrides", "")
+  if (overrides.length) {
+    lines.push("| Repo | Override |", "| --- | --- |")
+    for (const [repo, o] of overrides) {
+      const parts: string[] = []
+      if (o.pause) parts.push("paused for every job")
+      for (const [jobName, j] of Object.entries(o.jobs).sort()) {
+        if (!j.enabled) parts.push(`${jobName} off`)
+        if (j.ignore.length) {
+          parts.push(`${jobName} ignores ${j.ignore.join(", ")}`)
+        }
+      }
+      lines.push(`| ${cell(repo)} | ${cell(parts.join("; ") || "none")} |`)
+    }
+  } else {
+    lines.push("None.")
   }
 
   lines.push(
