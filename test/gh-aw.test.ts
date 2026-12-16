@@ -85,13 +85,47 @@ describe("gh-aw", () => {
     expect(frontmatter(file.content)["safe-outputs"]).toBeUndefined()
   })
 
-  it("writes the live workflow only for live jobs", () => {
-    expect(ghAwWorkflows(job(), bp, policy).map((f) => f.mode)).toEqual([
-      "dry-run",
-    ])
+  it("writes only the dry-run workflow, even for live jobs", () => {
     expect(
       ghAwWorkflows(job({ dry_run: false }), bp, policy).map((f) => f.mode),
-    ).toEqual(["dry-run", "live"])
+    ).toEqual(["dry-run"])
+  })
+
+  it("keeps a run step ending in a comment inside its subshell", () => {
+    const commented = BlueprintSchema.parse({
+      ...bp,
+      steps: [
+        { run: "npx knip # find unused", as: "candidates" },
+        ...bp.steps.slice(1),
+      ],
+    })
+    const fm = frontmatter(
+      renderGhAw(job(), commented, policy, "dry-run").content,
+    )
+    expect(fm.steps[1].run).toContain("(\nnpx knip # find unused\n) >")
+  })
+
+  it("refuses run steps with placeholders nothing fills in", () => {
+    const placeholder = BlueprintSchema.parse({
+      ...bp,
+      steps: [
+        ...bp.steps.slice(0, 3),
+        { run: "{repo.verify.test}" },
+        { publish: "pr" },
+      ],
+    })
+    expect(ghAwProblems(job(), placeholder, policy)).toEqual([
+      'run step "{repo.verify.test}" has a placeholder like {repo.verify.test}, which nothing fills in yet',
+    ])
+    const shell = BlueprintSchema.parse({
+      ...bp,
+      steps: [
+        ...bp.steps.slice(0, 3),
+        { run: `test -n "\${HOME}"` },
+        { publish: "pr" },
+      ],
+    })
+    expect(ghAwProblems(job(), shell, policy)).toEqual([])
   })
 
   it("passes the model to the engine", () => {
@@ -125,15 +159,44 @@ describe("gh-aw", () => {
     expect(ghAwProblems(job(), bp, policy)).toEqual([])
   })
 
-  it("cli writes the workflows for a starter job", () => {
+  it("cli writes the dry-run workflow, and refuses placeholders", () => {
     jest.spyOn(console, "log").mockImplementation(() => {})
+    const err = jest.spyOn(console, "error").mockImplementation(() => {})
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-"))
     main(["init", dir])
     const out = path.join(dir, "wf")
+    // The built-in dead-code blueprint still uses {repo.verify.*}.
     expect(
       main(["gh-aw", "weekly-cleanup", "--config", dir, "--out", out]),
-    ).toBe(0)
-    expect(fs.readdirSync(out)).toEqual(["fleets-weekly-cleanup-dry-run.md"])
+    ).toBe(1)
+    expect(err.mock.calls[0][0]).toContain("placeholder")
+
+    fs.mkdirSync(path.join(dir, "blueprints"))
+    fs.writeFileSync(
+      path.join(dir, "blueprints", "tidy.yml"),
+      yaml.dump({
+        blueprint: "tidy",
+        output: "pr",
+        steps: [
+          { run: "find" },
+          { agent: { instruction: "tidy" } },
+          { run: "yarn tsc" },
+          { publish: "pr" },
+        ],
+      }),
+    )
+    fs.writeFileSync(
+      path.join(dir, "jobs", "tidy.yml"),
+      yaml.dump({
+        job: "tidy",
+        blueprint: "tidy",
+        fleet: "pilot",
+        trigger: { manual: true },
+        dry_run: false,
+      }),
+    )
+    expect(main(["gh-aw", "tidy", "--config", dir, "--out", out])).toBe(0)
+    expect(fs.readdirSync(out)).toEqual(["fleets-tidy-dry-run.md"])
     jest.restoreAllMocks()
   })
 })

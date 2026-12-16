@@ -99,7 +99,7 @@ blueprint:
 | Config, schemas and `fleets validate` | Works |
 | Fleet resolution and `fleets plan` (opt-outs, dry run, limits, auto-pause) | Works |
 | Agent and model settings per policy and job | Works |
-| Minion workflows on gh-aw (`fleets gh-aw`) | Generated, not run yet |
+| Minion workflows on gh-aw (`fleets gh-aw`) | Dry run only, generated, not run yet |
 | Minion workflows on plain Actions, orchestrator | Planned |
 | Duchamp GitHub App | Not created |
 | `fleets-filter`, `fleets-check` and `fleets-collect` | Planned |
