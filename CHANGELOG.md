@@ -1,3 +1,16 @@
+# v0.9.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- chore: remove the reviewer policy [#40](https://github.com/artsy/fleets/pull/40) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.8.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
