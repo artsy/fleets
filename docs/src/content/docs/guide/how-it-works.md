@@ -44,6 +44,8 @@ flowchart TB
    report instead. If the repo is opted in to auto-merge and code rates the PR's blast radius
    low enough, fleets merges it once CI passes; otherwise it waits for a
    person ([details](/fleets/guide/security/#merging-follows-the-blast-radius)).
+   The PR opens as a draft, and the minion waits for the repo's CI: only a
+   green PR is handed over ([details](/fleets/guide/jobs-and-policy/#green-ci-only)).
 4. **Remember.** Every outcome lands in the job's overview and in memory:
    what was opened, skipped or failed, and later what was merged, closed or
    answered.

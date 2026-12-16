@@ -92,6 +92,7 @@ Every event looks like this, whatever tool you use:
 | `fleets.plans` | count | One per planned job |
 | `fleets.minions` | count | One per repo in a plan, run or skipped |
 | `fleets.runs` | count | One per finished minion |
+| `fleets.ci` | count | One per CI decision on a PR, tagged `result` and `action` |
 | `fleets.cost_usd` | count | Agent spend; add up for totals |
 | `fleets.files_changed` | count | Files changed |
 | `fleets.retries` | count | Checks handed back to the agent |
@@ -102,6 +103,34 @@ Every event looks like this, whatever tool you use:
 `count` events are meant to be added up; `distribution` events give the spread
 per minion. Counts carry the `repo` tag and distributions don't, since most
 tools bill a series per tag value.
+
+## `fleets ci <job> --checks <file> --age-minutes <n>`
+
+Decides what to do with a minion's PR from its checks, by the job's `ci`
+settings ([Green CI only](/fleets/guide/jobs-and-policy/#green-ci-only)). The
+runner fetches the PR head commit's check runs and combined status from
+GitHub and passes them in:
+
+```json
+{
+  "check_runs": [{ "name": "lint", "status": "completed", "conclusion": "failure", "html_url": "https://..." }],
+  "statuses": [{ "context": "ci/circleci: test", "state": "pending" }]
+}
+```
+
+`--age-minutes` is the time since the PR's last push; `--fix-rounds-used`
+(default 0) how many fix rounds it has had. It prints:
+
+```json
+{ "action": "close", "result": "red", "reason": "failing: lint", "verdict": { "state": "red", "failing": [...], "pending": [...] } }
+```
+
+`action` is `wait` (check again later), `ready` (mark the draft ready for
+review), `keep` (leave it, done), `fix` (hand the failures to the agent) or
+`close`. `result` is `pending`, `green`, `no_ci`, `red` or `timed_out`.
+
+With `--metrics [--repo name]` it prints the decision as a `fleets.ci`
+metric event instead (nothing while waiting).
 
 ## `fleets status [--out file] [--check] [--config dir]`
 

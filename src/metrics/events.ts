@@ -1,5 +1,6 @@
 import { z } from "zod"
 import { resolveAgent, usesAgent } from "../agents/resolve"
+import type { CiAction } from "../ci/verdict"
 import type { Blueprint, Job, Policy } from "../config/schema"
 import type { Decision, JobPlan } from "../policy/select"
 
@@ -146,4 +147,32 @@ export function runMetrics(
   if (result.retries !== undefined)
     events.push(count("retries", result.retries))
   return events
+}
+
+/**
+ * One `fleets.ci` per decision on a PR's CI that ends the wait (green, no
+ * CI, red, timed out), tagged with what fleets did about it. Waiting is not
+ * counted, so each PR adds one per push.
+ */
+export function ciMetrics(
+  job: Job,
+  bp: Blueprint | undefined,
+  policy: Policy,
+  repo: string,
+  action: CiAction,
+): MetricEvent[] {
+  if (action.action === "wait") return []
+  return [
+    {
+      name: "fleets.ci",
+      type: "count",
+      value: 1,
+      tags: {
+        ...jobTags(job, bp, policy),
+        repo,
+        result: action.result,
+        action: action.action,
+      },
+    },
+  ]
 }

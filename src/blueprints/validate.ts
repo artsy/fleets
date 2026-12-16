@@ -1,3 +1,4 @@
+import { ciPolicyProblems, ciProblems } from "../ci/verdict"
 import type { Config } from "../config/load"
 import type { Blueprint, Policy, Step } from "../config/schema"
 
@@ -78,6 +79,7 @@ export function configProblems(config: Config): string[] {
     if (!config.fleets[job.fleet]) {
       problems.push(`job ${job.job}: unknown fleet "${job.fleet}"`)
     }
+    problems.push(...ciProblems(job, config.policy))
     const limit = job.limits.open_prs_per_repo
     if (limit && limit > config.policy.max_open_prs_per_job_per_repo) {
       problems.push(
@@ -85,6 +87,7 @@ export function configProblems(config: Config): string[] {
       )
     }
   }
+  problems.push(...ciPolicyProblems(config.policy))
   for (const [repo, override] of Object.entries(config.repos)) {
     for (const jobName of Object.keys(override.jobs)) {
       if (!config.jobs[jobName]) {

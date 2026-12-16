@@ -28,6 +28,7 @@ dry_run: true
 | `limits`    | Can tighten policy limits, never loosen them                 |
 | `dry_run`   | `true` (default): report what would change, open no PRs      |
 | `agent`     | Optional: agent tool and model for this job, over the policy default. See [Agents and models](/fleets/guide/agents-and-models/) |
+| `ci`        | Optional: tightens `policy.ci` for this job. See [Green CI only](#green-ci-only) |
 
 ## Policy
 
@@ -40,6 +41,10 @@ policy:
   max_retry_rounds: 2
   min_merge_rate: 0.5
   min_prs_before_auto_pause: 10
+  ci:
+    wait_minutes: 120
+    on_green: ready
+    on_red: close
 ```
 
 | Setting                         | Default | Effect                                               |
@@ -50,7 +55,53 @@ policy:
 | `min_merge_rate`                | 0.5     | Below this, the job pauses itself                    |
 | `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
 | `agent`                         | none    | Default agent tool and model. See [Agents and models](/fleets/guide/agents-and-models/) |
+| `ci`                            | see below | How a minion waits for its PR's CI. See [Green CI only](#green-ci-only) |
 | `auto_merge.max` (planned)      | `off`   | Highest risk fleets may merge on its own: `off`, `low` or `medium`. See [Security](/fleets/guide/security/#merging-follows-the-blast-radius) |
+
+## Green CI only
+
+A blueprint's own checks catch most problems, but only the target repo's CI
+knows everything it runs. So a minion opens its PR as a draft and waits for
+that CI before anyone is asked to look at it:
+
+- **Green:** every check passed. With `on_green: ready` the draft becomes
+  ready for review; with `keep` it stays a draft.
+- **Red:** a check failed. If the blueprint has an `agent:` step and
+  `fix_rounds` are left, the failures go back to the agent, which pushes a
+  fix, and the wait starts again. Otherwise `on_red` applies: `close` closes
+  the PR with a comment naming the failing checks, `keep` leaves it open.
+  Script-only blueprints can't fix anything, so red is final for them.
+- **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
+  the agent's to fix.
+- **No checks at all after `no_checks_minutes`:** the repo has no CI, so the
+  PR counts as green.
+- **Every check skipped** (CI that skips drafts, say): the PR waits, and
+  after `wait_minutes` `on_red` applies. It's never green on its own.
+- **Jobs only tighten.** A job's `ci:` can wait less, require more checks,
+  give fewer fix rounds, keep a draft or close a red PR, never the reverse.
+  `fleets validate` reports a job that tries, and `ci.fix_rounds` can't
+  exceed `max_retry_rounds`.
+
+:::note[Planned]
+`fleets ci` makes the decision today. The runner that fetches the checks and
+acts on the answer is planned, like the rest of [How it works](/fleets/guide/how-it-works/#status).
+:::
+
+`fleets ci` makes the decision from the PR's checks; the runner fetches them
+and acts on the answer. The runner must push fix rounds with a token whose
+pushes start the target repo's workflows (a GitHub App's does; the default
+`GITHUB_TOKEN`'s doesn't), or CI never runs and the PR waits until
+`no_checks_minutes`. Each decision is a `fleets.ci` metric, tagged with
+the result and what was done.
+
+| Setting             | Default | Effect                                                 |
+| ------------------- | ------- | ------------------------------------------------------ |
+| `wait_minutes`      | 120     | Give up on checks still running after this             |
+| `no_checks_minutes` | 15      | With no checks by then, the repo has no CI             |
+| `fix_rounds`        | 1       | Agent blueprints: times failing checks go to the agent |
+| `on_green`          | `ready` | `ready` for review, or `keep` as a draft               |
+| `on_red`            | `close` | `close` the PR, or `keep` it open                      |
+| `ignore_checks`     | `[]`    | Check names that never count                           |
 
 ## How a run is planned
 
