@@ -27,6 +27,12 @@ describe("codeowners", () => {
     expect(ownersOf(rules, "src/app/README.md")).toEqual(["docs@example.com"])
   })
 
+  it("keeps a trailing * in its own folder, as GitHub does", () => {
+    const docs = parseCodeowners("/docs/ @team-a\ndocs/* @team-b\n")
+    expect(ownersOf(docs, "docs/start.md")).toEqual(["@team-b"])
+    expect(ownersOf(docs, "docs/guides/deep.md")).toEqual(["@team-a"])
+  })
+
   it("anchors patterns with a leading slash", () => {
     expect(ownersOf(rules, "lib/src/app/x.ts")).toEqual(["@my-org/platform"])
   })
@@ -64,6 +70,43 @@ describe("pickReviewers", () => {
     ).toEqual({ source: "recent_authors", users: ["dave", "frank"], teams: [] })
   })
 
+  it("requests every reviewer set in config", () => {
+    const one = ReviewersSchema.parse({ count: 1 })
+    expect(
+      pickReviewers(one, ["a", "b", "c"], { changedFiles: [] }).users,
+    ).toEqual(["a", "b", "c"])
+  })
+
+  it("caps codeowners at count, users and teams together", () => {
+    const one = ReviewersSchema.parse({ count: 1 })
+    expect(
+      pickReviewers(one, undefined, {
+        changedFiles: ["src/app/Home.tsx"],
+        codeowners: CODEOWNERS,
+      }),
+    ).toEqual({ source: "codeowners", users: ["alice"], teams: [] })
+  })
+
+  it("skips recent authors when the policy has no team", () => {
+    expect(
+      pickReviewers(ReviewersSchema.parse({}), undefined, {
+        changedFiles: ["src/x.ts"],
+        recentAuthors: ["dave"],
+        teamMembers: ["dave"],
+      }).source,
+    ).toBe("none")
+  })
+
+  it("counts Dave and dave once", () => {
+    expect(
+      pickReviewers(policy, undefined, {
+        changedFiles: ["src/x.ts"],
+        recentAuthors: ["Dave", "dave", "frank"],
+        teamMembers: ["dave", "frank"],
+      }).users,
+    ).toEqual(["Dave", "frank"])
+  })
+
   it("picks nobody from recent authors when the team is unknown", () => {
     expect(
       pickReviewers(policy, undefined, {
@@ -77,12 +120,14 @@ describe("pickReviewers", () => {
     const authorsFirst = ReviewersSchema.parse({
       from: ["recent_authors", "codeowners"],
       count: 1,
+      team: "my-org/engineering",
     })
     expect(
       pickReviewers(authorsFirst, undefined, {
         changedFiles: ["src/app/Home.tsx"],
         codeowners: CODEOWNERS,
         recentAuthors: ["dave", "erin"],
+        teamMembers: ["dave", "erin"],
       }),
     ).toEqual({ source: "recent_authors", users: ["dave"], teams: [] })
   })

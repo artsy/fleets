@@ -62,20 +62,23 @@ order, and the first that gives anyone wins:
 1. **`config`**: `reviewers` set for the repo under `repos:` in `fleets.yml`,
    or else on the job.
 2. **`codeowners`**: the target repo's CODEOWNERS for the changed files.
-3. **`recent_authors`**: the people who last changed those files. With
-   `team` set, only members of that team, so people who left are skipped.
+3. **`recent_authors`**: the people who last changed those files, kept only
+   if they are in `team`, so people who left are skipped. Without `team`, this
+   source is skipped.
 
 ```yaml
 # policy.yml
 policy:
   reviewers:
     from: [config, codeowners, recent_authors] # the default order
-    count: 2 # people (and teams) to request
+    count: 2 # most users and teams together, from codeowners or recent authors
     team: my-org/engineering # who may be picked from recent authors
 ```
 
-Bots, email owners and anyone the runner excludes (such as the app itself)
-are never picked. `fleets reviewers` prints the pick; the runner gathers the
+Reviewers set in config are all requested, whatever `count` says. Bots, email
+owners and anyone the runner excludes (such as the app itself) are never
+picked. Repo names under `repos:` and `--repo` are written the way your repo
+list names them, for example `my-org/web`. `fleets reviewers` prints the pick; the runner gathers the
 inputs and requests the reviews.
 
 ## How a run is planned

@@ -19,4 +19,4 @@ policy:
   reviewers:
     from: [config, codeowners, recent_authors]
     count: 2
-    # team: my-org/engineering # recent authors must still be in this team
+    # team: my-org/engineering # needed for recent_authors: only its members are picked
