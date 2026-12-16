@@ -34,7 +34,8 @@ opens. We took the spec-as-a-file approach, which became the blueprint.
 **[Renovate](https://docs.renovatebot.com/) and
 [Dependabot](https://docs.github.com/en/code-security/dependabot)** proved
 that bot PRs get merged when they are small, predictable and configured from
-the repo itself. We took per-repo config, which became `.duchamp.yml`.
+the repo itself. We took per-repo settings, but kept them in the config repo,
+under `repos:` in `fleets.yml`, so one place says what runs where.
 
 **[Piranha at Uber](https://www.uber.com/blog/piranha/)** and other codemod
 tools showed that code can make many changes on its own, with no model

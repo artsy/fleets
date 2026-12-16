@@ -29,4 +29,4 @@ description: Add a fleet (a named group of repos) to fleets.yml in a fleets conf
    `npx @artsy/fleets plan <a job using this fleet> --repos repos.json`.
 6. In the PR, list the rules and, if known, which repos they match.
 
-Repos can also join a fleet themselves: see `skills/opt-in-repo`.
+To pause a repo or turn a job off for it, see `skills/repo-overrides`.

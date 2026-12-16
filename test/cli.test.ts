@@ -37,13 +37,13 @@ describe("cli", () => {
       repos,
       JSON.stringify([
         { name: "artsy/force", topics: ["fleets-pilot", "web"] },
-        {
-          name: "artsy/volt",
-          topics: [],
-          config: { fleets: ["pilot"], pause: true },
-        },
+        { name: "artsy/volt", topics: ["fleets-pilot"] },
         { name: "artsy/gravity", topics: ["api"] },
       ]),
+    )
+    fs.appendFileSync(
+      path.join(dir, "fleets.yml"),
+      "\nrepos:\n  artsy/volt:\n    pause: true\n",
     )
     expect(
       main(["plan", "repo-health", "--repos", repos, "--config", dir]),
@@ -54,6 +54,17 @@ describe("cli", () => {
     expect(out).toContain("skip  artsy/volt: repo paused")
     expect(out).not.toContain("gravity")
     expect(out).toContain("Agent: claude-code")
+  })
+
+  it("validate reports a repo override for an unknown job", () => {
+    const dir = tmp()
+    main(["init", dir])
+    fs.appendFileSync(
+      path.join(dir, "fleets.yml"),
+      "\nrepos:\n  force:\n    jobs:\n      nope: { enabled: false }\n",
+    )
+    expect(main(["validate", "--config", dir])).toBe(1)
+    expect(err).toHaveBeenCalledWith('✗ repos.force: unknown job "nope"')
   })
 
   it("validate reports a job pointing at a missing blueprint", () => {

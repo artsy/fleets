@@ -1,26 +1,35 @@
 ---
-title: Repo settings
+title: Repo overrides
 ---
 
-Any target repo can add a `.duchamp.yml` at its root. It is optional: without
-it, the repo follows the fleets and jobs it matches.
+The config repo alone decides what runs where. Target repos hold no fleets
+config: fleet rules decide membership, and per-repo changes go under `repos:`
+in `fleets.yml`, keyed by the repo name as fleets match it.
 
 ```yaml
-pause: false
-fleets: [frontend]
-jobs:
-  weekly-cleanup:
-    enabled: true
-    ignore: ["ios/**", "android/**", "src/__generated__/**"]
+repos:
+  force:
+    pause: false
+    jobs:
+      weekly-cleanup:
+        enabled: true
+        ignore: ["src/__generated__/**"]
+  eigen:
+    jobs:
+      weekly-cleanup:
+        ignore: ["ios/**", "android/**"]
 ```
 
 | Field                 | Effect                                             |
 | --------------------- | -------------------------------------------------- |
 | `pause`               | `true` skips the repo for every job                |
-| `fleets`              | Joins these fleets, whatever the fleet's rules say |
-| `jobs.<name>.enabled` | `false` skips this one job                         |
-| `jobs.<name>.ignore`  | Paths the job's blueprint leaves alone             |
+| `jobs.<name>.enabled` | `false` skips this one job in this repo            |
+| `jobs.<name>.ignore`  | Paths the job's blueprint leaves alone here        |
 | `auto_merge` (planned) | Let fleets merge PRs up to this risk (`off`, `low`, `medium`), within policy. Off by default |
 
-Teams own this file, so they can opt in, pause or tune jobs without asking
-whoever runs the fleet config.
+To keep a repo out of a fleet altogether, list it under that fleet's
+`exclude` instead.
+
+`fleets validate` rejects an override for a job that doesn't exist, and
+`fleets status` lists every override, so anyone can see what is paused or
+tuned. A team that wants a change opens a PR on the config repo.

@@ -76,11 +76,11 @@ export function planJob(
   )
 
   const decisions: Decision[] = repos.map((repo) => {
-    if (repo.config?.pause) {
+    if (repo.override?.pause) {
       return { repo: repo.name, action: "skip", reason: "repo paused" }
     }
-    if (repo.config?.jobs[job.job]?.enabled === false) {
-      return { repo: repo.name, action: "skip", reason: "job off in repo" }
+    if (repo.override?.jobs[job.job]?.enabled === false) {
+      return { repo: repo.name, action: "skip", reason: "job off for repo" }
     }
     const open = state.repos[repo.name]?.openPrs ?? 0
     if (mode === "live" && open >= maxOpen) {

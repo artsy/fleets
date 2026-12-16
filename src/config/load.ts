@@ -25,6 +25,8 @@ export class ConfigError extends Error {
 export interface Config {
   root: string
   fleets: FleetsFile["fleets"]
+  /** Per-repo overrides from fleets.yml `repos:`. */
+  repos: FleetsFile["repos"]
   blueprints: Record<string, Blueprint>
   jobs: Record<string, Job>
   policy: Policy
@@ -81,7 +83,7 @@ export function loadConfig(root: string): Config {
   if (!fs.existsSync(fleetsFile)) {
     throw new ConfigError(fleetsFile, "missing; run `fleets init` first")
   }
-  const { fleets } = parseFile(FleetsFileSchema, fleetsFile)
+  const { fleets, repos } = parseFile(FleetsFileSchema, fleetsFile)
 
   const policyFile = path.join(root, "policy.yml")
   const policy = fs.existsSync(policyFile)
@@ -100,5 +102,5 @@ export function loadConfig(root: string): Config {
     jobs[job.job] = job
   }
 
-  return { root, fleets, blueprints, jobs, policy }
+  return { root, fleets, repos, blueprints, jobs, policy }
 }

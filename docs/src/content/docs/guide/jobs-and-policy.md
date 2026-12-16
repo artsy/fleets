@@ -58,7 +58,7 @@ For each repo in the job's fleet, `fleets plan` decides:
 
 1. **Job paused?** If its merge rate is below `min_merge_rate` over at least
    `min_prs_before_auto_pause` PRs, every repo is skipped.
-2. **Repo paused or job off?** From the repo's own `.duchamp.yml`.
+2. **Repo paused or job off?** From `repos:` in `fleets.yml`.
 3. **Mode.** Dry run while the job says so or is younger than `dry_run_days`;
    live otherwise.
 4. **Open PR limit.** In live mode, repos already at the limit are skipped.

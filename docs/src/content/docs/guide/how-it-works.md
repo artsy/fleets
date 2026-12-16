@@ -21,7 +21,7 @@ repo. Minions with agent steps can run on
 ```mermaid
 flowchart TB
   S["Schedule fires in the config repo"] --> O["Orchestrator: validate, then plan each repo"]
-  O -- "skip: paused, opted out, PR already open" --> X["Job overview"]
+  O -- "skip: paused, job off, PR already open" --> X["Job overview"]
   O -- run --> M["Minion: find, change, check"]
   M -- "check fails" --> X
   M -- "dry run" --> R["Report the diff"]
@@ -32,7 +32,7 @@ flowchart TB
 ```
 
 1. **Plan.** The orchestrator validates the config, lists the repos the
-   Duchamp GitHub App is installed on, and runs `fleets plan` for each job
+   GitHub App is installed on, and runs `fleets plan` for each job
    that is due. The plan is pure code: it applies opt-outs, pauses, the
    dry-run period, the open-PR limit and auto-pause.
 2. **Run.** For each repo marked `run`, the orchestrator starts one minion.
@@ -41,7 +41,7 @@ flowchart TB
    [Philosophy](/fleets/guide/philosophy/#1-code-decides-ai-does)).
 3. **Publish.** Only if every check passed, and only in live mode, the
    `publish:` step opens one PR as `duchamp[bot]`. In dry run it writes a
-   report instead. If the repo opted in and code rates the PR's blast radius
+   report instead. If the repo is opted in to auto-merge and code rates the PR's blast radius
    low enough, fleets merges it once CI passes; otherwise it waits for a
    person ([details](/fleets/guide/security/#merging-follows-the-blast-radius)).
 4. **Remember.** Every outcome lands in the job's overview and in memory:
@@ -57,7 +57,7 @@ manipulated, so it holds the least.
 
 | Step | Runs in | Can read | Can write |
 | --- | --- | --- | --- |
-| Orchestrator | Config repo | Repo list, topics, `.duchamp.yml` | Starts minion runs |
+| Orchestrator | Config repo | Repo list and topics, `fleets.yml` | Starts minion runs |
 | `run:` and `agent:` steps | Minion, on a checkout | The target repo | Nothing outside the checkout |
 | `publish:` step | Minion | The finished diff | One PR in the target repo |
 | Memory and overview | Config repo | Run results | `state/` files and the overview |
@@ -89,8 +89,7 @@ blueprint:
 > overview.
 >
 > **Not now?** Close this PR and it won't be proposed again. Reply to change
-> how it's done, or set `jobs.weekly-cleanup.enabled: false` in
-> `.duchamp.yml` to turn the job off here.
+> how it's done, or ask in the config repo to turn the job off here.
 
 ## Status
 
