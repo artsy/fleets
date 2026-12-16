@@ -49,6 +49,16 @@ merged and closed PRs.
 }
 ```
 
+## `fleets status [--out file] [--check] [--config dir]`
+
+Prints a Markdown overview of the config: every job with its blueprint, fleet,
+schedule, mode and agent; every fleet with how it picks repos and which jobs
+use it; and the policy. Changes nothing.
+
+With `--out`, writes it to a file. Commit it as `STATUS.md` in your config repo
+so anyone can see what is active without reading YAML. With `--check` too, it
+changes nothing and exits 1 when the file is out of date, for CI.
+
 ## `fleets gh-aw <job> [--out dir] [--config dir]`
 
 Writes the job's minion as a

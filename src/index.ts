@@ -18,3 +18,4 @@ export {
 } from "./gh-aw/render"
 export type { Decision, JobPlan, JobRepoState, JobState } from "./policy/select"
 export { mergeRate, planJob } from "./policy/select"
+export { describeFleet, describeTrigger, renderStatus } from "./status/render"
