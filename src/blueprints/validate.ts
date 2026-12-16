@@ -1,4 +1,4 @@
-import { ciProblems } from "../ci/verdict"
+import { ciPolicyProblems, ciProblems } from "../ci/verdict"
 import type { Config } from "../config/load"
 import type { Blueprint, Policy, Step } from "../config/schema"
 
@@ -87,11 +87,7 @@ export function configProblems(config: Config): string[] {
       )
     }
   }
-  if (config.policy.ci.fix_rounds > config.policy.max_retry_rounds) {
-    problems.push(
-      `policy: ci.fix_rounds ${config.policy.ci.fix_rounds} exceeds max_retry_rounds ${config.policy.max_retry_rounds}`,
-    )
-  }
+  problems.push(...ciPolicyProblems(config.policy))
   for (const [repo, override] of Object.entries(config.repos)) {
     for (const jobName of Object.keys(override.jobs)) {
       if (!config.jobs[jobName]) {

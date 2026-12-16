@@ -28,7 +28,7 @@ dry_run: true
 | `limits`    | Can tighten policy limits, never loosen them                 |
 | `dry_run`   | `true` (default): report what would change, open no PRs      |
 | `agent`     | Optional: agent tool and model for this job, over the policy default. See [Agents and models](/fleets/guide/agents-and-models/) |
-| `ci`        | Optional: overrides `policy.ci` for this job. See [Green CI only](#green-ci-only) |
+| `ci`        | Optional: tightens `policy.ci` for this job. See [Green CI only](#green-ci-only) |
 
 ## Policy
 
@@ -74,8 +74,9 @@ that CI before anyone is asked to look at it:
 - **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
   the agent's to fix.
 - **No checks at all after `no_checks_minutes`:** the repo has no CI, so the
-  PR counts as green. Skipped checks don't count as run, so CI that skips
-  drafts leaves the PR waiting, not green.
+  PR counts as green.
+- **Every check skipped** (CI that skips drafts, say): the PR waits, and
+  after `wait_minutes` `on_red` applies. It's never green on its own.
 - **Jobs only tighten.** A job's `ci:` can wait less, require more checks,
   give fewer fix rounds, keep a draft or close a red PR, never the reverse.
   `fleets validate` reports a job that tries, and `ci.fix_rounds` can't

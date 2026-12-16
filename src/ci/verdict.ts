@@ -35,8 +35,11 @@ export interface Check {
 }
 
 export interface CiVerdict {
-  /** none: no checks reported (yet). */
-  state: "green" | "red" | "pending" | "none"
+  /**
+   * none: no checks reported (yet). skipped: checks exist but all were
+   * skipped, e.g. CI that skips drafts: never green on its own.
+   */
+  state: "green" | "red" | "pending" | "none" | "skipped"
   failing: Check[]
   pending: Check[]
 }
@@ -52,8 +55,12 @@ export function ciVerdict(input: Checks, ignore: string[] = []): CiVerdict {
   // Checks that ran. A skipped check didn't, so CI that skips drafts (or
   // anything else) leaves the PR at "none", not green.
   let ran = 0
+  let skipped = 0
   for (const run of checks.check_runs.filter((r) => counts(r.name))) {
-    if (run.status === "completed" && run.conclusion === "skipped") continue
+    if (run.status === "completed" && run.conclusion === "skipped") {
+      skipped++
+      continue
+    }
     ran++
     const check = { name: run.name, url: run.html_url ?? undefined }
     if (run.status !== "completed") pending.push(check)
@@ -72,7 +79,9 @@ export function ciVerdict(input: Checks, ignore: string[] = []): CiVerdict {
         ? "pending"
         : ran > 0
           ? "green"
-          : "none"
+          : skipped > 0
+            ? "skipped"
+            : "none"
   return { state, failing, pending }
 }
 
@@ -102,7 +111,16 @@ export function ciPolicy(job: Job, policy: Policy): CiPolicy {
   }
 }
 
-/** Ways a policy or job's ci settings break the org's limits. */
+/** Ways the policy's own ci settings break its limits. */
+export function ciPolicyProblems(policy: Policy): string[] {
+  return policy.ci.fix_rounds > policy.max_retry_rounds
+    ? [
+        `policy: ci.fix_rounds ${policy.ci.fix_rounds} exceeds max_retry_rounds ${policy.max_retry_rounds}`,
+      ]
+    : []
+}
+
+/** Ways a job's ci settings loosen the policy's. */
 export function ciProblems(job: Job, policy: Policy): string[] {
   const org = policy.ci
   const own = job.ci ?? {}
@@ -180,6 +198,13 @@ export function ciAction(
       return ctx.ageMinutes >= ci.no_checks_minutes
         ? done("no_ci", `no checks after ${ci.no_checks_minutes} minutes`)
         : { action: "wait", result: "pending", reason: "no checks yet" }
+    case "skipped":
+      return ctx.ageMinutes >= ci.wait_minutes
+        ? giveUp(
+            "timed_out",
+            `every check was skipped for ${ci.wait_minutes} minutes`,
+          )
+        : { action: "wait", result: "pending", reason: "every check skipped" }
     case "pending":
       return ctx.ageMinutes >= ci.wait_minutes
         ? giveUp(

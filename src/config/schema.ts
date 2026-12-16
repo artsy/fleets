@@ -126,7 +126,7 @@ export const JobSchema = z
       .default({}),
     dry_run: z.boolean().default(true),
     agent: AgentConfigSchema.optional(),
-    /** Overrides policy.ci for this job. */
+    /** Tightens policy.ci for this job; it can never loosen it. */
     ci: CiPolicySchema.partial().optional(),
   })
   .strict()

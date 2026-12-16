@@ -121,9 +121,15 @@ describe("ciAction", () => {
 })
 
 describe("ciVerdict: skipped checks", () => {
-  it("is none when every check was skipped", () => {
+  it("is skipped when every check was skipped, and never hands it over", () => {
     const v = ciVerdict({ check_runs: [run("test", "completed", "skipped")] })
-    expect(v.state).toBe("none")
+    expect(v.state).toBe("skipped")
+    const ctx = { fixRoundsUsed: 0, hasAgent: false }
+    expect(ciAction(v, ci, { ...ctx, ageMinutes: 30 }).action).toBe("wait")
+    expect(ciAction(v, ci, { ...ctx, ageMinutes: 120 })).toMatchObject({
+      action: "close",
+      result: "timed_out",
+    })
   })
 })
 
@@ -299,6 +305,9 @@ describe("fleets ci", () => {
     const base = ["ci", "weekly-cleanup", "--checks", checks, "--config", dir]
     expect(main([...base, "--age-minutes", "-3"])).toBe(1)
     expect(main([...base, "--age-minutes", "3", "--fix-rounds-used"])).toBe(1)
+    expect(
+      main([...base, "--age-minutes", "3", "--fix-rounds-used", "1.5"]),
+    ).toBe(1)
     expect(main([...base, "--age-minutes", "3"])).toBe(0)
   })
 

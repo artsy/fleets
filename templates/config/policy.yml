@@ -15,7 +15,7 @@ policy:
     # base_url_env: LITELLM_BASE_URL # env var with a gateway URL, if any
     # api_key_env: LITELLM_API_KEY # env var with the API key
   # After a minion opens a PR, it waits for the repo's CI and hands over only
-  # a green PR. Jobs can override any of these in their own ci: block.
+  # a green PR. Jobs can tighten (never loosen) these in their own ci: block.
   ci:
     wait_minutes: 120 # give up on checks still running after this
     no_checks_minutes: 15 # no checks at all by then: the repo has no CI

@@ -232,16 +232,16 @@ function ci(root: string, jobName: string, args: string[]): number {
     }
     return 1
   }
-  const count = (name: string, fallback?: string): number => {
+  const count = (name: string, fallback?: string, whole = false): number => {
     const value = args.includes(name) ? flag(args, name) : fallback
-    const n = Number(value)
-    return value !== undefined && /^\d+(\.\d+)?$/.test(value) ? n : Number.NaN
+    const shape = whole ? /^\d+$/ : /^\d+(\.\d+)?$/
+    return value !== undefined && shape.test(value) ? Number(value) : Number.NaN
   }
   const ageMinutes = count("--age-minutes")
-  const fixRoundsUsed = count("--fix-rounds-used", "0")
+  const fixRoundsUsed = count("--fix-rounds-used", "0", true)
   if (Number.isNaN(ageMinutes) || Number.isNaN(fixRoundsUsed)) {
     console.error(
-      "✗ --age-minutes and --fix-rounds-used take numbers of 0 or more",
+      "✗ --age-minutes takes a number of 0 or more, --fix-rounds-used a whole one",
     )
     return 1
   }
