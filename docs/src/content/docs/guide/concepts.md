@@ -58,7 +58,7 @@ under `repos:` in `fleets.yml`:
 
 ```yaml
 repos:
-  eigen:
+  mobile:
     pause: false
     jobs:
       weekly-cleanup:

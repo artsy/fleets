@@ -8,13 +8,13 @@ in `fleets.yml`, keyed by the repo name as fleets match it.
 
 ```yaml
 repos:
-  force:
+  web:
     pause: false
     jobs:
       weekly-cleanup:
         enabled: true
         ignore: ["src/__generated__/**"]
-  eigen:
+  mobile:
     jobs:
       weekly-cleanup:
         ignore: ["ios/**", "android/**"]

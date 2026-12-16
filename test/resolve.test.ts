@@ -2,16 +2,16 @@ import { FleetSchema } from "../src/config/schema"
 import { type Repo, resolveFleet } from "../src/fleets/resolve"
 
 const repos: Repo[] = [
-  { name: "artsy/force", topics: ["web"], language: "TypeScript" },
-  { name: "artsy/eigen", topics: ["mobile"], language: "TypeScript" },
-  { name: "artsy/gravity", topics: ["api"], language: "Ruby" },
+  { name: "my-org/web", topics: ["web"], language: "TypeScript" },
+  { name: "my-org/mobile", topics: ["mobile"], language: "TypeScript" },
+  { name: "my-org/api", topics: ["api"], language: "Ruby" },
   {
-    name: "artsy/old-site",
+    name: "my-org/old-site",
     topics: ["web"],
     language: "TypeScript",
     archived: true,
   },
-  { name: "artsy/volt", topics: [], language: "TypeScript" },
+  { name: "my-org/admin", topics: [], language: "TypeScript" },
 ]
 
 const names = (rs: Repo[]) => rs.map((r) => r.name)
@@ -19,22 +19,22 @@ const names = (rs: Repo[]) => rs.map((r) => r.name)
 describe("resolveFleet", () => {
   it("matches by topic, skipping archived", () => {
     const fleet = FleetSchema.parse({ match: { topics: ["web"] } })
-    expect(names(resolveFleet(fleet, repos))).toEqual(["artsy/force"])
+    expect(names(resolveFleet(fleet, repos))).toEqual(["my-org/web"])
   })
 
   it("matches by name", () => {
-    const fleet = FleetSchema.parse({ match: { names: ["artsy/volt"] } })
-    expect(names(resolveFleet(fleet, repos))).toEqual(["artsy/volt"])
+    const fleet = FleetSchema.parse({ match: { names: ["my-org/admin"] } })
+    expect(names(resolveFleet(fleet, repos))).toEqual(["my-org/admin"])
   })
 
   it("matches by language and honours exclude", () => {
     const fleet = FleetSchema.parse({
       match: { languages: ["TypeScript"] },
-      exclude: ["artsy/eigen"],
+      exclude: ["my-org/mobile"],
     })
     expect(names(resolveFleet(fleet, repos))).toEqual([
-      "artsy/force",
-      "artsy/volt",
+      "my-org/admin",
+      "my-org/web",
     ])
   })
 

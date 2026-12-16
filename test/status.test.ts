@@ -34,11 +34,11 @@ describe("status", () => {
     const dir = starter()
     fs.appendFileSync(
       path.join(dir, "fleets.yml"),
-      "\nrepos:\n  volt:\n    pause: true\n  force:\n    jobs:\n      weekly-cleanup: { enabled: false }\n",
+      "\nrepos:\n  admin:\n    pause: true\n  web:\n    jobs:\n      weekly-cleanup: { enabled: false }\n",
     )
     const text = renderStatus(loadConfig(dir))
-    expect(text).toContain("| force | weekly-cleanup off |")
-    expect(text).toContain("| volt | paused for every job |")
+    expect(text).toContain("| web | weekly-cleanup off |")
+    expect(text).toContain("| admin | paused for every job |")
   })
 
   it("is the same text for the same config", () => {

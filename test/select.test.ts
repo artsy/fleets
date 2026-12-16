@@ -19,14 +19,14 @@ const job = JobSchema.parse({
 })
 
 const repos: Repo[] = [
-  { name: "artsy/force", topics: [] },
+  { name: "my-org/web", topics: [] },
   {
-    name: "artsy/volt",
+    name: "my-org/admin",
     topics: [],
     override: RepoOverrideSchema.parse({ pause: true }),
   },
   {
-    name: "artsy/palette",
+    name: "my-org/design-system",
     topics: [],
     override: RepoOverrideSchema.parse({
       jobs: { "weekly-cleanup": { enabled: false } },
@@ -44,9 +44,13 @@ describe("planJob", () => {
       now,
     )
     expect(plan.decisions).toEqual([
-      { repo: "artsy/force", action: "run", mode: "live" },
-      { repo: "artsy/volt", action: "skip", reason: "repo paused" },
-      { repo: "artsy/palette", action: "skip", reason: "job off for repo" },
+      { repo: "my-org/web", action: "run", mode: "live" },
+      { repo: "my-org/admin", action: "skip", reason: "repo paused" },
+      {
+        repo: "my-org/design-system",
+        action: "skip",
+        reason: "job off for repo",
+      },
     ])
   })
 
@@ -59,7 +63,7 @@ describe("planJob", () => {
       now,
     )
     expect(plan.decisions[0]).toEqual({
-      repo: "artsy/force",
+      repo: "my-org/web",
       action: "run",
       mode: "dry-run",
     })
@@ -80,11 +84,11 @@ describe("planJob", () => {
   it("skips repos at the open PR limit", () => {
     const state = {
       firstEnabled: longAgo,
-      repos: { "artsy/force": { openPrs: 1, merged: 3, closedUnmerged: 0 } },
+      repos: { "my-org/web": { openPrs: 1, merged: 3, closedUnmerged: 0 } },
     }
     const plan = planJob(job, repos.slice(0, 1), policy, state, now)
     expect(plan.decisions[0]).toEqual({
-      repo: "artsy/force",
+      repo: "my-org/web",
       action: "skip",
       reason: "1 open PR(s), limit 1",
     })
@@ -93,7 +97,7 @@ describe("planJob", () => {
   it("auto-pauses a job with a low merge rate", () => {
     const state = {
       firstEnabled: longAgo,
-      repos: { "artsy/force": { openPrs: 0, merged: 3, closedUnmerged: 9 } },
+      repos: { "my-org/web": { openPrs: 0, merged: 3, closedUnmerged: 9 } },
     }
     const plan = planJob(job, repos.slice(0, 1), policy, state, now)
     expect(plan.paused).toMatch(/merge rate 25% over 12 PRs/)

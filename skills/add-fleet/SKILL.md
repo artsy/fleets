@@ -21,7 +21,7 @@ description: Add a fleet (a named group of repos) to fleets.yml in a fleets conf
      mobile:
        match:
          topics: [mobile]
-       exclude: [artsy/legacy-app]
+       exclude: [my-org/legacy-app]
    ```
 
 4. Run `npx @artsy/fleets validate`.
