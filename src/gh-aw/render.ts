@@ -123,7 +123,7 @@ function safeOutputs(job: Job, bp: Blueprint, files?: number) {
         ...base,
         "create-pull-request": {
           "target-repo": TARGET,
-          "title-prefix": "duchamp: ",
+          "title-prefix": "fleets: ",
           labels,
           draft: true,
           max: 1,
@@ -138,7 +138,7 @@ function safeOutputs(job: Job, bp: Blueprint, files?: number) {
         ...base,
         "create-issue": {
           "target-repo": TARGET,
-          "title-prefix": "duchamp: ",
+          "title-prefix": "fleets: ",
           labels,
           max: 1,
         },
