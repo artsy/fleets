@@ -1,79 +1,38 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/src/assets/logo-dark.svg">
-    <img src="docs/src/assets/logo.svg" alt="fleets" width="440">
-  </picture>
-</p>
+# fleets [![Version](https://img.shields.io/badge/version-v0.9.0-081A40)](CHANGELOG.md) [![MIT license](https://img.shields.io/badge/license-MIT-FFBC00)](LICENSE)
 
-<p align="center">
-  <strong>Make org-wide changes cheaper.</strong><br>
-  Roll out any change across many repos, with scripts or agents.
-</p>
+Roll out any change across many repos, with scripts or agents.
 
-<p align="center">
-  <!-- CircleCI badge: add back when the repo is public (private projects need a status token):
-  <a href="https://app.circleci.com/pipelines/github/artsy/fleets"><img src="https://circleci.com/gh/artsy/fleets.svg?style=shield" alt="CircleCI"></a>
-  -->
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.9.0-081A40" alt="Version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFBC00" alt="MIT license"></a>
-</p>
-
-You define a change once as a **blueprint**, aim it at a **fleet** of repos
-with a **job**, and **minions** carry it out in each repo: they find the work
-with code, make the change with an AI agent, check the result with code, and
-only then open a PR or post a report. Any agent tool, any model.
-
-## Meta
+You write a change once as a **blueprint**, aim it at a **fleet** of repos with a **job**, and **minions** carry it out in each repo: code finds the work, a script or an agent makes the change, code checks it, and only then a PR opens. Think Renovate or Dependabot, but for any change.
 
 - **State:** development
-- **Website:** [artsy.github.io/fleets](https://artsy.github.io/fleets/)
+- **Docs:** [artsy.github.io/fleets](https://artsy.github.io/fleets/)
 - **Point people:** [@MounirDhahri](https://github.com/MounirDhahri)
-
-## Concepts
-
-| Term      | Meaning                                                                                    |
-| --------- | ------------------------------------------------------------------------------------------ |
-| Fleet     | A named group of repos, chosen by rules (topics, language) or by the repo opting in        |
-| Blueprint | A reusable recipe of `run:` steps (code) and `agent:` steps (AI), ending in one `publish:` |
-| Minion    | A worker that runs a blueprint, or a one-off instruction, on one repo                      |
-| Job       | A blueprint aimed at a fleet, with a trigger and limits                                    |
-| Policy    | Org-wide limits every job inherits, including the default agent and model                  |
-
-**The one rule: code first.** In every blueprint a `run:` step finds the work,
-a script or an agent makes the change, a `run:` step checks it, and only the
-final `publish:` writes anything. Agents are optional: use them only when a
-change needs judgment. `fleets validate` refuses blueprints that break this.
-
-fleets is not an agent. Think Renovate or Dependabot, but for any change.
 
 ## Getting started
 
-Use a **private** config repo, so run logs stay private.
+In a **private** config repo:
 
 ```sh
-npx @artsy/fleets init          # fleets.yml, policy.yml, jobs/
+npx @artsy/fleets init       # fleets.yml, policy.yml, jobs/
 npx @artsy/fleets validate
-npx @artsy/fleets plan repo-health --repos repos.json
-npx @artsy/fleets gh-aw <job>   # optional: a gh-aw minion workflow
 ```
 
-Then install your GitHub App on the repos you want, with read-only
-permissions to start. Grant write access only when a job leaves dry run.
+Every new job starts in dry run. Using a coding agent? See [Using with agents](https://artsy.github.io/fleets/guide/agents/).
 
-**Skills for coding agents:** in Claude Code, install them in your config repo
-with `/plugin install fleets --marketplace artsy/fleets` (see
-[Using with agents](docs/src/content/docs/guide/agents.md)).
+## Docs
 
-**With a coding agent:** paste the prompt from
-[Getting started → Setting up with an agent](docs/src/content/docs/guide/getting-started.md#setting-up-with-an-agent).
-
-## Development
-
-See [Development](https://artsy.github.io/fleets/reference/development/).
-
-## License
-
-MIT License. See [LICENSE](LICENSE).
+<!-- prettier-ignore-start -->
+| Section |  |
+|--|--|
+| [Getting started](https://artsy.github.io/fleets/guide/getting-started/) | Set up a config repo and run your first job |
+| [Concepts](https://artsy.github.io/fleets/guide/concepts/) | Fleets, blueprints, jobs, minions and policy |
+| [Blueprints](https://artsy.github.io/fleets/guide/blueprints/) | Write a change as code and agent steps |
+| [Jobs and policy](https://artsy.github.io/fleets/guide/jobs-and-policy/) | When jobs run, and the limits every job inherits |
+| [How it works](https://artsy.github.io/fleets/guide/how-it-works/) | One run, from schedule to PR |
+| [Security](https://artsy.github.io/fleets/guide/security/) | Who can do what, and why |
+| [CLI](https://artsy.github.io/fleets/reference/cli/) | Every `fleets` command |
+| [Development](https://artsy.github.io/fleets/reference/development/) | Work on fleets itself |
+<!-- prettier-ignore-end -->
 
 ## About Artsy
 
