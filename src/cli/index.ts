@@ -8,6 +8,7 @@ import { RepoConfigSchema } from "../config/schema"
 import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
 import { type JobState, planJob } from "../policy/select"
+import { renderStatus } from "../status/render"
 
 const HELP = `fleets: roll out the same change across many repos
 
@@ -16,6 +17,8 @@ Usage:
   fleets validate [--config dir]         check fleets, blueprints, jobs, policy
   fleets plan <job> --repos <file>       show which repos a job would touch
         [--state <file>] [--config dir]
+  fleets status [--out file] [--check]   overview of fleets, jobs and agents
+        [--config dir]
   fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
         [--config dir]
 
@@ -40,6 +43,32 @@ function init(dir: string) {
   }
   fs.cpSync(path.join(TEMPLATES, "config"), dir, { recursive: true })
   console.log(`Starter config copied to ${dir}. Next: fleets validate`)
+}
+
+function status(root: string, out?: string, check = false): number {
+  const config = loadConfig(root)
+  const problems = configProblems(config)
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`)
+    return 1
+  }
+  const text = renderStatus(config)
+  if (!out) {
+    console.log(text)
+    return 0
+  }
+  if (check) {
+    const current = fs.existsSync(out) ? fs.readFileSync(out, "utf8") : ""
+    if (current !== text) {
+      console.error(`✗ ${out} is out of date. Run: fleets status --out ${out}`)
+      return 1
+    }
+    console.log(`✓ ${out} is up to date`)
+    return 0
+  }
+  fs.writeFileSync(out, text)
+  console.log(`wrote ${out}`)
+  return 0
 }
 
 function ghAw(root: string, jobName: string, out: string): number {
@@ -151,6 +180,14 @@ export function main(argv: string[]): number {
           return 1
         }
         return plan(root, args[0], reposFile, flag(args, "--state"))
+      }
+      case "status": {
+        const out = flag(args, "--out")
+        if (args.includes("--check") && !out) {
+          console.error("Usage: fleets status --out <file> --check")
+          return 1
+        }
+        return status(root, out && path.resolve(out), args.includes("--check"))
       }
       case "gh-aw": {
         if (!args[0]) {
