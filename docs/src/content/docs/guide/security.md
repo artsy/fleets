@@ -17,13 +17,13 @@ which never sees the model's context, holds the token that writes. A
 manipulated agent can at most produce a bad diff, which the `run:` checks and
 the merge rules still stand in front of.
 
-**Today:** built into the gh-aw minions that
+**Today:** the gh-aw minion that
 [`fleets gh-aw`](/fleets/reference/cli/#fleets-gh-aw-job---out-dir---config-dir)
-writes. The agent job reads with `FLEETS_READ_TOKEN` and can't push. gh-aw's
-separate safe-outputs job holds `FLEETS_WRITE_TOKEN` and opens at most one
-draft PR, only if every check after the agent passed
-(`require-agent-success`). Dry-run workflows have no safe outputs at all. The
-plain Actions minion is still planned.
+writes is dry run only: its agent job reads with `FLEETS_READ_TOKEN`, can't
+push, and has no safe outputs. Live workflows wait for an orchestrator that
+applies the plan. Then gh-aw's separate safe-outputs job will hold the write
+token and open at most one draft PR, only if every check passed
+(`require-agent-success`). The plain Actions minion is still planned.
 
 ## Run from a private repo
 

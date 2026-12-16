@@ -54,6 +54,9 @@ function split(bp: Blueprint) {
   }
 }
 
+/** `{repo.verify.test}` and the like; not shell's `${VAR}`. */
+const PLACEHOLDER = /(?<!\$)\{[a-z_]+(\.[a-z_]+)+\}/i
+
 /** Why this job can't run on gh-aw. Empty means it can. */
 export function ghAwProblems(
   job: Job,
@@ -84,15 +87,19 @@ export function ghAwProblems(
       "gateway settings (base_url_env, api_key_env) aren't supported on gh-aw yet",
     )
   }
-  if (!job.dry_run && bp.output === "comment") {
-    problems.push('output "comment" has no gh-aw mapping yet')
+  for (const step of bp.steps) {
+    if ("run" in step && PLACEHOLDER.test(step.run)) {
+      problems.push(
+        `run step "${step.run}" has a placeholder like {repo.verify.test}, which nothing fills in yet`,
+      )
+    }
   }
   return problems
 }
 
 function runStep(step: RunStep, i: number) {
   const out = step.as
-    ? `mkdir -p ${WORK_DIR}\n(${step.run}) > ${WORK_DIR}/${step.as}.next\nmv ${WORK_DIR}/${step.as}.next ${WORK_DIR}/${step.as}`
+    ? `mkdir -p ${WORK_DIR}\n(\n${step.run}\n) > ${WORK_DIR}/${step.as}.next\nmv ${WORK_DIR}/${step.as}.next ${WORK_DIR}/${step.as}`
     : step.run
   return { name: `fleets step ${i + 1}`, run: out }
 }
@@ -146,10 +153,10 @@ function prompt(
   job: Job,
   bp: Blueprint,
   mode: Mode,
+  agents: Step[],
   after: RunStep[],
   files?: number,
 ) {
-  const { agents } = split(bp)
   const tasks = (agents as AgentStep[]).map(({ agent }) => {
     const lines: string[] = []
     if (agent.skill) lines.push(`Follow the skill \`${agent.skill}\`.`)
@@ -281,7 +288,7 @@ export function renderGhAw(
     yaml.dump(frontmatter, { lineWidth: 100, noRefs: true }).trimEnd(),
     "---",
     "",
-    prompt(job, bp, mode, after, files),
+    prompt(job, bp, mode, agents, after, files),
   ].join("\n")
 
   return {
@@ -291,13 +298,16 @@ export function renderGhAw(
   }
 }
 
-/** The dry-run workflow always, and the live one only when the job is live. */
+/**
+ * The workflows to commit: only the dry-run one for now. A live workflow can be
+ * dispatched by hand for any repo, so it would skip what `fleets plan` applies
+ * (fleet membership, pauses, opt-outs, dry-run days, the open-PR limit). It
+ * comes back once an orchestrator runs the plan and is the only dispatcher.
+ */
 export function ghAwWorkflows(
   job: Job,
   bp: Blueprint,
   policy: Policy,
 ): GhAwFile[] {
-  const files = [renderGhAw(job, bp, policy, "dry-run")]
-  if (!job.dry_run) files.push(renderGhAw(job, bp, policy, "live"))
-  return files
+  return [renderGhAw(job, bp, policy, "dry-run")]
 }

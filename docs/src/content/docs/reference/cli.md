@@ -62,29 +62,40 @@ changes nothing and exits 1 when the file is out of date, for CI.
 ## `fleets gh-aw <job> [--out dir] [--config dir]`
 
 Writes the job's minion as a
-[GitHub Agentic Workflows](https://github.github.com/gh-aw/) workflow, into
-`--out` (default: `.github/workflows`). Then run `gh aw compile`. Do not edit
-the files: change the job or blueprint and generate again.
+[GitHub Agentic Workflows](https://github.github.com/gh-aw/) workflow,
+`fleets-<job>-dry-run.md`, into `--out`. Then run `gh aw compile`. Do not edit
+the file: change the job or blueprint and generate again.
 
-It always writes `fleets-<job>-dry-run.md`, and `fleets-<job>.md` only when
-the job has `dry_run: false`. Each runs on one repo, given as the
-`target_repo` input. Code decides the shape:
+`--out` defaults to `.github/workflows` in the folder you run from, not in
+`--config`, because the config often sits in a subfolder (`fleets/`) of the
+repo whose workflows folder you want.
+
+It runs on one repo, given as the `target_repo` input. Code decides the shape:
 
 | Blueprint | In the workflow |
 | --- | --- |
 | `run:` steps before the agent | `steps:`, before the agent. Outputs (`as:`) go to `.fleets/` |
 | `agent:` steps | The prompt. `retry_agent` checks become commands the agent may run |
-| `run:` steps after the agent | `post-steps:`, after the agent. A failure fails the run |
-| `publish: pr` | Live only: a `create-pull-request` safe output, as a draft, one PR, capped by `max_files`, only if the run passed |
-| `publish: issue` | Live only: a `create-issue` safe output |
+| `run:` steps after the agent | `post-steps:`, after the agent, in the same job. A failure fails the run |
+| `publish:` | Nothing: the workflow has no safe outputs, so it can't write anywhere. It uploads the diff instead |
 
-The dry-run workflow has no safe outputs, so it can't write anywhere: it
-uploads the diff instead. The agent tool comes from `policy.agent` or
+There is no live workflow yet. Anyone can dispatch a workflow for any repo, so
+a live one would skip what `fleets plan` applies: fleet membership, pauses and
+opt-outs, dry-run days and the open-PR limit. It comes once an orchestrator
+runs the plan and is the only thing that dispatches minions. Then `publish: pr`
+becomes a draft `create-pull-request` safe output with `require-agent-success`,
+so a failed check stops the write.
+
+`retry_agent` reaches the agent as an instruction, so the agent may run a check
+more often than the limit. That costs time and tokens but changes no outcome:
+the same check runs again as a post-step and decides. The agent tool comes from `policy.agent` or
 `job.agent`: `claude-code`, `codex` and `copilot` map to gh-aw engines.
 
 It refuses blueprints without agent steps (run those on plain Actions), run
-steps between agent steps, other harnesses, and gateway settings
-(`base_url_env`, `api_key_env`).
+steps between agent steps, run steps with placeholders such as
+`{repo.verify.test}` (nothing fills them in yet, so the built-in `dead-code`
+blueprint is refused), other harnesses, and gateway settings (`base_url_env`,
+`api_key_env`).
 
-The workflows read the target repo with `FLEETS_READ_TOKEN` and write with
-`FLEETS_WRITE_TOKEN`. Create those secrets yourself; fleets never does.
+The workflow reads the target repo with `FLEETS_READ_TOKEN`. Create that
+secret yourself; fleets never does.

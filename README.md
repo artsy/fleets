@@ -54,7 +54,7 @@ Use a **private** config repo, so run logs stay private.
 npx @artsy/fleets init          # fleets.yml, policy.yml, jobs/
 npx @artsy/fleets validate
 npx @artsy/fleets plan repo-health --repos repos.json
-npx @artsy/fleets gh-aw weekly-cleanup  # optional: gh-aw minion workflows
+npx @artsy/fleets gh-aw <job>   # optional: a gh-aw minion workflow
 ```
 
 Then install your GitHub App on the repos you want, with read-only

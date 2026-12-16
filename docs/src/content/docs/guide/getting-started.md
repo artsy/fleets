@@ -9,7 +9,7 @@ PRs.
 
 :::caution[Early]
 The config format, validation and planning work today. Running minions doesn't
-yet: `fleets gh-aw` writes minion workflows for
+yet: `fleets gh-aw` writes dry-run minion workflows for
 [GitHub Agentic Workflows](https://github.github.com/gh-aw/), but nothing
 dispatches them yet.
 :::
