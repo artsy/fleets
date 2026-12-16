@@ -232,10 +232,17 @@ function ci(root: string, jobName: string, args: string[]): number {
     }
     return 1
   }
-  const ageMinutes = Number(flag(args, "--age-minutes"))
-  const fixRoundsUsed = Number(flag(args, "--fix-rounds-used") ?? "0")
-  if (!Number.isFinite(ageMinutes) || !Number.isFinite(fixRoundsUsed)) {
-    console.error("✗ --age-minutes and --fix-rounds-used take numbers")
+  const count = (name: string, fallback?: string): number => {
+    const value = args.includes(name) ? flag(args, name) : fallback
+    const n = Number(value)
+    return value !== undefined && /^\d+(\.\d+)?$/.test(value) ? n : Number.NaN
+  }
+  const ageMinutes = count("--age-minutes")
+  const fixRoundsUsed = count("--fix-rounds-used", "0")
+  if (Number.isNaN(ageMinutes) || Number.isNaN(fixRoundsUsed)) {
+    console.error(
+      "✗ --age-minutes and --fix-rounds-used take numbers of 0 or more",
+    )
     return 1
   }
   const bp = config.blueprints[job.blueprint]

@@ -71,12 +71,26 @@ that CI before anyone is asked to look at it:
   fix, and the wait starts again. Otherwise `on_red` applies: `close` closes
   the PR with a comment naming the failing checks, `keep` leaves it open.
   Script-only blueprints can't fix anything, so red is final for them.
-- **Still running after `wait_minutes`:** treated like red.
+- **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
+  the agent's to fix.
 - **No checks at all after `no_checks_minutes`:** the repo has no CI, so the
-  PR counts as green.
+  PR counts as green. Skipped checks don't count as run, so CI that skips
+  drafts leaves the PR waiting, not green.
+- **Jobs only tighten.** A job's `ci:` can wait less, require more checks,
+  give fewer fix rounds, keep a draft or close a red PR, never the reverse.
+  `fleets validate` reports a job that tries, and `ci.fix_rounds` can't
+  exceed `max_retry_rounds`.
+
+:::note[Planned]
+`fleets ci` makes the decision today. The runner that fetches the checks and
+acts on the answer is planned, like the rest of [How it works](/fleets/guide/how-it-works/#status).
+:::
 
 `fleets ci` makes the decision from the PR's checks; the runner fetches them
-and acts on the answer. Each decision is a `fleets.ci` metric, tagged with
+and acts on the answer. The runner must push fix rounds with a token whose
+pushes start the target repo's workflows (a GitHub App's does; the default
+`GITHUB_TOKEN`'s doesn't), or CI never runs and the PR waits until
+`no_checks_minutes`. Each decision is a `fleets.ci` metric, tagged with
 the result and what was done.
 
 | Setting             | Default | Effect                                                 |

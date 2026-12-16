@@ -1,7 +1,7 @@
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { ciAction, ciPolicy, ciVerdict } from "../src/ci/verdict"
+import { ciAction, ciPolicy, ciProblems, ciVerdict } from "../src/ci/verdict"
 import { main } from "../src/cli"
 import { CiPolicySchema, JobSchema, PolicySchema } from "../src/config/schema"
 
@@ -120,6 +120,114 @@ describe("ciAction", () => {
   })
 })
 
+describe("ciVerdict: skipped checks", () => {
+  it("is none when every check was skipped", () => {
+    const v = ciVerdict({ check_runs: [run("test", "completed", "skipped")] })
+    expect(v.state).toBe("none")
+  })
+})
+
+describe("ciAction: timeouts", () => {
+  it("never hands a timeout to the agent", () => {
+    const pending = ciVerdict({ check_runs: [run("test", "queued")] })
+    const a = ciAction(pending, ci, {
+      ageMinutes: 200,
+      fixRoundsUsed: 0,
+      hasAgent: true,
+    })
+    expect(a).toMatchObject({ action: "close", result: "timed_out" })
+  })
+})
+
+describe("ciPolicy: jobs only tighten", () => {
+  const strict = PolicySchema.parse({
+    policy: {
+      ci: {
+        wait_minutes: 60,
+        no_checks_minutes: 20,
+        fix_rounds: 1,
+        on_green: "keep",
+        on_red: "close",
+        ignore_checks: ["preview", "deploy"],
+      },
+    },
+  }).policy
+  const jobWith = (c: object) =>
+    JobSchema.parse({
+      job: "j",
+      blueprint: "b",
+      fleet: "f",
+      trigger: { manual: true },
+      ci: c,
+    })
+
+  it("ignores a job's attempt to loosen any setting, and reports it", () => {
+    const loose = jobWith({
+      wait_minutes: 600,
+      no_checks_minutes: 0,
+      fix_rounds: 5,
+      on_green: "ready",
+      on_red: "keep",
+      ignore_checks: ["test", "preview"],
+    })
+    expect(ciPolicy(loose, strict)).toEqual({
+      wait_minutes: 60,
+      no_checks_minutes: 20,
+      fix_rounds: 1,
+      on_green: "keep",
+      on_red: "close",
+      ignore_checks: ["preview"],
+    })
+    expect(ciProblems(loose, strict)).toEqual([
+      "job j: ci.wait_minutes is looser than policy",
+      "job j: ci.no_checks_minutes is looser than policy",
+      "job j: ci.fix_rounds is looser than policy",
+      "job j: ci.on_green is looser than policy",
+      "job j: ci.on_red is looser than policy",
+      "job j: ci.ignore_checks (test) is looser than policy",
+    ])
+  })
+
+  it("lets a job tighten", () => {
+    const lax = PolicySchema.parse({
+      policy: { ci: { on_red: "keep" } },
+    }).policy
+    const tight = jobWith({
+      wait_minutes: 30,
+      on_red: "close",
+      on_green: "keep",
+    })
+    expect(ciProblems(tight, lax)).toEqual([])
+    expect(ciPolicy(tight, lax)).toMatchObject({
+      wait_minutes: 30,
+      on_red: "close",
+      on_green: "keep",
+    })
+  })
+})
+
+describe("fleets validate: ci.fix_rounds", () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it("reports policy ci.fix_rounds above max_retry_rounds", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-ci-"))
+    jest.spyOn(console, "log").mockImplementation(() => {})
+    const errors: string[] = []
+    jest.spyOn(console, "error").mockImplementation((s: string) => {
+      errors.push(s)
+    })
+    expect(main(["init", dir])).toBe(0)
+    fs.writeFileSync(
+      path.join(dir, "policy.yml"),
+      "policy:\n  max_retry_rounds: 1\n  ci:\n    fix_rounds: 3\n  agent:\n    harness: claude-code\n",
+    )
+    expect(main(["validate", "--config", dir])).toBe(1)
+    expect(errors.join("\n")).toContain(
+      "ci.fix_rounds 3 exceeds max_retry_rounds 1",
+    )
+  })
+})
+
 describe("ciPolicy", () => {
   it("applies the job's overrides on top of the policy", () => {
     const policy = PolicySchema.parse({
@@ -130,12 +238,12 @@ describe("ciPolicy", () => {
       blueprint: "b",
       fleet: "f",
       trigger: { manual: true },
-      ci: { on_red: "keep" },
+      ci: { on_green: "keep" },
     })
     expect(ciPolicy(job, policy)).toMatchObject({
       wait_minutes: 60,
-      on_red: "keep",
-      on_green: "ready",
+      on_red: "close",
+      on_green: "keep",
     })
   })
 })
@@ -179,6 +287,19 @@ describe("fleets ci", () => {
       name: "fleets.ci",
       tags: { repo: "web", result: "red" },
     })
+  })
+
+  it("refuses a negative or missing number", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-ci-"))
+    jest.spyOn(console, "log").mockImplementation(() => {})
+    jest.spyOn(console, "error").mockImplementation(() => {})
+    expect(main(["init", dir])).toBe(0)
+    const checks = path.join(dir, "checks.json")
+    fs.writeFileSync(checks, "{}")
+    const base = ["ci", "weekly-cleanup", "--checks", checks, "--config", dir]
+    expect(main([...base, "--age-minutes", "-3"])).toBe(1)
+    expect(main([...base, "--age-minutes", "3", "--fix-rounds-used"])).toBe(1)
+    expect(main([...base, "--age-minutes", "3"])).toBe(0)
   })
 
   it("needs --checks and --age-minutes", () => {

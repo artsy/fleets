@@ -49,15 +49,18 @@ export function ciVerdict(input: Checks, ignore: string[] = []): CiVerdict {
   const counts = (name: string) => !ignore.includes(name)
   const failing: Check[] = []
   const pending: Check[] = []
-  let seen = 0
+  // Checks that ran. A skipped check didn't, so CI that skips drafts (or
+  // anything else) leaves the PR at "none", not green.
+  let ran = 0
   for (const run of checks.check_runs.filter((r) => counts(r.name))) {
-    seen++
+    if (run.status === "completed" && run.conclusion === "skipped") continue
+    ran++
     const check = { name: run.name, url: run.html_url ?? undefined }
     if (run.status !== "completed") pending.push(check)
     else if (!PASSED.has(run.conclusion ?? "")) failing.push(check)
   }
   for (const st of checks.statuses.filter((s) => counts(s.context))) {
-    seen++
+    ran++
     const check = { name: st.context, url: st.target_url ?? undefined }
     if (st.state === "pending") pending.push(check)
     else if (st.state !== "success") failing.push(check)
@@ -67,15 +70,60 @@ export function ciVerdict(input: Checks, ignore: string[] = []): CiVerdict {
       ? "red"
       : pending.length > 0
         ? "pending"
-        : seen > 0
+        : ran > 0
           ? "green"
           : "none"
   return { state, failing, pending }
 }
 
-/** The job's CI settings: policy.ci with the job's overrides. */
+/**
+ * The job's CI settings: policy.ci, tightened by the job's ci: block. A job
+ * can only make the gate stricter, never looser; `fleets validate` reports
+ * a job that tries (ciProblems).
+ */
 export function ciPolicy(job: Job, policy: Policy): CiPolicy {
-  return { ...policy.ci, ...job.ci }
+  const org = policy.ci
+  const own = job.ci ?? {}
+  return {
+    wait_minutes: Math.min(org.wait_minutes, own.wait_minutes ?? Infinity),
+    no_checks_minutes: Math.max(
+      org.no_checks_minutes,
+      own.no_checks_minutes ?? 0,
+    ),
+    fix_rounds: Math.min(org.fix_rounds, own.fix_rounds ?? Infinity),
+    // keep is stricter than ready: nobody is asked to review.
+    on_green: own.on_green === "keep" ? "keep" : org.on_green,
+    // close is stricter than keep: no red PR stays open.
+    on_red: own.on_red === "close" ? "close" : org.on_red,
+    // A job may stop ignoring a check, never ignore a new one.
+    ignore_checks: own.ignore_checks
+      ? org.ignore_checks.filter((c) => own.ignore_checks?.includes(c))
+      : org.ignore_checks,
+  }
+}
+
+/** Ways a policy or job's ci settings break the org's limits. */
+export function ciProblems(job: Job, policy: Policy): string[] {
+  const org = policy.ci
+  const own = job.ci ?? {}
+  const problems: string[] = []
+  const looser = (what: string) =>
+    problems.push(`job ${job.job}: ci.${what} is looser than policy`)
+  if (own.wait_minutes !== undefined && own.wait_minutes > org.wait_minutes)
+    looser("wait_minutes")
+  if (
+    own.no_checks_minutes !== undefined &&
+    own.no_checks_minutes < org.no_checks_minutes
+  )
+    looser("no_checks_minutes")
+  if (own.fix_rounds !== undefined && own.fix_rounds > org.fix_rounds)
+    looser("fix_rounds")
+  if (own.on_green === "ready" && org.on_green === "keep") looser("on_green")
+  if (own.on_red === "keep" && org.on_red === "close") looser("on_red")
+  for (const c of own.ignore_checks ?? []) {
+    if (!org.ignore_checks.includes(c)) looser(`ignore_checks (${c})`)
+  }
+  return problems
 }
 
 export interface CiAction {
@@ -115,7 +163,8 @@ export function ciAction(
     reason,
   })
   const giveUp = (result: "red" | "timed_out", reason: string): CiAction => {
-    if (ctx.hasAgent && ctx.fixRoundsUsed < ci.fix_rounds) {
+    // Hung CI isn't the agent's to fix: only red checks go back to it.
+    if (result === "red" && ctx.hasAgent && ctx.fixRoundsUsed < ci.fix_rounds) {
       return { action: "fix", result, reason }
     }
     return { action: ci.on_red, result, reason }
