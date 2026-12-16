@@ -8,6 +8,7 @@ import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
 import { MinionResultSchema, planMetrics, runMetrics } from "../metrics/events"
 import { type JobState, planJob } from "../policy/select"
+import { pickReviewers, ReviewerInputsSchema } from "../reviewers/pick"
 import { renderStatus } from "../status/render"
 
 const HELP = `fleets: roll out the same change across many repos
@@ -20,6 +21,8 @@ Usage:
         [--metrics]                      print the plan as metric events (JSON)
   fleets metrics <job> --result <file>   a minion's result as metric events
         [--config dir]
+  fleets reviewers <job> --repo <name>   who reviews a PR, as JSON
+        --input <file> [--config dir]
   fleets status [--out file] [--check]   overview of fleets, jobs and agents
         [--config dir]
   fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
@@ -198,6 +201,36 @@ function metrics(root: string, jobName: string, resultFile: string): number {
   return 0
 }
 
+function reviewers(
+  root: string,
+  jobName: string,
+  repo: string,
+  inputFile: string,
+): number {
+  const config = loadConfig(root)
+  const problems = configProblems(config)
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`)
+    return 1
+  }
+  const job = config.jobs[jobName]
+  if (!job) {
+    console.error(`✗ unknown job "${jobName}"`)
+    return 1
+  }
+  const parsed = ReviewerInputsSchema.safeParse(readJson<unknown>(inputFile))
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      console.error(`✗ ${inputFile}: ${issue.path.join(".")}: ${issue.message}`)
+    }
+    return 1
+  }
+  const explicit = config.repos[repo]?.reviewers ?? job.reviewers
+  const pick = pickReviewers(config.policy.reviewers, explicit, parsed.data)
+  console.log(JSON.stringify(pick))
+  return 0
+}
+
 export function main(argv: string[]): number {
   const [command, ...args] = argv
   const root = path.resolve(flag(args, "--config") ?? ".")
@@ -229,6 +262,17 @@ export function main(argv: string[]): number {
           return 1
         }
         return metrics(root, args[0], resultFile)
+      }
+      case "reviewers": {
+        const repo = flag(args, "--repo")
+        const input = flag(args, "--input")
+        if (!args[0] || !repo || !input) {
+          console.error(
+            "Usage: fleets reviewers <job> --repo <name> --input <file>",
+          )
+          return 1
+        }
+        return reviewers(root, args[0], repo, input)
       }
       case "status": {
         const out = flag(args, "--out")

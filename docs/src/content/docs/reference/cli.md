@@ -103,6 +103,27 @@ Every event looks like this, whatever tool you use:
 per minion. Counts carry the `repo` tag and distributions don't, since most
 tools bill a series per tag value.
 
+## `fleets reviewers <job> --repo <name> --input <file> [--config dir]`
+
+Prints who should review a PR, as JSON, following
+[the reviewer policy](/fleets/guide/jobs-and-policy/#reviewers). The runner
+gathers the inputs:
+
+```json
+{
+  "changedFiles": ["src/app/Home.tsx"],
+  "codeowners": "* @my-org/web\n",
+  "recentAuthors": ["alice", "bob", "alice"],
+  "teamMembers": ["alice", "carol"],
+  "exclude": ["my-app[bot]"]
+}
+```
+
+`recentAuthors` is most recent first, for example from
+`git log --format=%an -- <files>` mapped to GitHub logins. Prints
+`{ "source": "codeowners", "users": [], "teams": ["my-org/web"] }`, where
+`source` is `config`, `codeowners`, `recent_authors` or `none`.
+
 ## `fleets status [--out file] [--check] [--config dir]`
 
 Prints a Markdown overview of the config: every job with its blueprint, fleet,
