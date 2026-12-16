@@ -42,12 +42,21 @@ in this repo) passing.
 - Node 22, yarn 4 (committed under `.yarn/releases`). Run `yarn install`.
 - Checks: `yarn type-check`, `yarn lint`, `yarn test`, `yarn build`,
   `yarn docs:build`. CI runs all five.
-- Layout: `src/config` (schemas, loader), `src/blueprints` (rules),
-  `src/fleets` (resolve fleets), `src/policy` (plan a job), `src/cli`.
-  Built-in blueprints in `blueprints/`, starter config in `templates/`, docs
-  in `docs/` (Astro Starlight).
-- Keep `src/policy` and `src/fleets` pure: inputs in, result out, no network,
-  file system or clock access.
+- Layout:
+  - `src/config`: schemas and the config loader.
+  - `src/blueprints`: blueprint rules (`validate.ts`).
+  - `src/fleets`: which repos a fleet matches.
+  - `src/policy`: plan a job (run or skip, dry run or live).
+  - `src/ci`: what to do with a PR, given its checks (`fleets ci`).
+  - `src/metrics`: metric events (`fleets plan --metrics`, `fleets metrics`).
+  - `src/status`: the status page (`fleets status`).
+  - `src/gh-aw`: dry-run GitHub Agentic Workflows (`fleets gh-aw`).
+  - `src/agents`: which agent and model a job uses.
+  - `src/cli`: the `fleets` command.
+  - Built-in blueprints in `blueprints/`, the starter config in
+    `templates/`, skills in `skills/`, docs in `docs/` (Astro Starlight).
+- Keep `src/policy`, `src/fleets`, `src/ci` and `src/metrics` pure: inputs
+  in, result out, no network, file system or clock access.
 - Stay model- and agent-agnostic: blueprints never name a tool or model;
   those live in `policy.agent` and `job.agent` (`src/agents`).
 - New logic needs a test in `test/`.
