@@ -1,3 +1,16 @@
+# v0.4.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat: generate gh-aw minion workflows (fleets gh-aw) [#29](https://github.com/artsy/fleets/pull/29) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.3.3 (Tue Dec 15 2026)
 
 #### 🐛  Bug Fix
