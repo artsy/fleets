@@ -49,6 +49,35 @@ merged and closed PRs.
 }
 ```
 
+## `fleets plan <job> --repos <file> --metrics`
+
+Prints the plan as a [volley](https://github.com/artsy/volley) payload instead
+of text: one `fleets.plans` and one `fleets.minions` per repo, tagged with job,
+blueprint, fleet, agent, repo, action, mode and skip reason. Post it to volley
+to see it in Datadog. Numbers and names only.
+
+## `fleets metrics <job> --result <file> [--config dir]`
+
+Prints one minion's result as a volley payload. The runner writes the result
+when a minion finishes:
+
+```json
+{
+  "repo": "artsy/force",
+  "outcome": "published",
+  "durationMs": 92000,
+  "costUsd": 0.67,
+  "turns": 18,
+  "filesChanged": 4,
+  "retries": 1
+}
+```
+
+`outcome` is one of `published`, `dry_run`, `no_change`, `skipped_by_agent`,
+`check_failed` or `error`. The rest is optional. It gives `fleets.runs`,
+`fleets.duration_ms`, `fleets.cost_cents`, `fleets.cost_usd`, `fleets.turns`,
+`fleets.files_changed` and `fleets.retries`.
+
 ## `fleets status [--out file] [--check] [--config dir]`
 
 Prints a Markdown overview of the config: every job with its blueprint, fleet,

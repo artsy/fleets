@@ -16,6 +16,18 @@ export {
   ghAwWorkflows,
   renderGhAw,
 } from "./gh-aw/render"
+export type {
+  MinionResult,
+  RunOutcome,
+  VolleyMetric,
+  VolleyPayload,
+} from "./metrics/volley"
+export {
+  planMetrics,
+  RUN_OUTCOMES,
+  runMetrics,
+  skipReason,
+} from "./metrics/volley"
 export type { Decision, JobPlan, JobRepoState, JobState } from "./policy/select"
 export { mergeRate, planJob } from "./policy/select"
 export { describeFleet, describeTrigger, renderStatus } from "./status/render"
