@@ -15,9 +15,13 @@ export interface JobState {
   repos: Record<string, JobRepoState>
 }
 
+/** Why a repo was skipped, as a stable code for metrics and tooling. */
+export type SkipCode =
+  "job_auto_paused" | "repo_paused" | "job_off" | "pr_limit"
+
 export type Decision =
   | { repo: string; action: "run"; mode: "live" | "dry-run" }
-  | { repo: string; action: "skip"; reason: string }
+  | { repo: string; action: "skip"; code: SkipCode; reason: string }
 
 export interface JobPlan {
   job: string
@@ -59,6 +63,7 @@ export function planJob(
       decisions: repos.map((r) => ({
         repo: r.name,
         action: "skip",
+        code: "job_auto_paused",
         reason: "job auto-paused",
       })),
     }
@@ -77,16 +82,27 @@ export function planJob(
 
   const decisions: Decision[] = repos.map((repo) => {
     if (repo.override?.pause) {
-      return { repo: repo.name, action: "skip", reason: "repo paused" }
+      return {
+        repo: repo.name,
+        action: "skip",
+        code: "repo_paused",
+        reason: "repo paused",
+      }
     }
     if (repo.override?.jobs[job.job]?.enabled === false) {
-      return { repo: repo.name, action: "skip", reason: "job off for repo" }
+      return {
+        repo: repo.name,
+        action: "skip",
+        code: "job_off",
+        reason: "job off for repo",
+      }
     }
     const open = state.repos[repo.name]?.openPrs ?? 0
     if (mode === "live" && open >= maxOpen) {
       return {
         repo: repo.name,
         action: "skip",
+        code: "pr_limit",
         reason: `${open} open PR(s), limit ${maxOpen}`,
       }
     }

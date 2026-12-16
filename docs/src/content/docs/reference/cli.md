@@ -51,19 +51,21 @@ merged and closed PRs.
 
 ## `fleets plan <job> --repos <file> --metrics`
 
-Prints the plan as a [volley](https://github.com/artsy/volley) payload instead
-of text: one `fleets.plans` and one `fleets.minions` per repo, tagged with job,
-blueprint, fleet, agent, repo, action, mode and skip reason. Post it to volley
-to see it in Datadog. Numbers and names only.
+Prints the plan as metric events (JSON) instead of text: one `fleets.plans`
+and one `fleets.minions` per repo, tagged with job, blueprint, fleet, harness,
+model, repo, action, mode and skip reason.
+
+fleets sends nothing itself. Your runner maps the events to your metrics tool
+(Datadog, Prometheus, StatsD...). See [Metrics](#metric-events).
 
 ## `fleets metrics <job> --result <file> [--config dir]`
 
-Prints one minion's result as a volley payload. The runner writes the result
-when a minion finishes:
+Prints one minion's result as metric events. The runner writes the result when
+a minion finishes:
 
 ```json
 {
-  "repo": "artsy/force",
+  "repo": "my-org/web",
   "outcome": "published",
   "durationMs": 92000,
   "costUsd": 0.67,
@@ -74,9 +76,32 @@ when a minion finishes:
 ```
 
 `outcome` is one of `published`, `dry_run`, `no_change`, `skipped_by_agent`,
-`check_failed` or `error`. The rest is optional. It gives `fleets.runs`,
-`fleets.duration_ms`, `fleets.cost_cents`, `fleets.cost_usd`, `fleets.turns`,
-`fleets.files_changed` and `fleets.retries`.
+`check_failed` or `error`. The rest is optional; `null` means unknown and is
+left out. A bad file is refused with the field that's wrong.
+
+### Metric events
+
+Every event looks like this, whatever tool you use:
+
+```json
+{ "name": "fleets.runs", "type": "count", "value": 1, "tags": { "job": "weekly-cleanup", "repo": "my-org/web", "outcome": "published" } }
+```
+
+| Name | Type | What |
+| --- | --- | --- |
+| `fleets.plans` | count | One per planned job |
+| `fleets.minions` | count | One per repo in a plan, run or skipped |
+| `fleets.runs` | count | One per finished minion |
+| `fleets.cost_usd` | count | Agent spend; add up for totals |
+| `fleets.files_changed` | count | Files changed |
+| `fleets.retries` | count | Checks handed back to the agent |
+| `fleets.duration_ms` | distribution | Run time per minion |
+| `fleets.cost_per_run_usd` | distribution | Spend per minion |
+| `fleets.turns` | distribution | Agent turns per minion |
+
+`count` events are meant to be added up; `distribution` events give the spread
+per minion. Counts carry the `repo` tag and distributions don't, since most
+tools bill a series per tag value.
 
 ## `fleets status [--out file] [--check] [--config dir]`
 

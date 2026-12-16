@@ -6,12 +6,7 @@ import { configProblems } from "../blueprints/validate"
 import { ConfigError, loadConfig } from "../config/load"
 import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
-import {
-  type MinionResult,
-  planMetrics,
-  RUN_OUTCOMES,
-  runMetrics,
-} from "../metrics/volley"
+import { MinionResultSchema, planMetrics, runMetrics } from "../metrics/events"
 import { type JobState, planJob } from "../policy/select"
 import { renderStatus } from "../status/render"
 
@@ -22,8 +17,8 @@ Usage:
   fleets validate [--config dir]         check fleets, blueprints, jobs, policy
   fleets plan <job> --repos <file>       show which repos a job would touch
         [--state <file>] [--config dir]
-        [--metrics]                      print the plan as volley metrics
-  fleets metrics <job> --result <file>   a minion's result as volley metrics
+        [--metrics]                      print the plan as metric events (JSON)
+  fleets metrics <job> --result <file>   a minion's result as metric events
         [--config dir]
   fleets status [--out file] [--check]   overview of fleets, jobs and agents
         [--config dir]
@@ -179,24 +174,27 @@ function plan(
 
 function metrics(root: string, jobName: string, resultFile: string): number {
   const config = loadConfig(root)
+  const problems = configProblems(config)
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`)
+    return 1
+  }
   const job = config.jobs[jobName]
   if (!job) {
     console.error(`✗ unknown job "${jobName}"`)
     return 1
   }
-  const result = readJson<MinionResult>(resultFile)
-  if (
-    typeof result.repo !== "string" ||
-    !RUN_OUTCOMES.includes(result.outcome) ||
-    typeof result.durationMs !== "number"
-  ) {
-    console.error(
-      `✗ ${resultFile}: needs repo, durationMs and outcome (${RUN_OUTCOMES.join(", ")})`,
-    )
+  const parsed = MinionResultSchema.safeParse(readJson<unknown>(resultFile))
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      console.error(
+        `✗ ${resultFile}: ${issue.path.join(".")}: ${issue.message}`,
+      )
+    }
     return 1
   }
   const bp = config.blueprints[job.blueprint]
-  console.log(JSON.stringify(runMetrics(job, bp, config.policy, result)))
+  console.log(JSON.stringify(runMetrics(job, bp, config.policy, parsed.data)))
   return 0
 }
 

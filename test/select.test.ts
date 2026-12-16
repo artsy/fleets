@@ -45,10 +45,16 @@ describe("planJob", () => {
     )
     expect(plan.decisions).toEqual([
       { repo: "my-org/web", action: "run", mode: "live" },
-      { repo: "my-org/admin", action: "skip", reason: "repo paused" },
+      {
+        repo: "my-org/admin",
+        action: "skip",
+        code: "repo_paused",
+        reason: "repo paused",
+      },
       {
         repo: "my-org/design-system",
         action: "skip",
+        code: "job_off",
         reason: "job off for repo",
       },
     ])
@@ -90,6 +96,7 @@ describe("planJob", () => {
     expect(plan.decisions[0]).toEqual({
       repo: "my-org/web",
       action: "skip",
+      code: "pr_limit",
       reason: "1 open PR(s), limit 1",
     })
   })

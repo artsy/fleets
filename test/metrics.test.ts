@@ -3,7 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import { main } from "../src/cli"
 import { BlueprintSchema, JobSchema, PolicySchema } from "../src/config/schema"
-import { planMetrics, runMetrics } from "../src/metrics/volley"
+import { planMetrics, runMetrics } from "../src/metrics/events"
 
 const policy = PolicySchema.parse({
   policy: { agent: { harness: "claude-code", model: "claude-sonnet-5-5" } },
@@ -26,63 +26,86 @@ const bp = BlueprintSchema.parse({
 })
 
 describe("metrics", () => {
+  afterEach(() => jest.restoreAllMocks())
+
   it("counts one plan and one minion per repo decision", () => {
-    const payload = planMetrics(job, bp, policy, {
+    const events = planMetrics(job, bp, policy, {
       job: "weekly-cleanup",
       decisions: [
-        { repo: "artsy/force", action: "run", mode: "dry-run" },
-        { repo: "artsy/volt", action: "skip", reason: "repo paused" },
+        { repo: "my-org/web", action: "run", mode: "dry-run" },
         {
-          repo: "artsy/eigen",
+          repo: "my-org/admin",
           action: "skip",
-          reason: "1 open PR(s), limit 1",
+          code: "repo_paused",
+          reason: "repo paused",
         },
       ],
     })
-    expect(payload.serviceName).toBe("fleets")
-    expect(payload.metrics.map((m) => m.name)).toEqual([
-      "plans",
-      "minions",
-      "minions",
-      "minions",
+    expect(events.map((e) => e.name)).toEqual([
+      "fleets.plans",
+      "fleets.minions",
+      "fleets.minions",
     ])
-    expect(payload.metrics[1].tags).toEqual([
-      "job:weekly-cleanup",
-      "blueprint:fleets/dead-code",
-      "fleet:pilot",
-      "harness:claude-code",
-      "model:claude-sonnet-5-5",
-      "repo:artsy/force",
-      "action:run",
-      "mode:dry-run",
-      "reason:none",
-    ])
-    expect(payload.metrics[2].tags).toContain("reason:repo_paused")
-    expect(payload.metrics[3].tags).toContain("reason:pr_limit")
+    expect(events[1]).toEqual({
+      name: "fleets.minions",
+      type: "count",
+      value: 1,
+      tags: {
+        job: "weekly-cleanup",
+        blueprint: "fleets/dead-code",
+        fleet: "pilot",
+        harness: "claude-code",
+        model: "claude-sonnet-5-5",
+        repo: "my-org/web",
+        action: "run",
+        mode: "dry-run",
+        reason: "none",
+      },
+    })
+    expect(events[2].tags.reason).toBe("repo_paused")
   })
 
-  it("reports a run's cost in whole cents, and its spread as histograms", () => {
-    const { metrics } = runMetrics(job, bp, policy, {
-      repo: "artsy/force",
+  it("gives counts for totals and distributions for spread", () => {
+    const events = runMetrics(job, bp, policy, {
+      repo: "my-org/web",
       outcome: "published",
       durationMs: 90_000,
       costUsd: 0.674,
       turns: 18,
       filesChanged: 4,
     })
-    expect(metrics.find((m) => m.name === "cost_cents")).toMatchObject({
-      type: "incrementBy",
-      value: 67,
-    })
-    expect(metrics.map((m) => `${m.type}:${m.name}`)).toEqual([
-      "increment:runs",
-      "histogram:duration_ms",
-      "incrementBy:cost_cents",
-      "histogram:cost_usd",
-      "histogram:turns",
-      "incrementBy:files_changed",
+    expect(events.map((e) => `${e.type}:${e.name}:${e.value}`)).toEqual([
+      "count:fleets.runs:1",
+      "distribution:fleets.duration_ms:90000",
+      "count:fleets.cost_usd:0.674",
+      "distribution:fleets.cost_per_run_usd:0.674",
+      "distribution:fleets.turns:18",
+      "count:fleets.files_changed:4",
     ])
-    expect(metrics[0].tags).toContain("outcome:published")
+    expect(events[0].tags.repo).toBe("my-org/web")
+    expect(events[1].tags.repo).toBeUndefined()
+  })
+
+  it("leaves out unknown (null) fields and refuses bad ones", () => {
+    const events = runMetrics(job, bp, policy, {
+      repo: "my-org/web",
+      outcome: "error",
+      durationMs: 10,
+      costUsd: null,
+    })
+    expect(events.map((e) => e.name)).toEqual([
+      "fleets.runs",
+      "fleets.duration_ms",
+    ])
+    expect(() =>
+      runMetrics(job, bp, policy, {
+        repo: "my-org/web",
+        outcome: "error",
+        durationMs: 10,
+        // @ts-expect-error a string from a sloppy runner
+        turns: "18",
+      }),
+    ).toThrow()
   })
 
   it("tags script-only blueprints with no agent", () => {
@@ -91,16 +114,15 @@ describe("metrics", () => {
       output: "pr",
       steps: [{ run: "bump" }, { publish: "pr" }],
     })
-    const { metrics } = runMetrics(job, script, policy, {
-      repo: "artsy/force",
+    const [runs] = runMetrics(job, script, policy, {
+      repo: "my-org/web",
       outcome: "no_change",
       durationMs: 1000,
     })
-    expect(metrics[0].tags).toContain("harness:none")
-    expect(metrics.map((m) => m.name)).toEqual(["runs", "duration_ms"])
+    expect(runs.tags.harness).toBe("none")
   })
 
-  it("cli prints payloads for a plan and for a run result", () => {
+  it("cli prints events for a plan and for a run result", () => {
     const log = jest.spyOn(console, "log").mockImplementation(() => {})
     const err = jest.spyOn(console, "error").mockImplementation(() => {})
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-"))
@@ -108,45 +130,29 @@ describe("metrics", () => {
     const repos = path.join(dir, "repos.json")
     fs.writeFileSync(
       repos,
-      JSON.stringify([{ name: "artsy/force", topics: ["fleets-pilot"] }]),
+      JSON.stringify([{ name: "my-org/web", topics: ["fleets-pilot"] }]),
     )
     log.mockClear()
-    expect(
-      main([
-        "plan",
-        "repo-health",
-        "--repos",
-        repos,
-        "--config",
-        dir,
-        "--metrics",
-      ]),
-    ).toBe(0)
-    expect(JSON.parse(log.mock.calls[0][0]).serviceName).toBe("fleets")
+    const plan = ["plan", "repo-health", "--repos", repos, "--config", dir]
+    expect(main([...plan, "--metrics"])).toBe(0)
+    expect(JSON.parse(log.mock.calls[0][0])[0].name).toBe("fleets.plans")
 
     const result = path.join(dir, "result.json")
-    fs.writeFileSync(
-      result,
-      JSON.stringify({ repo: "artsy/force", outcome: "nope" }),
-    )
-    expect(
-      main(["metrics", "repo-health", "--result", result, "--config", dir]),
-    ).toBe(1)
-    expect(err.mock.calls[0][0]).toContain("outcome")
+    const metrics = ["metrics", "repo-health", "--result", result]
+    fs.writeFileSync(result, JSON.stringify({ repo: "a", outcome: "nope" }))
+    expect(main([...metrics, "--config", dir])).toBe(1)
+    expect(err.mock.calls.map((c) => c[0]).join("\n")).toContain("outcome")
 
     fs.writeFileSync(
       result,
       JSON.stringify({
-        repo: "artsy/force",
+        repo: "my-org/web",
         outcome: "dry_run",
         durationMs: 5,
       }),
     )
     log.mockClear()
-    expect(
-      main(["metrics", "repo-health", "--result", result, "--config", dir]),
-    ).toBe(0)
-    expect(JSON.parse(log.mock.calls[0][0]).metrics[0].name).toBe("runs")
-    jest.restoreAllMocks()
+    expect(main([...metrics, "--config", dir])).toBe(0)
+    expect(JSON.parse(log.mock.calls[0][0])[0].name).toBe("fleets.runs")
   })
 })
