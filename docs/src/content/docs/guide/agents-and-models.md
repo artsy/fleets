@@ -55,6 +55,21 @@ review and share.
 - **One gateway.** Point every tool at a gateway such as LiteLLM for one place
   to manage keys, costs and routing.
 
+## On GitHub Agentic Workflows
+
+[`fleets gh-aw`](/fleets/reference/cli/#fleets-gh-aw-job---out-dir---config-dir)
+turns `harness` into a gh-aw engine, and passes `model` along:
+
+| `harness` | gh-aw engine |
+| --- | --- |
+| `claude-code` | `claude` |
+| `codex` | `codex` |
+| `copilot` | `copilot` |
+
+Other harnesses, and `base_url_env` or `api_key_env`, aren't supported on
+gh-aw yet: `fleets gh-aw` refuses the job, and it runs on plain Actions
+instead.
+
 `fleets plan` prints the agent each job will use:
 
 ```
