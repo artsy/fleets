@@ -14,9 +14,3 @@ policy:
     # model: claude-sonnet-5-5 # as your tool or gateway names it
     # base_url_env: LITELLM_BASE_URL # env var with a gateway URL, if any
     # api_key_env: LITELLM_API_KEY # env var with the API key
-  # Who reviews each PR: the first source that gives anyone wins. config is
-  # reviewers set on the job or under repos: in fleets.yml.
-  reviewers:
-    from: [config, codeowners, recent_authors]
-    count: 2
-    # team: my-org/engineering # needed for recent_authors: only its members are picked

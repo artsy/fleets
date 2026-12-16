@@ -28,7 +28,6 @@ dry_run: true
 | `limits`    | Can tighten policy limits, never loosen them                 |
 | `dry_run`   | `true` (default): report what would change, open no PRs      |
 | `agent`     | Optional: agent tool and model for this job, over the policy default. See [Agents and models](/fleets/guide/agents-and-models/) |
-| `reviewers` | Optional: who reviews this job's PRs (`login`, `@login` or `@org/team`). See [Reviewers](#reviewers) |
 
 ## Policy
 
@@ -51,35 +50,7 @@ policy:
 | `min_merge_rate`                | 0.5     | Below this, the job pauses itself                    |
 | `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
 | `agent`                         | none    | Default agent tool and model. See [Agents and models](/fleets/guide/agents-and-models/) |
-| `reviewers`                     | see below | How each PR's reviewers are picked                 |
 | `auto_merge.max` (planned)      | `off`   | Highest risk fleets may merge on its own: `off`, `low` or `medium`. See [Security](/fleets/guide/security/#merging-follows-the-blast-radius) |
-
-## Reviewers
-
-Code picks who reviews each PR. `policy.reviewers.from` lists the sources in
-order, and the first that gives anyone wins:
-
-1. **`config`**: `reviewers` set for the repo under `repos:` in `fleets.yml`,
-   or else on the job.
-2. **`codeowners`**: the target repo's CODEOWNERS for the changed files.
-3. **`recent_authors`**: the people who last changed those files, kept only
-   if they are in `team`, so people who left are skipped. Without `team`, this
-   source is skipped.
-
-```yaml
-# policy.yml
-policy:
-  reviewers:
-    from: [config, codeowners, recent_authors] # the default order
-    count: 2 # most users and teams together, from codeowners or recent authors
-    team: my-org/engineering # who may be picked from recent authors
-```
-
-Reviewers set in config are all requested, whatever `count` says. Bots, email
-owners and anyone the runner excludes (such as the app itself) are never
-picked. Repo names under `repos:` and `--repo` are written the way your repo
-list names them, for example `my-org/web`. `fleets reviewers` prints the pick; the runner gathers the
-inputs and requests the reviews.
 
 ## How a run is planned
 
