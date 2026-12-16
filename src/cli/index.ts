@@ -127,9 +127,12 @@ function validate(root: string): number {
     for (const p of problems) console.error(`✗ ${p}`)
     return 1
   }
-  const n = (o: object) => Object.keys(o).length
+  const count = (o: object, word: string) => {
+    const k = Object.keys(o).length
+    return `${k} ${word}${k === 1 ? "" : "s"}`
+  }
   console.log(
-    `✓ ${n(config.fleets)} fleets, ${n(config.blueprints)} blueprints, ${n(config.jobs)} jobs`,
+    `✓ ${count(config.fleets, "fleet")}, ${count(config.blueprints, "blueprint")}, ${count(config.jobs, "job")}`,
   )
   return 0
 }

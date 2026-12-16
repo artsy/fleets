@@ -18,15 +18,14 @@ describe("status", () => {
   it("lists every job with its fleet, mode and agent", () => {
     const text = renderStatus(loadConfig(starter()))
     expect(text).toContain(
-      "| weekly-cleanup | fleets/dead-code | pilot | weekly on tuesday | dry run | claude-code |",
+      "| weekly-cleanup | fleets/dead-code | pilot | weekly on tuesday | dry run | none (scripts only) |",
     )
-    expect(text).toContain("| repo-health | fleets/repo-health | pilot |")
   })
 
   it("lists every fleet, how it picks repos and which jobs use it", () => {
     const text = renderStatus(loadConfig(starter()))
     expect(text).toMatch(
-      /\| pilot \| topics: fleets-pilot \| none \| repo-health, weekly-cleanup \|/,
+      /\| pilot \| topics: fleets-pilot \| none \| weekly-cleanup \|/,
     )
   })
 

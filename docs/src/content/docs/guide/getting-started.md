@@ -51,7 +51,6 @@ This writes:
 fleets.yml              # groups of repos
 policy.yml              # org-wide limits
 jobs/
-  repo-health.yml       # a weekly read-only report
   weekly-cleanup.yml    # dead-code PRs, dry run first
 ```
 
@@ -62,7 +61,7 @@ npx @artsy/fleets validate
 ```
 
 ```
-✓ 3 fleets, 2 blueprints, 2 jobs
+✓ 3 fleets, 2 blueprints, 1 job
 ```
 
 ## 3. Preview a job
@@ -70,11 +69,11 @@ npx @artsy/fleets validate
 List the repos your app is installed on as JSON, then:
 
 ```sh
-npx @artsy/fleets plan repo-health --repos repos.json
+npx @artsy/fleets plan weekly-cleanup --repos repos.json
 ```
 
 ```
-Job repo-health: blueprint fleets/repo-health on fleet pilot (2 repos)
+Job weekly-cleanup: blueprint fleets/dead-code on fleet pilot (2 repos)
   run   my-org/web (dry-run)
   skip  my-org/admin: repo paused
 ```

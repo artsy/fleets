@@ -4,32 +4,46 @@ title: Built-in blueprints
 
 Built-in blueprints ship with the package. Reference them as `fleets/<name>`.
 
-| Blueprint            | Output | What it does                                                                                  |
-| -------------------- | ------ | --------------------------------------------------------------------------------------------- |
-| `fleets/repo-health` | report | Weekly read-only note: top Sentry issues, CI duration, outdated dependencies, stale PRs       |
-| `fleets/dead-code`   | pr     | Removes unused exports and files found by knip, after checking for dynamic uses; only deletes |
+| Blueprint            | Output | Ready   | What it does                                                                               |
+| -------------------- | ------ | ------- | ------------------------------------------------------------------------------------------ |
+| `fleets/dead-code`   | pr     | Yes     | Removes unused exports and files in TypeScript repos, with knip; no agent                  |
+| `fleets/repo-health` | report | Planned | Weekly read-only note: top Sentry issues, CI duration, outdated dependencies, stale PRs     |
+
+## dead-code
+
+Scripts only: [knip](https://knip.dev) finds and removes the code, and the
+repo's own type-check, linter and tests decide what stays removed. The starter
+config's `weekly-cleanup` job uses it.
+
+1. **Find** (run): unused exports, types and files, as knip sees them.
+2. **Remove** (run): `knip --fix`, kept small and safe:
+   - at most `MAX_FILES` files (default 10), dropped exports first;
+   - only TypeScript source files are deleted, never files in `scripts`,
+     `bin`, `tools`, `config`, `templates`, `vendor`, `public` or dot folders,
+     config files or files at the root;
+   - generated files (`__generated__/`, `*.graphql.ts`) are never touched.
+3. **Guard** (run): the change only deletes code, or drops an `export`.
+4. **Type-check** (run): puts back any file the code still needs, then checks
+   again, up to 5 rounds.
+5. **Lint** (run): Biome or ESLint on each changed file; puts back a file the
+   change makes fail, such as a function left unused once its export is gone.
+6. **Related tests** (run): `jest --findRelatedTests` on what's left.
+7. **Guard again** (run): on the final tree, since the repo's own scripts ran
+   in between.
+8. **Publish** (pr).
+
+fleets has no runner for it yet: run the steps by hand or from your own
+workflow, in a clean checkout, with `$FLEETS_BLUEPRINT_DIR` set.
+
+Needs Node 20.19+ or 22.12+ (for knip) and the repo's dependencies installed.
+Settings and details: [`blueprints/dead-code/README.md`](https://github.com/artsy/fleets/tree/main/blueprints/dead-code).
 
 ## repo-health
 
-The safest first job. It needs read permissions only and opens no PRs.
+Planned: it relies on `fleets-collect` and `fleets-check`, which aren't built
+yet, so a minion can't run it.
 
 1. **Collect** (run): Sentry, CI, dependency and PR facts.
 2. **Write** (agent): a note of at most five lines, from the facts only.
 3. **Check** (run): every number in the note appears in the facts.
 4. **Publish** (report).
-
-## dead-code
-
-1. **Find** (run): `knip --reporter json`.
-2. **Filter** (run): drop candidates people already rejected.
-3. **Remove** (agent): at most 10 files, deleting only, after searching for
-   dynamic uses.
-4. **Guard** (run): the diff only removes code.
-5. **Verify** (run): the repo's type-check, lint and tests, with up to 2 agent
-   retries.
-6. **Publish** (pr).
-
-:::note[Planned commands]
-`fleets-collect`, `fleets-check` and `fleets-filter` are not built yet. Until
-they are, a minion can't run these steps.
-:::

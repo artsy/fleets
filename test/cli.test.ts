@@ -20,7 +20,7 @@ describe("cli", () => {
     const dir = tmp()
     expect(main(["init", dir])).toBe(0)
     expect(main(["validate", "--config", dir])).toBe(0)
-    expect(log).toHaveBeenLastCalledWith("✓ 3 fleets, 2 blueprints, 2 jobs")
+    expect(log).toHaveBeenLastCalledWith("✓ 3 fleets, 2 blueprints, 1 job")
   })
 
   it("init refuses to overwrite an existing config", () => {
@@ -46,14 +46,15 @@ describe("cli", () => {
       "\nrepos:\n  my-org/admin:\n    pause: true\n",
     )
     expect(
-      main(["plan", "repo-health", "--repos", repos, "--config", dir]),
+      main(["plan", "weekly-cleanup", "--repos", repos, "--config", dir]),
     ).toBe(0)
     const out = log.mock.calls.map((c) => c[0]).join("\n")
     expect(out).toContain("fleet pilot (2 repos)")
     expect(out).toContain("run   my-org/web (dry-run)")
     expect(out).toContain("skip  my-org/admin: repo paused")
     expect(out).not.toContain("my-org/api")
-    expect(out).toContain("Agent: claude-code")
+    // dead-code is scripts only: no agent line.
+    expect(out).not.toContain("Agent:")
   })
 
   it("validate reports a repo override for an unknown job", () => {

@@ -8,6 +8,8 @@ description: Write a new blueprint (run, agent and publish steps) in a fleets co
 1. Write down the change in one sentence and how you would prove it is right.
    If you can't say how to prove it, make it a report (`output: report`).
 2. Create `blueprints/<name>/blueprint.yml`. The name is lowercase with dashes.
+   Longer `run:` steps go in scripts next to it, called as
+   `"$FLEETS_BLUEPRINT_DIR/<script>"` (the built-in `dead-code` does this).
 3. Write the steps in this order:
    1. `run:` that **finds** the work deterministically (a script, grep,
       knip, a schema diff). Save its output with `as:`.

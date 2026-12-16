@@ -133,12 +133,12 @@ describe("metrics", () => {
       JSON.stringify([{ name: "my-org/web", topics: ["fleets-pilot"] }]),
     )
     log.mockClear()
-    const plan = ["plan", "repo-health", "--repos", repos, "--config", dir]
+    const plan = ["plan", "weekly-cleanup", "--repos", repos, "--config", dir]
     expect(main([...plan, "--metrics"])).toBe(0)
     expect(JSON.parse(log.mock.calls[0][0])[0].name).toBe("fleets.plans")
 
     const result = path.join(dir, "result.json")
-    const metrics = ["metrics", "repo-health", "--result", result]
+    const metrics = ["metrics", "weekly-cleanup", "--result", result]
     fs.writeFileSync(result, JSON.stringify({ repo: "a", outcome: "nope" }))
     expect(main([...metrics, "--config", dir])).toBe(1)
     expect(err.mock.calls.map((c) => c[0]).join("\n")).toContain("outcome")

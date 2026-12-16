@@ -1,22 +1,29 @@
 blueprint: dead-code
 description: >
-  Remove unused exports and files that knip reports, after checking nothing
-  uses them dynamically. Opens at most one PR per repo, and only when
-  type-check, lint and related tests pass.
+  Remove unused exports and files in a TypeScript repo, with no agent: knip
+  finds and removes them, a script checks only code was removed, then the
+  repo's own type-check and linter decide, putting back any file the change
+  breaks, and the related Jest tests must pass. At most MAX_FILES files
+  (default 10) per PR.
 output: pr
 steps:
-  - run: npx knip --reporter json
+  # Code finds the work: unused exports, types and files, as knip sees them.
+  - run: "$FLEETS_BLUEPRINT_DIR/run-knip.sh --include exports,types,files --reporter json"
     as: candidates
-  - run: fleets-filter rejected candidates
-    as: candidates
-  - agent:
-      instruction: >
-        Remove these unused exports and files. Before removing each one,
-        search for dynamic uses (string imports, reflection, config). Only
-        delete code; never add or rewrite it.
-      input: candidates
-      max_files: 10
-  - run: fleets-check removals-only
-  - run: "{repo.verify.typecheck} && {repo.verify.lint} && {repo.verify.test}"
-    retry_agent: 2
+  # A script makes the change: knip removes them, capped at MAX_FILES files.
+  # Generated files and files other tools may use are left alone.
+  - run: "$FLEETS_BLUEPRINT_DIR/remove.sh"
+  # Code checks it: only deletions, or an export keyword dropped.
+  - run: "$FLEETS_BLUEPRINT_DIR/check-removals-only.sh"
+  # The repo's type-check. A file the code still needs is put back, a few
+  # rounds at most; anything else fails the run.
+  - run: "$FLEETS_BLUEPRINT_DIR/verify-and-restore.sh"
+  # The repo's linter (Biome or ESLint) on each changed file: a file the
+  # change makes fail (code left unused once its export is gone) is put back.
+  - run: "$FLEETS_BLUEPRINT_DIR/lint-and-restore.sh"
+  # The repo's Jest tests related to what changed.
+  - run: "$FLEETS_BLUEPRINT_DIR/related-tests.sh"
+  # The guard again, on the final tree: the repo's scripts above may have
+  # generated or deleted files.
+  - run: "$FLEETS_BLUEPRINT_DIR/check-removals-only.sh"
   - publish: pr

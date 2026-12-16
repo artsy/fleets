@@ -80,18 +80,18 @@ blueprint:
 > `src/components/LegacyBanner.tsx` (file deleted), and `oldRoutes` in
 > `src/routes.ts`.
 >
-> **Why this repo.** `knip` reported them unused. The agent searched for
-> dynamic imports and string references before deleting each one.
+> **Why this repo.** `knip` reported them unused, and removed them.
 >
-> **What was checked.** Only deletions (`fleets-check removals-only`).
-> Type-check, lint and related tests passed after one retry.
+> **What was checked.** Only deletions. Type-check passed after putting one
+> file back that the code still needs; lint and 36 related tests passed.
 >
 > **About this PR.** Job `weekly-cleanup`, blueprint `fleets/dead-code`,
 > owned by `@job-owner`. Progress across all repos: a link to the job
 > overview.
 >
-> **Not now?** Close this PR and it won't be proposed again. Reply to change
-> how it's done, or ask in the config repo to turn the job off here.
+> **Not now?** Reply to change how it's done, or ask in the config repo to
+> turn the job off here. (Remembering a closed PR so it isn't proposed again
+> is planned, with memory.)
 
 ## Status
 
@@ -103,7 +103,8 @@ blueprint:
 | Minion workflows on gh-aw (`fleets gh-aw`) | Dry run only, generated, not run yet |
 | Minion workflows on plain Actions, orchestrator | Planned |
 | GitHub App setup guide | Planned |
-| `fleets-filter`, `fleets-check` and `fleets-collect` | Planned |
+| Built-in `dead-code` blueprint (scripts only) | Its scripts work run by hand or by your own runner; no fleets runner yet |
+| `fleets-filter`, `fleets-check` and `fleets-collect` (for `repo-health`) | Planned |
 | PR body as above | Planned |
 | State store, memory and job overview | Planned |
 | Replies in the PR | Planned |
