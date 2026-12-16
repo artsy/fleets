@@ -1,3 +1,25 @@
+# v0.7.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat: plan and run metrics as tool-agnostic events [#36](https://github.com/artsy/fleets/pull/36) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 🐛  Bug Fix
+
+- chore: remove the last Duchamp names [#37](https://github.com/artsy/fleets/pull/37) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 🏠  Internal
+
+- chore: use made-up repo names in examples [#39](https://github.com/artsy/fleets/pull/39) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- chore: add a pull request template for contributors [#35](https://github.com/artsy/fleets/pull/35) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.6.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
