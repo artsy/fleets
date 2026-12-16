@@ -1,3 +1,20 @@
+# v0.5.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat: fleets status, an overview of fleets, jobs and agents [#31](https://github.com/artsy/fleets/pull/31) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 📝  Documentation
+
+- docs: cover gh-aw on the Security and Agents and models pages [#30](https://github.com/artsy/fleets/pull/30) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.4.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
