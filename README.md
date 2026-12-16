@@ -14,7 +14,7 @@
   <!-- CircleCI badge: add back when the repo is public (private projects need a status token):
   <a href="https://app.circleci.com/pipelines/github/artsy/fleets"><img src="https://circleci.com/gh/artsy/fleets.svg?style=shield" alt="CircleCI"></a>
   -->
-  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.5.0-081A40" alt="Version"></a>
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-v0.5.1-081A40" alt="Version"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-FFBC00" alt="MIT license"></a>
 </p>
 

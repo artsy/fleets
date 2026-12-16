@@ -1,6 +1,6 @@
 {
   "name": "@artsy/fleets",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Roll out the same change across many repos: fleets of repos, blueprints of deterministic and agent steps, minions that run them.",
   "license": "MIT",
   "private": true,
