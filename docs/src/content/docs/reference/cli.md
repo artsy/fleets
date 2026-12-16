@@ -31,8 +31,8 @@ skipped. Changes nothing.
 
 ```json
 [
-  { "name": "artsy/force", "topics": ["web"], "language": "TypeScript" },
-  { "name": "artsy/volt", "topics": [] }
+  { "name": "my-org/web", "topics": ["web"], "language": "TypeScript" },
+  { "name": "my-org/admin", "topics": [] }
 ]
 ```
 
@@ -45,7 +45,7 @@ merged and closed PRs.
 ```json
 {
   "firstEnabled": "2026-12-01",
-  "repos": { "artsy/force": { "openPrs": 0, "merged": 4, "closedUnmerged": 1 } }
+  "repos": { "my-org/web": { "openPrs": 0, "merged": 4, "closedUnmerged": 1 } }
 }
 ```
 

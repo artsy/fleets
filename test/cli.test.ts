@@ -36,23 +36,23 @@ describe("cli", () => {
     fs.writeFileSync(
       repos,
       JSON.stringify([
-        { name: "artsy/force", topics: ["fleets-pilot", "web"] },
-        { name: "artsy/volt", topics: ["fleets-pilot"] },
-        { name: "artsy/gravity", topics: ["api"] },
+        { name: "my-org/web", topics: ["fleets-pilot", "web"] },
+        { name: "my-org/admin", topics: ["fleets-pilot"] },
+        { name: "my-org/api", topics: ["api"] },
       ]),
     )
     fs.appendFileSync(
       path.join(dir, "fleets.yml"),
-      "\nrepos:\n  artsy/volt:\n    pause: true\n",
+      "\nrepos:\n  my-org/admin:\n    pause: true\n",
     )
     expect(
       main(["plan", "repo-health", "--repos", repos, "--config", dir]),
     ).toBe(0)
     const out = log.mock.calls.map((c) => c[0]).join("\n")
     expect(out).toContain("fleet pilot (2 repos)")
-    expect(out).toContain("run   artsy/force (dry-run)")
-    expect(out).toContain("skip  artsy/volt: repo paused")
-    expect(out).not.toContain("gravity")
+    expect(out).toContain("run   my-org/web (dry-run)")
+    expect(out).toContain("skip  my-org/admin: repo paused")
+    expect(out).not.toContain("my-org/api")
     expect(out).toContain("Agent: claude-code")
   })
 
@@ -61,10 +61,10 @@ describe("cli", () => {
     main(["init", dir])
     fs.appendFileSync(
       path.join(dir, "fleets.yml"),
-      "\nrepos:\n  force:\n    jobs:\n      nope: { enabled: false }\n",
+      "\nrepos:\n  web:\n    jobs:\n      nope: { enabled: false }\n",
     )
     expect(main(["validate", "--config", dir])).toBe(1)
-    expect(err).toHaveBeenCalledWith('✗ repos.force: unknown job "nope"')
+    expect(err).toHaveBeenCalledWith('✗ repos.web: unknown job "nope"')
   })
 
   it("validate reports a job pointing at a missing blueprint", () => {

@@ -102,7 +102,7 @@ auto_merge: { max: low }   # off | low | medium
 
 # fleets.yml repos: each repo is opted in here, up to the ceiling
 repos:
-  force: { auto_merge: low }
+  web: { auto_merge: low }
 
 # blueprint: what the change claims; code verifies it
 risk: low

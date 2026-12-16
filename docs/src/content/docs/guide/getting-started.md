@@ -75,8 +75,8 @@ npx @artsy/fleets plan repo-health --repos repos.json
 
 ```
 Job repo-health: blueprint fleets/repo-health on fleet pilot (2 repos)
-  run   artsy/force (dry-run)
-  skip  artsy/volt: repo paused
+  run   my-org/web (dry-run)
+  skip  my-org/admin: repo paused
 ```
 
 Nothing runs; it shows what would.

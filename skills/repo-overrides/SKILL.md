@@ -15,13 +15,13 @@ comes from fleet rules, and per-repo changes live here.
 
    ```yaml
    repos:
-     force:
+     web:
        pause: false
        jobs:
          weekly-cleanup:
            enabled: true
            ignore: ["src/__generated__/**"]
-     eigen:
+     mobile:
        jobs:
          weekly-cleanup:
            ignore: ["ios/**", "android/**"]
