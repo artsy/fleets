@@ -6,6 +6,7 @@ import { configProblems } from "../blueprints/validate"
 import { ConfigError, loadConfig } from "../config/load"
 import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
+import { MinionResultSchema, planMetrics, runMetrics } from "../metrics/events"
 import { type JobState, planJob } from "../policy/select"
 import { renderStatus } from "../status/render"
 
@@ -16,6 +17,9 @@ Usage:
   fleets validate [--config dir]         check fleets, blueprints, jobs, policy
   fleets plan <job> --repos <file>       show which repos a job would touch
         [--state <file>] [--config dir]
+        [--metrics]                      print the plan as metric events (JSON)
+  fleets metrics <job> --result <file>   a minion's result as metric events
+        [--config dir]
   fleets status [--out file] [--check]   overview of fleets, jobs and agents
         [--config dir]
   fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
@@ -123,6 +127,7 @@ function plan(
   jobName: string,
   reposFile: string,
   stateFile?: string,
+  metrics = false,
 ): number {
   const config = loadConfig(root)
   const problems = configProblems(config)
@@ -144,11 +149,16 @@ function plan(
   const state = stateFile ? readJson<JobState>(stateFile) : undefined
   const members = resolveFleet(config.fleets[job.fleet], repos)
   const result = planJob(job, members, config.policy, state)
+  const bp = config.blueprints[job.blueprint]
 
+  if (metrics) {
+    console.log(JSON.stringify(planMetrics(job, bp, config.policy, result)))
+    return 0
+  }
   console.log(
     `Job ${job.job}: blueprint ${job.blueprint} on fleet ${job.fleet} (${members.length} repos)`,
   )
-  if (usesAgent(config.blueprints[job.blueprint])) {
+  if (usesAgent(bp)) {
     console.log(`Agent: ${describeAgent(resolveAgent(job, config.policy))}`)
   }
   if (result.paused) console.log(`⏸ paused: ${result.paused}`)
@@ -159,6 +169,32 @@ function plan(
         : `  skip  ${d.repo}: ${d.reason}`,
     )
   }
+  return 0
+}
+
+function metrics(root: string, jobName: string, resultFile: string): number {
+  const config = loadConfig(root)
+  const problems = configProblems(config)
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`)
+    return 1
+  }
+  const job = config.jobs[jobName]
+  if (!job) {
+    console.error(`✗ unknown job "${jobName}"`)
+    return 1
+  }
+  const parsed = MinionResultSchema.safeParse(readJson<unknown>(resultFile))
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      console.error(
+        `✗ ${resultFile}: ${issue.path.join(".")}: ${issue.message}`,
+      )
+    }
+    return 1
+  }
+  const bp = config.blueprints[job.blueprint]
+  console.log(JSON.stringify(runMetrics(job, bp, config.policy, parsed.data)))
   return 0
 }
 
@@ -178,7 +214,21 @@ export function main(argv: string[]): number {
           console.error("Usage: fleets plan <job> --repos <file>")
           return 1
         }
-        return plan(root, args[0], reposFile, flag(args, "--state"))
+        return plan(
+          root,
+          args[0],
+          reposFile,
+          flag(args, "--state"),
+          args.includes("--metrics"),
+        )
+      }
+      case "metrics": {
+        const resultFile = flag(args, "--result")
+        if (!args[0] || !resultFile) {
+          console.error("Usage: fleets metrics <job> --result <file>")
+          return 1
+        }
+        return metrics(root, args[0], resultFile)
       }
       case "status": {
         const out = flag(args, "--out")
