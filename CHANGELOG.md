@@ -1,3 +1,16 @@
+# v0.8.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat: reviewer policy (config, then CODEOWNERS, then recent authors in a team) [#38](https://github.com/artsy/fleets/pull/38) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.7.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
