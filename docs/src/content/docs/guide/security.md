@@ -17,7 +17,13 @@ which never sees the model's context, holds the token that writes. A
 manipulated agent can at most produce a bad diff, which the `run:` checks and
 the merge rules still stand in front of.
 
-**Today:** designed into the minion workflow, which is still a draft.
+**Today:** built into the gh-aw minions that
+[`fleets gh-aw`](/fleets/reference/cli/#fleets-gh-aw-job---out-dir---config-dir)
+writes. The agent job reads with `FLEETS_READ_TOKEN` and can't push. gh-aw's
+separate safe-outputs job holds `FLEETS_WRITE_TOKEN` and opens at most one
+draft PR, only if every check after the agent passed
+(`require-agent-success`). Dry-run workflows have no safe outputs at all. The
+plain Actions minion is still planned.
 
 ## Run from a private repo
 
@@ -56,6 +62,15 @@ attention, or its mistakes, with a dozen other repos.
 - Prefer a GitHub App over personal access tokens.
 
 **Today:** planned, with the Duchamp GitHub App.
+
+## The agent's network is closed
+
+On gh-aw, the agent runs behind gh-aw's firewall. fleets allows only gh-aw's
+`defaults` list of domains, so the agent can't send code or secrets anywhere
+else. Checks after the agent run outside the firewall, as normal workflow
+steps.
+
+**Today:** set in every workflow `fleets gh-aw` writes.
 
 ## Untrusted input
 
