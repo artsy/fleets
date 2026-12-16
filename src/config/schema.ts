@@ -90,6 +90,27 @@ export const TriggerSchema = z.union([
   z.object({ manual: z.literal(true) }).strict(),
 ])
 
+/**
+ * What a minion does after it opens a PR: wait for the target repo's CI, and
+ * hand over only a green PR. See src/ci/verdict.ts.
+ */
+export const CiPolicySchema = z
+  .object({
+    /** Give up on checks that haven't finished after this many minutes. */
+    wait_minutes: z.number().int().positive().default(120),
+    /** With no checks at all after this many minutes, the repo has no CI. */
+    no_checks_minutes: z.number().int().min(0).default(15),
+    /** Agent blueprints: hand failing checks back to the agent this many times. */
+    fix_rounds: z.number().int().min(0).default(1),
+    /** A green draft: mark it ready for review, or leave it a draft. */
+    on_green: z.enum(["ready", "keep"]).default("ready"),
+    /** Still red (or timed out) after the fix rounds: close the PR, or leave it. */
+    on_red: z.enum(["close", "keep"]).default("close"),
+    /** Check names that never count, e.g. a deploy preview. */
+    ignore_checks: z.array(z.string()).default([]),
+  })
+  .strict()
+
 export const JobSchema = z
   .object({
     job: name,
@@ -105,6 +126,8 @@ export const JobSchema = z
       .default({}),
     dry_run: z.boolean().default(true),
     agent: AgentConfigSchema.optional(),
+    /** Overrides policy.ci for this job. */
+    ci: CiPolicySchema.partial().optional(),
   })
   .strict()
 
@@ -121,6 +144,8 @@ export const PolicySchema = z
         min_prs_before_auto_pause: z.number().int().positive().default(10),
         /** Default agent tool and model for every job. */
         agent: AgentConfigSchema.default({}),
+        /** Waiting for each PR's CI; jobs can override it. */
+        ci: CiPolicySchema.default({}),
       })
       .strict()
       .default({}),
@@ -168,3 +193,4 @@ export type Policy = z.infer<typeof PolicySchema>["policy"]
 export type RepoOverride = z.infer<typeof RepoOverrideSchema>
 export type OutputKind = z.infer<typeof OutputKind>
 export type AgentConfig = z.infer<typeof AgentConfigSchema>
+export type CiPolicy = z.infer<typeof CiPolicySchema>

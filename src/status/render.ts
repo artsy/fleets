@@ -126,6 +126,7 @@ export function renderStatus(config: Config): string {
     `- At most ${p.max_retry_rounds} agent retries per check`,
     `- A job pauses when under ${Math.round(p.min_merge_rate * 100)}% of its PRs merge, after ${p.min_prs_before_auto_pause} PRs`,
     `- Default agent: ${describeAgent(p.agent)}`,
+    `- PRs wait up to ${p.ci.wait_minutes} minutes for CI; green: ${p.ci.on_green === "ready" ? "ready for review" : "kept as a draft"}; red: ${p.ci.on_red === "close" ? "closed" : "kept open"}`,
     "",
   )
   return lines.join("\n")

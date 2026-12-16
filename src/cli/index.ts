@@ -3,10 +3,16 @@ import fs from "node:fs"
 import path from "node:path"
 import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
 import { configProblems } from "../blueprints/validate"
+import { ChecksSchema, ciAction, ciPolicy, ciVerdict } from "../ci/verdict"
 import { ConfigError, loadConfig } from "../config/load"
 import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
-import { MinionResultSchema, planMetrics, runMetrics } from "../metrics/events"
+import {
+  ciMetrics,
+  MinionResultSchema,
+  planMetrics,
+  runMetrics,
+} from "../metrics/events"
 import { type JobState, planJob } from "../policy/select"
 import { renderStatus } from "../status/render"
 
@@ -20,6 +26,9 @@ Usage:
         [--metrics]                      print the plan as metric events (JSON)
   fleets metrics <job> --result <file>   a minion's result as metric events
         [--config dir]
+  fleets ci <job> --checks <file>         what to do with a PR, given its checks
+        --age-minutes <n>                minutes since the PR's last push
+        [--fix-rounds-used <n>] [--repo name] [--metrics] [--config dir]
   fleets status [--out file] [--check]   overview of fleets, jobs and agents
         [--config dir]
   fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
@@ -27,7 +36,10 @@ Usage:
 
 --repos takes a JSON list of { name, topics, language?, archived? }. In CI the
 orchestrator builds it from the app's installations. Per-repo overrides come
-from repos: in fleets.yml.`
+from repos: in fleets.yml.
+
+--checks takes { check_runs, statuses } for the PR's head commit, as GitHub's
+check-runs and combined-status APIs return them.`
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name)
@@ -198,6 +210,51 @@ function metrics(root: string, jobName: string, resultFile: string): number {
   return 0
 }
 
+function ci(root: string, jobName: string, args: string[]): number {
+  const config = loadConfig(root)
+  const problems = configProblems(config)
+  if (problems.length) {
+    for (const p of problems) console.error(`✗ ${p}`)
+    return 1
+  }
+  const job = config.jobs[jobName]
+  if (!job) {
+    console.error(`✗ unknown job "${jobName}"`)
+    return 1
+  }
+  const checksFile = flag(args, "--checks") as string
+  const parsed = ChecksSchema.safeParse(readJson<unknown>(checksFile))
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      console.error(
+        `✗ ${checksFile}: ${issue.path.join(".")}: ${issue.message}`,
+      )
+    }
+    return 1
+  }
+  const ageMinutes = Number(flag(args, "--age-minutes"))
+  const fixRoundsUsed = Number(flag(args, "--fix-rounds-used") ?? "0")
+  if (!Number.isFinite(ageMinutes) || !Number.isFinite(fixRoundsUsed)) {
+    console.error("✗ --age-minutes and --fix-rounds-used take numbers")
+    return 1
+  }
+  const bp = config.blueprints[job.blueprint]
+  const settings = ciPolicy(job, config.policy)
+  const verdict = ciVerdict(parsed.data, settings.ignore_checks)
+  const action = ciAction(verdict, settings, {
+    ageMinutes,
+    fixRoundsUsed,
+    hasAgent: bp ? usesAgent(bp) : false,
+  })
+  if (args.includes("--metrics")) {
+    const repo = flag(args, "--repo") ?? "unknown"
+    console.log(JSON.stringify(ciMetrics(job, bp, config.policy, repo, action)))
+    return 0
+  }
+  console.log(JSON.stringify({ ...action, verdict }, null, 2))
+  return 0
+}
+
 export function main(argv: string[]): number {
   const [command, ...args] = argv
   const root = path.resolve(flag(args, "--config") ?? ".")
@@ -229,6 +286,19 @@ export function main(argv: string[]): number {
           return 1
         }
         return metrics(root, args[0], resultFile)
+      }
+      case "ci": {
+        if (
+          !args[0] ||
+          !flag(args, "--checks") ||
+          flag(args, "--age-minutes") === undefined
+        ) {
+          console.error(
+            "Usage: fleets ci <job> --checks <file> --age-minutes <n>",
+          )
+          return 1
+        }
+        return ci(root, args[0], args)
       }
       case "status": {
         const out = flag(args, "--out")
