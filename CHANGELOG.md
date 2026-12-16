@@ -1,3 +1,16 @@
+# v0.6.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat!: replace .duchamp.yml with repo overrides in fleets.yml [#34](https://github.com/artsy/fleets/pull/34) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.5.2 (Wed Dec 16 2026)
 
 #### 🐛  Bug Fix
