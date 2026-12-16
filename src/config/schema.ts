@@ -84,31 +84,6 @@ export const AgentConfigSchema = z
   })
   .strict()
 
-/** Owners and teams, as GitHub writes them: login, @login or @org/team. */
-const reviewerList = z.array(z.string().min(1)).min(1)
-
-/**
- * Who reviews fleets PRs. Sources are tried in order; the first that gives
- * anyone wins. config: reviewers set on the job or repo. codeowners: the
- * target repo's CODEOWNERS for the changed files. recent_authors: the people
- * who last changed those files, kept only if they are in `team`.
- */
-export const ReviewersSchema = z
-  .object({
-    from: z
-      .array(z.enum(["config", "codeowners", "recent_authors"]))
-      .min(1)
-      .default(["config", "codeowners", "recent_authors"]),
-    /** Most reviewers to request from codeowners or recent authors, users and teams together. */
-    count: z.number().int().positive().default(2),
-    /** org/team whose members may be picked from recent authors; without it, recent_authors is skipped. */
-    team: z
-      .string()
-      .regex(/^[\w.-]+\/[\w.-]+$/, "use org/team")
-      .optional(),
-  })
-  .strict()
-
 export const TriggerSchema = z.union([
   z.object({ schedule: z.string().min(1) }).strict(),
   z.object({ event: z.enum(["pull_request", "issue_comment"]) }).strict(),
@@ -130,8 +105,6 @@ export const JobSchema = z
       .default({}),
     dry_run: z.boolean().default(true),
     agent: AgentConfigSchema.optional(),
-    /** Reviewers for this job's PRs, before CODEOWNERS and recent authors. */
-    reviewers: reviewerList.optional(),
   })
   .strict()
 
@@ -148,8 +121,6 @@ export const PolicySchema = z
         min_prs_before_auto_pause: z.number().int().positive().default(10),
         /** Default agent tool and model for every job. */
         agent: AgentConfigSchema.default({}),
-        /** How each PR's reviewers are picked. */
-        reviewers: ReviewersSchema.default({}),
       })
       .strict()
       .default({}),
@@ -164,8 +135,6 @@ export const RepoOverrideSchema = z
   .object({
     /** Skip the repo for every job. */
     pause: z.boolean().default(false),
-    /** Reviewers for fleets PRs in this repo, over the job's. */
-    reviewers: reviewerList.optional(),
     jobs: z
       .record(
         z.string(),
@@ -199,4 +168,3 @@ export type Policy = z.infer<typeof PolicySchema>["policy"]
 export type RepoOverride = z.infer<typeof RepoOverrideSchema>
 export type OutputKind = z.infer<typeof OutputKind>
 export type AgentConfig = z.infer<typeof AgentConfigSchema>
-export type Reviewers = z.infer<typeof ReviewersSchema>
