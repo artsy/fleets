@@ -33,7 +33,24 @@ work.
 ## Where agents find them
 
 - **Any agent:** `AGENTS.md` lists the skills and their paths.
-- **Claude Code:** `.claude/skills` links to `skills/`, so they load as skills.
+- **Claude Code, in this repo:** `.claude/skills` links to `skills/`, so they
+  load as skills.
+- **Claude Code, in your config repo:** this repo is also a plugin
+  marketplace, so a config repo can install the skills without copying them,
+  and gets every update. Add this to the config repo's `.claude/settings.json`:
+
+  ```json
+  {
+    "extraKnownMarketplaces": {
+      "artsy-fleets": { "source": { "source": "github", "repo": "artsy/fleets" } }
+    },
+    "enabledPlugins": { "fleets@artsy-fleets": true }
+  }
+  ```
+
+  Claude Code offers to install the plugin when someone opens the repo. Or
+  install it yourself: `/plugin install fleets --marketplace artsy/fleets`.
+  The skills are then named `fleets:add-job` and so on.
 - **Other tools:** point the tool at `skills/` or copy the folders into its
   skills location; the format is plain Markdown with a short front matter.
 

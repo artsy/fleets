@@ -1,0 +1,12 @@
+{
+  "name": "artsy-fleets",
+  "description": "The fleets skills, installable in any fleets config repo.",
+  "owner": { "name": "Artsy" },
+  "plugins": [
+    {
+      "name": "fleets",
+      "source": "./",
+      "description": "Set up and extend a fleets config repo: fleets, blueprints, jobs, policy."
+    }
+  ]
+}
