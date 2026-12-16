@@ -76,6 +76,7 @@ describe("gh-aw", () => {
     expect(pr.max).toBe(1)
     expect(pr["max-patch-files"]).toBe(4)
     expect(pr["excluded-files"]).toEqual([".fleets/**"])
+    expect(pr["title-prefix"]).toBe("fleets: ")
     expect(fm.permissions).toEqual({ contents: "read" })
   })
 
