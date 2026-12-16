@@ -1,3 +1,20 @@
+# v0.11.0 (Wed Dec 16 2026)
+
+#### 🚀  Enhancement
+
+- feat: a built-in dead-code blueprint that runs, as the starter job [#44](https://github.com/artsy/fleets/pull/44) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 📝  Documentation
+
+- docs: AGENTS.md lists every src/ folder [#43](https://github.com/artsy/fleets/pull/43) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.10.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
