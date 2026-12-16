@@ -2,8 +2,16 @@
 # Lets knip remove unused exports, types and files, then keeps the change
 # small: at most MAX_FILES (default 10) changed files, the rest put back.
 set -euo pipefail
+# It deletes untracked files and checks files out from HEAD: never run it on
+# a working copy with changes of its own.
+if [ -n "$(git status --porcelain -- . ':(exclude).fleets')" ]; then
+  echo "dead-code needs a clean checkout; this one has changes." >&2
+  exit 1
+fi
+mkdir -p .fleets
+: > .fleets/checks
+: > .fleets/restored
 MAX_FILES="${MAX_FILES:-10}"
-KNIP="${KNIP:-knip}"
 # knip exits 1 when it found (and fixed) something, above 1 when it broke.
 code=0
 "$(dirname "$0")/run-knip.sh" --include exports,types,files \

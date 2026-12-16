@@ -95,7 +95,11 @@ for f in "${files[@]}"; do
 done
 rm -rf "$saved"
 
-if [ "${#back[@]}" -gt 0 ]; then printf '%s\n' "${back[@]}" >> .fleets/restored; fi
+if [ "${#back[@]}" -gt 0 ]; then
+  printf '%s\n' "${back[@]}" >> .fleets/restored
+  # A file put back can still use what other changes removed: type-check again.
+  ROUNDS=1 "$(dirname "$0")/verify-and-restore.sh"
+fi
 git add -A -- . ':(exclude).fleets'
 if git diff --cached --quiet HEAD; then
   echo "Everything was put back: nothing left to remove." >&2

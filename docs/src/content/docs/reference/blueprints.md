@@ -28,7 +28,12 @@ config's `weekly-cleanup` job uses it.
 5. **Lint** (run): Biome or ESLint on each changed file; puts back a file the
    change makes fail, such as a function left unused once its export is gone.
 6. **Related tests** (run): `jest --findRelatedTests` on what's left.
-7. **Publish** (pr).
+7. **Guard again** (run): on the final tree, since the repo's own scripts ran
+   in between.
+8. **Publish** (pr).
+
+fleets has no runner for it yet: run the steps by hand or from your own
+workflow, in a clean checkout, with `$FLEETS_BLUEPRINT_DIR` set.
 
 Needs Node 20.19+ or 22.12+ (for knip) and the repo's dependencies installed.
 Settings and details: [`blueprints/dead-code/README.md`](https://github.com/artsy/fleets/tree/main/blueprints/dead-code).

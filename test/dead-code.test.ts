@@ -101,3 +101,76 @@ describe("dead-code: removal-problems.mjs", () => {
     ])
   })
 })
+
+describe("dead-code: removal-problems.mjs, code that looks like a header", () => {
+  it("checks ++ and -- lines inside a hunk", () => {
+    const diff = [
+      "diff --git a/src/a.ts b/src/a.ts",
+      "--- a/src/a.ts",
+      "+++ b/src/a.ts",
+      "@@ -1 +1 @@",
+      "-i",
+      "++i",
+      "",
+    ].join("\n")
+    const r = run("removal-problems.mjs", os.tmpdir(), diff)
+    expect(r.stdout).toContain('src/a.ts\tadded "+i"')
+  })
+})
+
+describe("dead-code: remove.sh", () => {
+  it("refuses a checkout with changes of its own", () => {
+    const dir = repo(base)
+    fs.writeFileSync(path.join(dir, "notes.txt"), "mine")
+    const r = run("remove.sh", dir)
+    expect(r.status).toBe(1)
+    expect(r.stderr).toContain("clean checkout")
+    expect(fs.existsSync(path.join(dir, "notes.txt"))).toBe(true)
+  })
+})
+
+describe("dead-code: verify-and-restore.sh", () => {
+  // A fake type-check that prints tsc's error format, without TypeScript.
+  const withTypecheck = (script: string) =>
+    repo({
+      ...base,
+      "src/c.ts": 'import { gone } from "./b"\nexport const c = gone\n',
+      "package.json": JSON.stringify({
+        scripts: { "type-check": "node typecheck.js" },
+      }),
+      "typecheck.js": script,
+    })
+
+  it("puts back a deleted file the code still imports, then passes", () => {
+    const dir = withTypecheck(
+      [
+        'const fs = require("fs")',
+        'if (!fs.existsSync("src/b.ts")) {',
+        `  console.log("src/c.ts(1,22): error TS2307: Cannot find module './b' or its corresponding type declarations.")`,
+        "  process.exit(2)",
+        "}",
+      ].join("\n"),
+    )
+    fs.rmSync(path.join(dir, "src/b.ts"))
+    fs.writeFileSync(
+      path.join(dir, "src/a.ts"),
+      "export function used() {}\nfunction unused() {}\n",
+    )
+    const r = run("verify-and-restore.sh", dir)
+    expect(r.status).toBe(0)
+    expect(fs.existsSync(path.join(dir, "src/b.ts"))).toBe(true)
+    expect(
+      fs.readFileSync(path.join(dir, ".fleets/restored"), "utf8"),
+    ).toContain("src/b.ts")
+  })
+
+  it("stops on an error the removals don't explain", () => {
+    const dir = withTypecheck(
+      "console.log(\"src/other.ts(3,1): error TS1005: ';' expected.\")\nprocess.exit(2)\n",
+    )
+    fs.rmSync(path.join(dir, "src/b.ts"))
+    const r = run("verify-and-restore.sh", dir)
+    expect(r.status).toBe(1)
+    expect(r.stderr).toContain("don't explain")
+  })
+})

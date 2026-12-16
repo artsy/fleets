@@ -94,3 +94,9 @@ steps:
 
 The built-in [`dead-code`](/fleets/reference/blueprints/#dead-code) works
 this way: each step is a short script you can read and test on its own.
+
+:::note
+fleets doesn't run minions itself yet. Until its runner exists, your own
+runner (a workflow, a script) runs each step in a clean checkout and sets
+`$FLEETS_BLUEPRINT_DIR`.
+:::

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the pinned knip ($KNIP, default knip) with the arguments given.
+# Runs the pinned knip ($KNIP, default knip@6.56.2) with the arguments given.
 # Fails with exit 3 and a clear message when this Node is too old for knip,
 # instead of letting knip crash in a way that looks like "found something"
 # (exit 1). Defines the globals some repos' configs expect (knip-env.cjs).
@@ -12,4 +12,4 @@ if ! node -e '
   echo "::error::knip needs Node 20.19+ or 22.12+; this is $(node --version)." >&2
   exit 3
 fi
-NODE_OPTIONS="${NODE_OPTIONS:-} --require $here/knip-env.cjs" exec npx --yes "${KNIP:-knip}" "$@"
+NODE_OPTIONS="${NODE_OPTIONS:-} --require $here/knip-env.cjs" exec npx --yes "${KNIP:-knip@6.56.2}" "$@"

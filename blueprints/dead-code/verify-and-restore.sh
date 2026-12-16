@@ -8,7 +8,7 @@
 set -euo pipefail
 ROUNDS="${ROUNDS:-5}"
 mkdir -p .fleets
-: > .fleets/restored
+touch .fleets/restored
 
 if [ -f yarn.lock ]; then run="yarn run"; elif [ -f pnpm-lock.yaml ]; then run="pnpm run"; else run="npm run"; fi
 script=""
@@ -21,11 +21,15 @@ if [ -z "$script" ]; then
 fi
 
 for round in $(seq 1 "$ROUNDS"); do
+  # Stale incremental caches report removed code as still there. Committed
+  # ones come back as they were, so they're never part of the change.
   find . -name '*.tsbuildinfo' -not -path '*/node_modules/*' -delete
+  git ls-files -z -- '*.tsbuildinfo' | xargs -0 -r git checkout -q HEAD --
   log="$(mktemp)"
   echo "::group::$script (round $round)"
   if $run "$script" 2>&1 | tee "$log"; then
     echo "::endgroup::"
+    git ls-files -z -- '*.tsbuildinfo' | xargs -0 -r git checkout -q HEAD --
     git add -A -- . ':(exclude).fleets'
     if git diff --cached --quiet HEAD; then
       echo "Everything was put back: nothing left to remove." >&2

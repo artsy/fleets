@@ -23,4 +23,7 @@ steps:
   - run: "$FLEETS_BLUEPRINT_DIR/lint-and-restore.sh"
   # The repo's Jest tests related to what changed.
   - run: "$FLEETS_BLUEPRINT_DIR/related-tests.sh"
+  # The guard again, on the final tree: the repo's scripts above may have
+  # generated or deleted files.
+  - run: "$FLEETS_BLUEPRINT_DIR/check-removals-only.sh"
   - publish: pr

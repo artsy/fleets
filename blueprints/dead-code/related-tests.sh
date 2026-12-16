@@ -15,7 +15,9 @@ if [ "${#files[@]}" -eq 0 ]; then
   exit 0
 fi
 mkdir -p .fleets
-out="$(mktemp --suffix=.json)"
+tmp="$(mktemp -d)"
+trap 'rm -rf "$tmp"' EXIT
+out="$tmp/related.json"
 code=0
 CI=true node_modules/.bin/jest --findRelatedTests --passWithNoTests --json --outputFile="$out" "${files[@]}" || code=$?
 failed_suites() {
@@ -33,7 +35,7 @@ if [ "$code" -ne 0 ]; then
     echo "::error::Jest exited with $code and reported no failing suite." >&2
     exit 1
   fi
-  base="$(mktemp --suffix=.json)"
+  base="$tmp/base.json"
   git stash push -q --include-untracked -- . ':(exclude).fleets'
   bcode=0
   CI=true node_modules/.bin/jest --json --outputFile="$base" "${failing[@]}" >/dev/null 2>&1 || bcode=$?

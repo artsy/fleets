@@ -12,6 +12,7 @@ type-check, linter and tests decide what stays removed.
 | `verify-and-restore.sh` | run | Type-check; puts back files the code still needs, up to 5 rounds |
 | `lint-and-restore.sh` | run | Biome or ESLint on each changed file; puts back files the change makes fail |
 | `related-tests.sh` | run | `jest --findRelatedTests` on what's left |
+| `check-removals-only.sh` | run | The guard again, on the final tree |
 | `publish: pr` | publish | One PR |
 
 `remove.sh` keeps the change safe:
@@ -28,8 +29,9 @@ type-check, linter and tests decide what stays removed.
 
 ## What the runner provides
 
-- Each `run:` step runs in the target repo's checkout, with
-  `$FLEETS_BLUEPRINT_DIR` set to this folder.
+- Each `run:` step runs in a clean checkout of the target repo, with
+  `$FLEETS_BLUEPRINT_DIR` set to this folder. `remove.sh` refuses a checkout
+  with changes: it deletes untracked files and checks files out from HEAD.
 - Dependencies installed, ideally with install scripts off.
 - Node 20.19+ or 22.12+, which knip needs. `run-knip.sh` fails clearly on an
   older Node, instead of letting knip's crash look like a finding.
@@ -39,7 +41,7 @@ type-check, linter and tests decide what stays removed.
 | Variable | Default | What |
 | --- | --- | --- |
 | `MAX_FILES` | 10 | Most files one PR changes; a runner sets it from the job's `limits.max_files` |
-| `KNIP` | `knip` | The knip package to run, e.g. `knip@6.56.2` to pin it |
+| `KNIP` | `knip@6.56.2` | The knip package to run |
 | `ROUNDS` | 5 | Type-check rounds before giving up |
 
 ## What each step writes
