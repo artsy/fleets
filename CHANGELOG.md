@@ -1,3 +1,16 @@
+# v0.5.2 (Wed Dec 16 2026)
+
+#### 🐛  Bug Fix
+
+- feat: make the skills installable as a Claude Code plugin [#33](https://github.com/artsy/fleets/pull/33) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.5.1 (Wed Dec 16 2026)
 
 #### 🐛  Bug Fix
