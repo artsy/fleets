@@ -22,9 +22,9 @@ fi
 
 for round in $(seq 1 "$ROUNDS"); do
   # Stale incremental caches report removed code as still there. Committed
-  # ones come back as they were, so they're never part of the change.
+  # ones are put back after a passing type-check, so they're never part of
+  # the change.
   find . -name '*.tsbuildinfo' -not -path '*/node_modules/*' -delete
-  git ls-files -z -- '*.tsbuildinfo' | xargs -0 -r git checkout -q HEAD --
   log="$(mktemp)"
   echo "::group::$script (round $round)"
   if $run "$script" 2>&1 | tee "$log"; then

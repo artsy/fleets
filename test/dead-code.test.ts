@@ -174,3 +174,15 @@ describe("dead-code: verify-and-restore.sh", () => {
     expect(r.stderr).toContain("don't explain")
   })
 })
+
+describe("dead-code: check-removals-only.sh, renames", () => {
+  it("fails when a file other tools may use is moved", () => {
+    const dir = repo(base)
+    fs.renameSync(
+      path.join(dir, "scripts/tool.ts"),
+      path.join(dir, "src/tool.ts"),
+    )
+    const r = run("check-removals-only.sh", dir)
+    expect(r.status).toBe(1)
+  })
+})
