@@ -61,7 +61,7 @@ attention, or its mistakes, with a dozen other repos.
   run.
 - Prefer a GitHub App over personal access tokens.
 
-**Today:** planned, with the Duchamp GitHub App.
+**Today:** planned, with your organisation's GitHub App.
 
 ## The agent's network is closed
 

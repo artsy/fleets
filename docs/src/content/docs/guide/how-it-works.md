@@ -25,7 +25,7 @@ flowchart TB
   O -- run --> M["Minion: find, change, check"]
   M -- "check fails" --> X
   M -- "dry run" --> R["Report the diff"]
-  M -- live --> PR["duchamp[bot] opens the PR"]
+  M -- live --> PR["Your GitHub App opens the PR"]
   R --> X
   PR --> X
   X --> W["Merged by owners, or by fleets if low risk; answers go to memory"]
@@ -40,7 +40,7 @@ flowchart TB
    code finds the work, a script or an agent makes the change, code checks it (see
    [Philosophy](/fleets/guide/philosophy/#1-code-decides-ai-does)).
 3. **Publish.** Only if every check passed, and only in live mode, the
-   `publish:` step opens one PR as `duchamp[bot]`. In dry run it writes a
+   `publish:` step opens one PR as your GitHub App. In dry run it writes a
    report instead. If the repo is opted in to auto-merge and code rates the PR's blast radius
    low enough, fleets merges it once CI passes; otherwise it waits for a
    person ([details](/fleets/guide/security/#merging-follows-the-blast-radius)).
@@ -71,7 +71,7 @@ A live run opens a normal PR. Its body explains itself, so the reviewer never
 has to open the config repo. An example from the built-in `dead-code`
 blueprint:
 
-> **duchamp: remove 4 unused exports**
+> **fleets: remove 4 unused exports**
 >
 > **What changed.** Removed 4 exports that nothing imports: `formatPrice` and
 > `toCents` in `src/utils/money.ts`, `LegacyBanner` in
@@ -100,7 +100,7 @@ blueprint:
 | Agent and model settings per policy and job | Works |
 | Minion workflows on gh-aw (`fleets gh-aw`) | Dry run only, generated, not run yet |
 | Minion workflows on plain Actions, orchestrator | Planned |
-| Duchamp GitHub App | Not created |
+| GitHub App setup guide | Planned |
 | `fleets-filter`, `fleets-check` and `fleets-collect` | Planned |
 | PR body as above | Planned |
 | State store, memory and job overview | Planned |
