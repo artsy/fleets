@@ -31,7 +31,7 @@ flowchart TB
   Today ~~~ Fleets
 ```
 
-Six principles make that safe enough to trust.
+Six principles guide it.
 
 ## 1. Code first
 
@@ -61,66 +61,37 @@ blueprint should produce a report, not a PR.
 
 fleets proposes; repo owners decide.
 
-- Repos are opted in from the config repo, where any repo can be paused or
-  have a job turned off under `repos:` in `fleets.yml`. One place says what
-  runs where.
-- Every change arrives as a normal PR. Owners decide how much to trust it:
-  review everything, or let fleets merge small, low-risk changes on its own
-  ([merging follows the blast radius](/fleets/guide/security/#merging-follows-the-blast-radius),
-  planned).
-- New jobs start in dry run, PRs stay small (`max_files`, one open PR per job
-  per repo), and a job pauses itself when its merge rate drops below policy.
-  A bot that opens PRs people ignore is worse than no bot.
+- One place, the config repo, says what runs where. Any repo can be paused
+  there, or have a job turned off.
+- Every change arrives as a normal PR.
+- New jobs start in dry run, PRs stay small, and a job pauses itself when too
+  few of its PRs get merged. A bot that opens PRs people ignore is worse than
+  no bot.
 
 ## 3. Everyone sees the same picture
 
 The person running a rollout and the people receiving it should see the same
-thing, without asking around.
-
-- Each job has one live overview: which repos are done, open, skipped or
-  paused, and why.
-- Every PR explains itself: which blueprint made it, why this repo, what the
-  check proved, who owns the job, and how to opt out. It links to the overview.
-- A repo owner can see every job that touches their repo.
+thing, without asking around: which jobs exist, which repos they touch, and
+why. `fleets status` shows this for the config today.
 
 ## 4. fleets remembers
 
-Every run leaves notes, and the next run starts from them.
-
-- **Answers.** A closed PR is an answer. fleets does not propose the same
-  change again, so a team only has to say no once.
-- **Feedback.** Review comments shape the next PR for that repo.
-- **Repo quirks.** How to run the tests, which paths to leave alone, what broke
-  last time.
-- **Outcomes.** What was merged where, which feeds the merge rate.
-
-Memory is plain files in the private config repo, so people can read, correct
-or wipe it. It belongs to fleets, not to any one agent or model.
+A closed PR is an answer, so a team should only have to say no once. Review
+comments and each repo's quirks should shape the next run too. Memory belongs
+to fleets, not to any one agent or model.
 
 ## 5. Talk to it where you work
 
-Repo owners never need to open the config repo. They answer in the PR: merge
-it, close it, or reply ("not in this repo", "retry with the new API"). Authors
-work in the config repo, with the CLI or an agent. Both feed the same memory
-and the same overview.
+Repo owners answer in the PR and never need to open the config repo. Authors
+work in the config repo, with the CLI or an agent.
 
 ## 6. Prove it before it scales
 
-A blueprint that is wrong once is wrong in every repo. So every blueprint
-comes with evals: a few frozen repos and a list of what a good change must
-and should do. Code grades what it can; a model grades only the rest, one
-point at a time, from the diff and the check results.
+A blueprint that is wrong once is wrong in every repo. It has to prove itself
+on a few repos, in dry run, before it reaches the rest.
 
-The same evals compare agents, models and blueprint versions side by side,
-with everything else fixed, and report cost next to quality. A job leaves dry
-run, and earns auto-merge, only when its blueprint passes. Once it is live,
-merges, reverts and replies keep feeding the evals.
-
-:::note[Planned]
-The overview, memory, PR replies and evals are not built yet. Today fleets plans jobs
-and enforces dry run, limits and auto-pause; the state store that holds memory
-comes next.
-:::
+Principles 3 to 6 are only partly built. The [Roadmap](/fleets/guide/roadmap/)
+says what is missing.
 
 ## Good fits, bad fits
 
@@ -129,34 +100,12 @@ upgrades, deprecations, config drift, lint and security fixes, removing dead
 code. It is the wrong tool for anything that needs a design discussion, or
 where no code can say whether the change worked.
 
-## Design choices
-
-- **One minion, one job, one repo.** Each minion gets its own scope and its
-  own environment, set up for its blueprint, instead of one agent juggling
-  many repos in a shared context. The work stays focused, and a bad run can't
-  spill into other repos. See [Security](/fleets/guide/security/#every-minion-gets-its-own-scope).
-- **Any agent, any model.** Blueprints describe the work, never the tool. The
-  agent and model are a setting in policy or in a job, so blueprints stay
-  portable and a better model is a two-line change.
-- **Private runs, open code.** Runs read real code and findings, so they run
-  from a private config repo. The engine has nothing secret and is built to be
-  shared.
-- **People and agents use the same paths.** The CLI, the docs, `AGENTS.md` and
-  the skills describe the same steps, and `fleets validate` checks both the
-  same way.
-
 ## What fleets is not
 
 - **Not an agent.** fleets decides which repos, when, and whether a change
-  ships. Scripts or agents make the change; fleets just calls them.
-- **Not AI-first.** If a codemod or a script can make the change, use it.
-  Reach for an agent only when the change needs judgment.
-- **Not tied to one agent.** Any agent works, or none at all. It's a setting,
-  not a dependency.
-- **Not another dependency bot.** It works like Renovate or Dependabot, but for
-  any change you can describe.
-- **Not unchecked auto-merge.** fleets merges only what code rates low risk,
-  in repos opted in to it. Everything else waits for a person.
+  ships. Scripts or agents make the change, and any agent or model will do.
+- **Not AI-first.** If a script can make the change, use it.
+- **Not another dependency bot.** It works like Renovate or Dependabot, but
+  for any change you can describe.
 - **Not a replacement for CI.** Each repo's own checks still run on every PR.
 - **Not a hosted service.** You run it, with your own app and keys.
-- **Not a volume machine.** Fewer PRs that get merged beat many that don't.

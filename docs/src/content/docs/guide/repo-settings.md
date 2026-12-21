@@ -20,7 +20,6 @@ repos:
 | --------------------- | -------------------------------------------------- |
 | `pause`               | `true` skips the repo for every job                |
 | `jobs.<name>.enabled` | `false` skips this one job in this repo            |
-| `auto_merge` (planned) | Let fleets merge PRs up to this risk (`off`, `low`, `medium`), within policy. Off by default |
 
 To keep a repo out of a fleet altogether, list it under that fleet's
 `exclude` instead.

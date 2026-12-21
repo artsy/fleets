@@ -30,6 +30,7 @@ Every new job starts in dry run. Using a coding agent? See [Using with agents](h
 | [Jobs and policy](https://artsy.github.io/fleets/guide/jobs-and-policy/) | When jobs run, and the limits every job inherits |
 | [How it works](https://artsy.github.io/fleets/guide/how-it-works/) | One run, from schedule to PR |
 | [Security](https://artsy.github.io/fleets/guide/security/) | Who can do what, and why |
+| [Roadmap](https://artsy.github.io/fleets/guide/roadmap/) | What works today, and what is planned |
 | [CLI](https://artsy.github.io/fleets/reference/cli/) | Every `fleets` command |
 | [Development](https://artsy.github.io/fleets/reference/development/) | Work on fleets itself |
 <!-- prettier-ignore-end -->
