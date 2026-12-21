@@ -66,8 +66,9 @@ that CI before anyone is asked to look at it:
 - **Green:** every check passed. With `on_green: ready` the draft becomes
   ready for review; with `keep` it stays a draft.
 - **Red:** a check failed. If the blueprint has an `agent:` step and
-  `fix_rounds` are left, the failures go back to the agent, which pushes a
-  fix, and the wait starts again. Otherwise `on_red` applies: `close` closes
+  `fix_rounds` are left, the failures go back to the agent. Its fix goes
+  through the blueprint's checks and is published to the same PR, and the wait
+  starts again. Otherwise `on_red` applies: `close` closes
   the PR with a comment naming the failing checks, `keep` leaves it open.
   Script-only blueprints can't fix anything, so red is final for them.
 - **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
@@ -83,7 +84,8 @@ that CI before anyone is asked to look at it:
 
 `fleets ci` decides from the PR's checks, and your runner acts on the answer.
 Push fix rounds with a token whose pushes start the target repo's workflows (a
-GitHub App's does; the default `GITHUB_TOKEN`'s doesn't), or CI never runs.
+GitHub App's does; the default `GITHUB_TOKEN`'s doesn't). Otherwise CI never
+runs, and after `no_checks_minutes` the untested fix counts as green.
 Each decision is a `fleets.ci` metric.
 
 | Setting             | Default | Effect                                                 |

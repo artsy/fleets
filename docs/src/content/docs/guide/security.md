@@ -13,8 +13,8 @@ Agent steps work in a checkout and produce a diff. Only `publish:` holds the
 token that writes, and it never sees the agent's context. A manipulated agent
 can at most produce a bad diff, which still has to pass the checks.
 
-`fleets validate` makes `publish:` the last step and requires a `run:` check
-right before it. The workflows `fleets gh-aw` writes are dry run only: they
+`fleets validate` makes `publish:` the last step and, when a blueprint has an
+agent step, requires a `run:` check right before it. The workflows `fleets gh-aw` writes are dry run only: they
 can't push.
 
 ## Repo code never sits next to a secret
