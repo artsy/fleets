@@ -4,10 +4,9 @@ title: Built-in blueprints
 
 Built-in blueprints ship with the package. Reference them as `fleets/<name>`.
 
-| Blueprint            | Output | Ready   | What it does                                                                               |
-| -------------------- | ------ | ------- | ------------------------------------------------------------------------------------------ |
-| `fleets/dead-code`   | pr     | Yes     | Removes unused exports and files in TypeScript repos, with knip; no agent                  |
-| `fleets/repo-health` | report | Planned | Weekly read-only note: top Sentry issues, CI duration, outdated dependencies, stale PRs     |
+| Blueprint          | Output | What it does                                                              |
+| ------------------ | ------ | ------------------------------------------------------------------------- |
+| `fleets/dead-code` | pr     | Removes unused exports and files in TypeScript repos, with knip; no agent |
 
 ## dead-code
 
@@ -37,13 +36,3 @@ workflow, in a clean checkout, with `$FLEETS_BLUEPRINT_DIR` set.
 
 Needs Node 20.19+ or 22.12+ (for knip) and the repo's dependencies installed.
 Settings and details: [`blueprints/dead-code/README.md`](https://github.com/artsy/fleets/tree/main/blueprints/dead-code).
-
-## repo-health
-
-Planned: it relies on `fleets-collect` and `fleets-check`, which aren't built
-yet, so a minion can't run it.
-
-1. **Collect** (run): Sentry, CI, dependency and PR facts.
-2. **Write** (agent): a note of at most five lines, from the facts only.
-3. **Check** (run): every number in the note appears in the facts.
-4. **Publish** (report).

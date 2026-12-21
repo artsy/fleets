@@ -20,7 +20,7 @@ describe("cli", () => {
     const dir = tmp()
     expect(main(["init", dir])).toBe(0)
     expect(main(["validate", "--config", dir])).toBe(0)
-    expect(log).toHaveBeenLastCalledWith("✓ 3 fleets, 2 blueprints, 1 job")
+    expect(log).toHaveBeenLastCalledWith("✓ 3 fleets, 1 blueprint, 1 job")
   })
 
   it("init refuses to overwrite an existing config", () => {

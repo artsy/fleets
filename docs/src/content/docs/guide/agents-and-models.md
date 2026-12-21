@@ -24,9 +24,9 @@ policy:
 ```
 
 ```yaml
-# jobs/weekly-cleanup.yml: same blueprint, different tool for this job
-job: weekly-cleanup
-blueprint: fleets/dead-code
+# jobs/docs-sync.yml: a different tool for this job
+job: docs-sync
+blueprint: docs-sync # one of yours, with an agent step
 fleet: frontend
 trigger: { schedule: "weekly" }
 agent:
@@ -70,9 +70,10 @@ Other harnesses, and `base_url_env` or `api_key_env`, aren't supported on
 gh-aw yet: `fleets gh-aw` refuses the job, and it runs on plain Actions
 instead.
 
-`fleets plan` prints the agent each job will use:
+`fleets plan` prints the agent a job will use (nothing for scripts-only
+blueprints):
 
 ```
-Job weekly-cleanup: blueprint fleets/dead-code on fleet frontend (12 repos)
+Job docs-sync: blueprint docs-sync on fleet frontend (12 repos)
 Agent: claude-code, model claude-sonnet-5-5
 ```

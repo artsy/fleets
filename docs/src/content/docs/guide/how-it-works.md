@@ -38,7 +38,7 @@ flowchart TB
 2. **Run.** For each repo marked `run`, the orchestrator starts one minion.
    The minion checks out the repo and follows the blueprint step by step:
    code finds the work, a script or an agent makes the change, code checks it (see
-   [Philosophy](/fleets/guide/philosophy/#1-code-decides-ai-does)).
+   [Philosophy](/fleets/guide/philosophy/#1-code-first)).
 3. **Publish.** Only if every check passed, and only in live mode, the
    `publish:` step opens one PR as your GitHub App. In dry run it writes a
    report instead. If the repo is opted in to auto-merge and code rates the PR's blast radius
@@ -104,7 +104,6 @@ blueprint:
 | Minion workflows on plain Actions, orchestrator | Planned |
 | GitHub App setup guide | Planned |
 | Built-in `dead-code` blueprint (scripts only) | Its scripts work run by hand or by your own runner; no fleets runner yet |
-| `fleets-filter`, `fleets-check` and `fleets-collect` (for `repo-health`) | Planned |
 | PR body as above | Planned |
 | State store, memory and job overview | Planned |
 | Replies in the PR | Planned |

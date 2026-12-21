@@ -174,10 +174,10 @@ more often than the limit. That costs time and tokens but changes no outcome:
 the same check runs again as a post-step and decides. The agent tool comes from `policy.agent` or
 `job.agent`: `claude-code`, `codex` and `copilot` map to gh-aw engines.
 
-It refuses blueprints without agent steps (run those on plain Actions), run
+It refuses blueprints without agent steps, such as the built-in `dead-code`
+(run those on plain Actions), run
 steps between agent steps, run steps with placeholders such as
-`{repo.verify.test}` (nothing fills them in yet, so the built-in `dead-code`
-blueprint is refused), other harnesses, and gateway settings (`base_url_env`,
+`{repo.verify.test}` (nothing fills them in), other harnesses, and gateway settings (`base_url_env`,
 `api_key_env`).
 
 The workflow reads the target repo with `FLEETS_READ_TOKEN`. Create that
