@@ -1,9 +1,9 @@
 ---
 name: repo-overrides
-description: Pause a repo, turn one job off for it, or make a job ignore paths there, in the repos section of fleets.yml in a fleets config repo. Use when asked to exclude, pause or tune fleets for one repo.
+description: Pause a repo, or turn one job off for it, in the repos section of fleets.yml in a fleets config repo. Use when asked to exclude, pause or opt out one repo.
 ---
 
-# Pause a repo or tune a job for it
+# Pause a repo or turn a job off for it
 
 Work in the **config** repo. Target repos hold no fleets config: membership
 comes from fleet rules, and per-repo changes live here.
@@ -16,24 +16,17 @@ comes from fleet rules, and per-repo changes live here.
    ```yaml
    repos:
      web:
-       pause: false
-       jobs:
-         weekly-cleanup:
-           enabled: true
-           ignore: ["src/__generated__/**"]
+       pause: true
      mobile:
        jobs:
          weekly-cleanup:
-           ignore: ["ios/**", "android/**"]
+           enabled: false
    ```
 
    | Field | Effect |
    | --- | --- |
    | `pause` | `true` skips the repo for every job |
    | `jobs.<name>.enabled` | `false` skips that one job in this repo |
-   | `jobs.<name>.ignore` | Paths that job leaves alone in this repo |
 
-3. Add generated code, vendored code and native folders to `ignore` for jobs
-   that change code.
-4. Run `fleets validate`: it rejects overrides for jobs that don't exist.
-5. Open a PR explaining what changes for the repo, and tell its owners.
+3. Run `fleets validate`: it rejects overrides for jobs that don't exist.
+4. Open a PR explaining what changes for the repo, and tell its owners.

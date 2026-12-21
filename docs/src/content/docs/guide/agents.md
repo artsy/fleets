@@ -25,7 +25,7 @@ and how to check the result. They ship with the package under `skills/`.
 | Run a blueprint on a fleet | `add-job` |
 | Add a built-in blueprint to the package | `add-built-in-blueprint` |
 | Change org-wide limits | `change-policy` |
-| Pause a repo or tune a job for it | `repo-overrides` |
+| Pause a repo or turn a job off for it | `repo-overrides` |
 
 Every skill ends with `fleets validate` passing, so an agent can check its own
 work.

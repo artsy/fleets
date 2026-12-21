@@ -62,7 +62,7 @@ blueprint should produce a report, not a PR.
 fleets proposes; repo owners decide.
 
 - Repos are opted in from the config repo, where any repo can be paused or
-  have a job tuned for it under `repos:` in `fleets.yml`. One place says what
+  have a job turned off under `repos:` in `fleets.yml`. One place says what
   runs where.
 - Every change arrives as a normal PR. Owners decide how much to trust it:
   review everything, or let fleets merge small, low-risk changes on its own
