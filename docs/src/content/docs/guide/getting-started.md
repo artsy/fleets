@@ -61,7 +61,7 @@ npx @artsy/fleets validate
 ```
 
 ```
-✓ 3 fleets, 2 blueprints, 1 job
+✓ 3 fleets, 1 blueprint, 1 job
 ```
 
 ## 3. Preview a job

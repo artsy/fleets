@@ -22,7 +22,7 @@ const bp = BlueprintSchema.parse({
         max_files: 10,
       },
     },
-    { run: "fleets-check removals-only" },
+    { run: "scripts/check-removals.sh" },
     { run: "yarn tsc", retry_agent: 2 },
     { publish: "pr" },
   ],
@@ -52,7 +52,7 @@ describe("gh-aw", () => {
     expect(fm.steps[1].run).toContain("npx knip --reporter json")
     expect(fm.steps[1].run).toContain(".fleets/candidates")
     const post = fm["post-steps"].map((s: { run?: string }) => s.run)
-    expect(post).toContain("fleets-check removals-only")
+    expect(post).toContain("scripts/check-removals.sh")
     expect(post).toContain("yarn tsc")
     expect(fm.tools.bash).toEqual(["yarn tsc"])
   })
