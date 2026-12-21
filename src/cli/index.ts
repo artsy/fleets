@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 import path from "node:path"
+import type { z } from "zod"
 import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
 import { configProblems } from "../blueprints/validate"
 import { ChecksSchema, ciAction, ciPolicy, ciVerdict } from "../ci/verdict"
-import { ConfigError, loadConfig } from "../config/load"
+import { type Config, ConfigError, loadConfig } from "../config/load"
 import { type Repo, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
 import {
@@ -50,6 +51,48 @@ function readJson<T>(file: string): T {
   return JSON.parse(fs.readFileSync(file, "utf8")) as T
 }
 
+/** Stops the command; main prints one line per problem and exits 1. */
+class Problems extends Error {
+  constructor(readonly list: string[]) {
+    super(list.join("; "))
+  }
+}
+
+function failOn(problems: string[]) {
+  if (problems.length) throw new Problems(problems)
+}
+
+/** The config, once it passes every check `fleets validate` makes. */
+function checkedConfig(root: string): Config {
+  const config = loadConfig(root)
+  failOn(configProblems(config))
+  return config
+}
+
+function findJob(config: Config, name: string) {
+  const job = config.jobs[name]
+  if (!job) {
+    throw new Problems([
+      `unknown job "${name}". Jobs: ${Object.keys(config.jobs).join(", ")}`,
+    ])
+  }
+  return { job, bp: config.blueprints[job.blueprint] }
+}
+
+/** A JSON file that must match a schema. */
+function readChecked<T extends z.ZodTypeAny>(
+  schema: T,
+  file: string,
+): z.output<T> {
+  const parsed = schema.safeParse(readJson<unknown>(file))
+  if (parsed.success) return parsed.data
+  throw new Problems(
+    parsed.error.issues.map(
+      (i) => `${file}: ${i.path.join(".")}: ${i.message}`,
+    ),
+  )
+}
+
 const TEMPLATES = path.resolve(__dirname, "..", "..", "templates")
 
 function init(dir: string) {
@@ -61,12 +104,7 @@ function init(dir: string) {
 }
 
 function status(root: string, out?: string, check = false): number {
-  const config = loadConfig(root)
-  const problems = configProblems(config)
-  if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
-    return 1
-  }
+  const config = checkedConfig(root)
   const text = renderStatus(config)
   if (!out) {
     console.log(text)
@@ -87,32 +125,13 @@ function status(root: string, out?: string, check = false): number {
 }
 
 function ghAw(root: string, jobName: string, out: string): number {
-  const config = loadConfig(root)
-  const problems = configProblems(config)
-  const job = config.jobs[jobName]
-  if (!problems.length && !job) {
-    problems.push(
-      `unknown job "${jobName}". Jobs: ${Object.keys(config.jobs).join(", ")}`,
-    )
-  }
-  if (!problems.length) {
-    const bp = config.blueprints[job.blueprint]
-    problems.push(
-      ...ghAwProblems(job, bp, config.policy).map(
-        (p) => `job ${jobName}: ${p}`,
-      ),
-    )
-  }
-  if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
-    return 1
-  }
+  const config = checkedConfig(root)
+  const { job, bp } = findJob(config, jobName)
+  failOn(
+    ghAwProblems(job, bp, config.policy).map((p) => `job ${jobName}: ${p}`),
+  )
   fs.mkdirSync(out, { recursive: true })
-  for (const file of ghAwWorkflows(
-    job,
-    config.blueprints[job.blueprint],
-    config.policy,
-  )) {
+  for (const file of ghAwWorkflows(job, bp, config.policy)) {
     fs.writeFileSync(path.join(out, file.name), file.content)
     console.log(`wrote ${path.join(out, file.name)} (${file.mode})`)
   }
@@ -121,12 +140,7 @@ function ghAw(root: string, jobName: string, out: string): number {
 }
 
 function validate(root: string): number {
-  const config = loadConfig(root)
-  const problems = configProblems(config)
-  if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
-    return 1
-  }
+  const config = checkedConfig(root)
   const count = (o: object, word: string) => {
     const k = Object.keys(o).length
     return `${k} ${word}${k === 1 ? "" : "s"}`
@@ -144,19 +158,8 @@ function plan(
   stateFile?: string,
   metrics = false,
 ): number {
-  const config = loadConfig(root)
-  const problems = configProblems(config)
-  if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
-    return 1
-  }
-  const job = config.jobs[jobName]
-  if (!job) {
-    console.error(
-      `✗ unknown job "${jobName}". Jobs: ${Object.keys(config.jobs).join(", ")}`,
-    )
-    return 1
-  }
+  const config = checkedConfig(root)
+  const { job, bp } = findJob(config, jobName)
   const repos = readJson<Repo[]>(reposFile).map((r) => ({
     ...r,
     override: config.repos[r.name],
@@ -164,7 +167,6 @@ function plan(
   const state = stateFile ? readJson<JobState>(stateFile) : undefined
   const members = resolveFleet(config.fleets[job.fleet], repos)
   const result = planJob(job, members, config.policy, state)
-  const bp = config.blueprints[job.blueprint]
 
   if (metrics) {
     console.log(JSON.stringify(planMetrics(job, bp, config.policy, result)))
@@ -188,53 +190,18 @@ function plan(
 }
 
 function metrics(root: string, jobName: string, resultFile: string): number {
-  const config = loadConfig(root)
-  const problems = configProblems(config)
-  if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
-    return 1
-  }
-  const job = config.jobs[jobName]
-  if (!job) {
-    console.error(`✗ unknown job "${jobName}"`)
-    return 1
-  }
-  const parsed = MinionResultSchema.safeParse(readJson<unknown>(resultFile))
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      console.error(
-        `✗ ${resultFile}: ${issue.path.join(".")}: ${issue.message}`,
-      )
-    }
-    return 1
-  }
-  const bp = config.blueprints[job.blueprint]
-  console.log(JSON.stringify(runMetrics(job, bp, config.policy, parsed.data)))
+  const config = checkedConfig(root)
+  const { job, bp } = findJob(config, jobName)
+  const result = readChecked(MinionResultSchema, resultFile)
+  console.log(JSON.stringify(runMetrics(job, bp, config.policy, result)))
   return 0
 }
 
 function ci(root: string, jobName: string, args: string[]): number {
-  const config = loadConfig(root)
-  const problems = configProblems(config)
-  if (problems.length) {
-    for (const p of problems) console.error(`✗ ${p}`)
-    return 1
-  }
-  const job = config.jobs[jobName]
-  if (!job) {
-    console.error(`✗ unknown job "${jobName}"`)
-    return 1
-  }
+  const config = checkedConfig(root)
+  const { job, bp } = findJob(config, jobName)
   const checksFile = flag(args, "--checks") as string
-  const parsed = ChecksSchema.safeParse(readJson<unknown>(checksFile))
-  if (!parsed.success) {
-    for (const issue of parsed.error.issues) {
-      console.error(
-        `✗ ${checksFile}: ${issue.path.join(".")}: ${issue.message}`,
-      )
-    }
-    return 1
-  }
+  const checks = readChecked(ChecksSchema, checksFile)
   const count = (name: string, fallback?: string, whole = false): number => {
     const value = args.includes(name) ? flag(args, name) : fallback
     const shape = whole ? /^\d+$/ : /^\d+(\.\d+)?$/
@@ -248,13 +215,12 @@ function ci(root: string, jobName: string, args: string[]): number {
     )
     return 1
   }
-  const bp = config.blueprints[job.blueprint]
   const settings = ciPolicy(job, config.policy)
-  const verdict = ciVerdict(parsed.data, settings.ignore_checks)
+  const verdict = ciVerdict(checks, settings.ignore_checks)
   const action = ciAction(verdict, settings, {
     ageMinutes,
     fixRoundsUsed,
-    hasAgent: bp ? usesAgent(bp) : false,
+    hasAgent: usesAgent(bp),
   })
   if (args.includes("--metrics")) {
     const repo = flag(args, "--repo") ?? "unknown"
@@ -331,6 +297,10 @@ export function main(argv: string[]): number {
         return command ? 1 : 0
     }
   } catch (e) {
+    if (e instanceof Problems) {
+      for (const p of e.list) console.error(`✗ ${p}`)
+      return 1
+    }
     console.error(e instanceof ConfigError ? `✗ ${e.message}` : e)
     return 1
   }
