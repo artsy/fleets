@@ -1,3 +1,21 @@
+# v0.12.0 (Mon Dec 21 2026)
+
+#### 🚀  Enhancement
+
+- chore: remove the repo-health blueprint; fix stale docs [#46](https://github.com/artsy/fleets/pull/46) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+- fix: remove the ignore override, which nothing enforced [#45](https://github.com/artsy/fleets/pull/45) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### 🐛  Bug Fix
+
+- refactor(cli): one helper each for loading config, jobs and JSON input [#47](https://github.com/artsy/fleets/pull/47) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.11.0 (Wed Dec 16 2026)
 
 #### 🚀  Enhancement
