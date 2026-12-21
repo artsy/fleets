@@ -41,15 +41,9 @@ A job is a blueprint on a fleet with a trigger (`schedule`, `event` or
 
 ## Policy
 
-`policy.yml` sets limits for every job:
-
-| Setting                         | Default | Effect                                               |
-| ------------------------------- | ------- | ---------------------------------------------------- |
-| `dry_run_days`                  | 14      | New jobs report only for this many days              |
-| `max_open_prs_per_job_per_repo` | 1       | A repo with this many open PRs from a job is skipped |
-| `max_retry_rounds`              | 2       | Cap on `retry_agent`                                 |
-| `min_merge_rate`                | 0.5     | Below this, the job pauses itself                    |
-| `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
+`policy.yml` sets limits every job inherits: how long new jobs stay in dry run,
+how many PRs may be open, and when a job pauses itself. A job can tighten them,
+never loosen them. See [Jobs and policy](/fleets/guide/jobs-and-policy/#policy).
 
 ## Repo overrides
 

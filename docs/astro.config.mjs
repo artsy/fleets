@@ -42,6 +42,7 @@ export default defineConfig({
             { label: "Repo overrides", slug: "guide/repo-settings" },
             { label: "Security", slug: "guide/security" },
             { label: "Using with agents", slug: "guide/agents" },
+            { label: "Roadmap", slug: "guide/roadmap" },
             { label: "Inspiration", slug: "guide/inspiration" },
           ],
         },

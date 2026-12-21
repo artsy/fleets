@@ -24,8 +24,7 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components"
 
 <CardGrid>
   <Card title="🚢 Fleets">
-    Groups of repos chosen by rules (topics, language) or by the repo opting
-    in. No hand-kept lists.
+    Groups of repos, chosen by topic, language or name in one config file.
   </Card>
   <Card title="📐 Blueprints">
     Reusable recipes: code finds the work, a script or an agent makes the change,
@@ -44,7 +43,7 @@ import { Card, CardGrid, LinkCard } from "@astrojs/starlight/components"
 ## Read next
 
 <CardGrid>
-  <LinkCard title="How it works" description="One run from schedule to PR, and what a reviewer sees." href="/fleets/guide/how-it-works/" />
+  <LinkCard title="How it works" description="One run from schedule to PR." href="/fleets/guide/how-it-works/" />
   <LinkCard title="Concepts" description="Fleets, blueprints, minions, jobs and policy." href="/fleets/guide/concepts/" />
   <LinkCard title="Security" description="What each step can read and write, and why minions run alone." href="/fleets/guide/security/" />
   <LinkCard title="Inspiration" description="The work fleets learned from, and where it differs." href="/fleets/guide/inspiration/" />

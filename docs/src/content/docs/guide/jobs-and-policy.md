@@ -56,7 +56,6 @@ policy:
 | `min_prs_before_auto_pause`     | 10      | History needed before auto-pause applies             |
 | `agent`                         | none    | Default agent tool and model. See [Agents and models](/fleets/guide/agents-and-models/) |
 | `ci`                            | see below | How a minion waits for its PR's CI. See [Green CI only](#green-ci-only) |
-| `auto_merge.max` (planned)      | `off`   | Highest risk fleets may merge on its own: `off`, `low` or `medium`. See [Security](/fleets/guide/security/#merging-follows-the-blast-radius) |
 
 ## Green CI only
 
@@ -67,8 +66,9 @@ that CI before anyone is asked to look at it:
 - **Green:** every check passed. With `on_green: ready` the draft becomes
   ready for review; with `keep` it stays a draft.
 - **Red:** a check failed. If the blueprint has an `agent:` step and
-  `fix_rounds` are left, the failures go back to the agent, which pushes a
-  fix, and the wait starts again. Otherwise `on_red` applies: `close` closes
+  `fix_rounds` are left, the failures go back to the agent. Its fix goes
+  through the blueprint's checks and is published to the same PR, and the wait
+  starts again. Otherwise `on_red` applies: `close` closes
   the PR with a comment naming the failing checks, `keep` leaves it open.
   Script-only blueprints can't fix anything, so red is final for them.
 - **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
@@ -82,17 +82,11 @@ that CI before anyone is asked to look at it:
   `fleets validate` reports a job that tries, and `ci.fix_rounds` can't
   exceed `max_retry_rounds`.
 
-:::note[Planned]
-`fleets ci` makes the decision today. The runner that fetches the checks and
-acts on the answer is planned, like the rest of [How it works](/fleets/guide/how-it-works/#status).
-:::
-
-`fleets ci` makes the decision from the PR's checks; the runner fetches them
-and acts on the answer. The runner must push fix rounds with a token whose
-pushes start the target repo's workflows (a GitHub App's does; the default
-`GITHUB_TOKEN`'s doesn't), or CI never runs and the PR waits until
-`no_checks_minutes`. Each decision is a `fleets.ci` metric, tagged with
-the result and what was done.
+`fleets ci` decides from the PR's checks, and your runner acts on the answer.
+Push fix rounds with a token whose pushes start the target repo's workflows (a
+GitHub App's does; the default `GITHUB_TOKEN`'s doesn't). Otherwise CI never
+runs, and after `no_checks_minutes` the untested fix counts as green.
+Each decision is a `fleets.ci` metric.
 
 | Setting             | Default | Effect                                                 |
 | ------------------- | ------- | ------------------------------------------------------ |
