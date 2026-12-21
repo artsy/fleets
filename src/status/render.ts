@@ -107,9 +107,6 @@ export function renderStatus(config: Config): string {
       if (o.pause) parts.push("paused for every job")
       for (const [jobName, j] of Object.entries(o.jobs).sort()) {
         if (!j.enabled) parts.push(`${jobName} off`)
-        if (j.ignore.length) {
-          parts.push(`${jobName} ignores ${j.ignore.join(", ")}`)
-        }
       }
       lines.push(`| ${cell(repo)} | ${cell(parts.join("; ") || "none")} |`)
     }

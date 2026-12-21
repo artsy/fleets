@@ -20,4 +20,3 @@ fleets:
 #     jobs:
 #       weekly-cleanup:
 #         enabled: true # false skips this job here
-#         ignore: ["src/__generated__/**"]

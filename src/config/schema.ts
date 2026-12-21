@@ -167,8 +167,6 @@ export const RepoOverrideSchema = z
           .object({
             /** false skips this one job in this repo. */
             enabled: z.boolean().default(true),
-            /** Paths the job leaves alone in this repo. */
-            ignore: z.array(z.string()).default([]),
           })
           .strict(),
       )

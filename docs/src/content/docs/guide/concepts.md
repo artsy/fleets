@@ -62,8 +62,7 @@ repos:
     pause: false
     jobs:
       weekly-cleanup:
-        enabled: true
-        ignore: ["ios/**", "android/**"]
+        enabled: false
 ```
 
 `pause: true` skips the repo for every job. `enabled: false` skips one job.

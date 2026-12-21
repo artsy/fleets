@@ -40,6 +40,15 @@ describe("status", () => {
     expect(text).toContain("| admin | paused for every job |")
   })
 
+  it("rejects an override nothing enforces, such as ignore", () => {
+    const dir = starter()
+    fs.appendFileSync(
+      path.join(dir, "fleets.yml"),
+      '\nrepos:\n  web:\n    jobs:\n      weekly-cleanup: { ignore: ["ios/**"] }\n',
+    )
+    expect(() => loadConfig(dir)).toThrow(/ignore/)
+  })
+
   it("is the same text for the same config", () => {
     const dir = starter()
     expect(renderStatus(loadConfig(dir))).toBe(renderStatus(loadConfig(dir)))

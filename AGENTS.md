@@ -32,7 +32,7 @@ matching one before starting:
 | Run a blueprint on a fleet | `skills/add-job` |
 | Add a built-in blueprint to this package | `skills/add-built-in-blueprint` |
 | Change org-wide limits | `skills/change-policy` |
-| Pause a repo or tune a job for it | `skills/repo-overrides` |
+| Pause a repo or turn a job off for it | `skills/repo-overrides` |
 
 Every task ends with `npx @artsy/fleets validate` (or `yarn fleets validate`
 in this repo) passing.
