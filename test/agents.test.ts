@@ -1,4 +1,4 @@
-import { describeAgent, resolveAgent } from "../src/agents/resolve"
+import { canFix, describeAgent, resolveAgent } from "../src/agents/resolve"
 import { configProblems } from "../src/blueprints/validate"
 import type { Config } from "../src/config/load"
 import { BlueprintSchema, JobSchema, PolicySchema } from "../src/config/schema"
@@ -72,5 +72,30 @@ describe("agents", () => {
       ],
     }
     expect(BlueprintSchema.safeParse(withModel).success).toBe(false)
+  })
+})
+
+describe("canFix", () => {
+  const steps = [
+    { run: "find" },
+    { run: "check", recheck: true },
+    { publish: "pr" },
+  ]
+  const scripts = BlueprintSchema.parse({
+    blueprint: "b",
+    steps: steps.map(({ recheck: _, ...s }: { recheck?: boolean }) => s),
+  })
+  const withFix = BlueprintSchema.parse({
+    blueprint: "b",
+    fix: { instruction: "x" },
+    steps,
+  })
+  const agent = policyWith({ harness: "any" })
+
+  it("needs a blueprint that allows it and an agent to run", () => {
+    expect(canFix(job, bp, agent)).toBe(true)
+    expect(canFix(job, withFix, agent)).toBe(true)
+    expect(canFix(job, scripts, agent)).toBe(false)
+    expect(canFix(job, withFix, policyWith({}))).toBe(false)
   })
 })

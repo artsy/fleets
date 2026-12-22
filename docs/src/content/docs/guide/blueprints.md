@@ -65,6 +65,35 @@ A step that finds there is nothing to do after all writes why to
 3. The step before `publish:` is a `run:` step that checks the result.
 4. `retry_agent` only follows an agent step, and never exceeds the policy's
    `max_retry_rounds`.
+5. `fix:` in a blueprint without an agent comes with `recheck: true` on the
+   step before `publish: pr`, and on any other step that must run again.
+
+## When CI fails
+
+The target repo's CI can fail on a change that passed every check here
+([Green CI only](/fleets/guide/jobs-and-policy/#green-ci-only)). In a blueprint
+with an agent step, the failure goes back to that agent. A blueprint with no
+agent can ask for one just for this, with `fix:`:
+
+```yaml
+blueprint: unused-packages
+fix:
+  instruction: >
+    Put back the packages the failed checks still need, in package.json only.
+steps:
+  - run: node scripts/find-unused.js
+    as: packages
+  - run: node scripts/remove.js
+  - run: yarn install && yarn type-check
+    recheck: true
+  - publish: pr
+```
+
+The agent's fix is a new change, so code checks it again: every step marked
+`recheck: true` runs once more. Mark the steps that check the change, or
+rebuild what follows from it, never the ones that find work or make the change.
+A job with no agent configured never asks for a fix. `limits.max_files` counts
+the whole change, the fix included.
 
 ## Tips
 

@@ -19,7 +19,7 @@ policy:
   ci:
     wait_minutes: 120 # give up on checks still running after this
     no_checks_minutes: 15 # no checks at all by then: the repo has no CI
-    fix_rounds: 1 # agent blueprints: hand failing checks back this many times
+    fix_rounds: 1 # times an agent may fix failing CI, where the blueprint allows it
     on_green: ready # mark the draft ready for review, or keep it a draft
     on_red: close # still red after the fix rounds: close, or keep
     # ignore_checks: [deploy-preview] # checks that never count

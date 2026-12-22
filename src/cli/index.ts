@@ -3,7 +3,12 @@ import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
 import { z } from "zod"
-import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
+import {
+  canFix,
+  describeAgent,
+  resolveAgent,
+  usesAgent,
+} from "../agents/resolve"
 import { configProblems } from "../blueprints/validate"
 import { ChecksSchema, ciAction, ciPolicy, ciVerdict } from "../ci/verdict"
 import { type Config, ConfigError, loadConfig } from "../config/load"
@@ -193,6 +198,9 @@ function plan(
   )
   if (usesAgent(bp)) {
     console.log(`Agent: ${describeAgent(resolveAgent(job, config.policy))}`)
+  } else if (canFix(job, bp, config.policy)) {
+    const agent = describeAgent(resolveAgent(job, config.policy))
+    console.log(`Agent, only to fix failing CI: ${agent}`)
   }
   if (result.paused) console.log(`⏸ paused: ${result.paused}`)
   for (const d of result.decisions) {
@@ -277,7 +285,7 @@ function ci(root: string, jobName: string, args: string[]): number {
   const action = ciAction(verdict, settings, {
     ageMinutes,
     fixRoundsUsed,
-    hasAgent: usesAgent(bp),
+    canFix: canFix(job, bp, config.policy),
   })
   if (args.includes("--metrics")) {
     const repo = flag(args, "--repo") ?? "unknown"

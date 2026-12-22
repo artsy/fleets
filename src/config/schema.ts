@@ -28,6 +28,8 @@ const RunStep = z
     as: z.string().optional(),
     /** Hand a failure back to the agent this many times before stopping. */
     retry_agent: z.number().int().min(1).optional(),
+    /** Runs again after an agent fixed failing CI (see the blueprint's fix). */
+    recheck: z.literal(true).optional(),
   })
   .strict()
 
@@ -55,6 +57,15 @@ export const BlueprintSchema = z
   .object({
     blueprint: name,
     description: z.string().optional(),
+    /**
+     * When the PR's own CI fails, hand it to an agent, with this instruction.
+     * Blueprints with an agent step don't need it: that agent gets the failure,
+     * and this instruction too if there is one.
+     */
+    fix: z
+      .object({ instruction: z.string().min(1) })
+      .strict()
+      .optional(),
     steps: z.array(StepSchema).min(1),
   })
   .strict()

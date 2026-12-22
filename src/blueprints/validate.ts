@@ -47,6 +47,31 @@ export function blueprintProblems(bp: Blueprint, policy: Policy): string[] {
     }
   })
 
+  // An agent's fix is a new change, so code has to check it again.
+  const rechecks = bp.steps.map((s) => "recheck" in s && s.recheck === true)
+  if (firstAgent !== -1) {
+    if (rechecks.includes(true)) {
+      problems.push(
+        "recheck is for blueprints without an agent step: here every step after the agent runs again",
+      )
+    }
+  } else if (bp.fix) {
+    if (rechecks[0] && last > 1) {
+      problems.push("step 1 finds the work, so it can't have recheck: true")
+    }
+    if (!rechecks[last - 1]) {
+      problems.push(
+        "fix needs recheck: true on the checks that run again, at least on the step before publish",
+      )
+    }
+  } else if (rechecks.includes(true)) {
+    problems.push("recheck does nothing without fix")
+  }
+  const lastStep = bp.steps[last]
+  if (bp.fix && "publish" in lastStep && lastStep.publish !== "pr") {
+    problems.push("fix needs publish: pr, as only a PR has CI")
+  }
+
   return problems
 }
 

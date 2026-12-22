@@ -85,3 +85,51 @@ describe("blueprintProblems", () => {
     )
   })
 })
+
+describe("blueprintProblems: fix", () => {
+  const bp = (steps: object[], fix = true) =>
+    BlueprintSchema.parse({
+      blueprint: "b",
+      ...(fix ? { fix: { instruction: "put back what broke" } } : {}),
+      steps,
+    })
+  const problems = (steps: object[], fix?: boolean) =>
+    blueprintProblems(bp(steps, fix), policy).join("\n")
+  const check = { run: "check", recheck: true }
+
+  it("accepts a script-only blueprint whose check runs again", () => {
+    const steps = [{ run: "find" }, { run: "change" }, check, { publish: "pr" }]
+    expect(problems(steps)).toBe("")
+  })
+
+  it("rejects a fix that nothing checks before publish", () => {
+    const steps = [check, { run: "last" }, { publish: "pr" }]
+    expect(problems(steps)).toContain("fix needs recheck: true")
+    expect(problems([{ run: "a" }, { publish: "pr" }])).toContain(
+      "fix needs recheck: true",
+    )
+  })
+
+  it("rejects recheck without fix, or next to an agent step", () => {
+    expect(problems([check, { publish: "pr" }], false)).toContain(
+      "recheck does nothing without fix",
+    )
+    const agent = { agent: { instruction: "x" } }
+    const steps = [{ run: "find" }, agent, check, { publish: "pr" }]
+    expect(problems(steps)).toContain("every step after the agent runs again")
+    expect(
+      problems([{ run: "find" }, agent, { run: "c" }, { publish: "pr" }]),
+    ).toBe("")
+  })
+
+  it("never runs the finder again", () => {
+    const steps = [{ ...check }, { run: "c", recheck: true }, { publish: "pr" }]
+    expect(problems(steps)).toContain("step 1 finds the work")
+  })
+
+  it("rejects a fix for something that isn't a PR", () => {
+    expect(problems([check, { publish: "issue" }])).toContain(
+      "fix needs publish: pr",
+    )
+  })
+})

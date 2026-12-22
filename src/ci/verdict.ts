@@ -161,14 +161,14 @@ export interface CiContext {
   ageMinutes: number
   /** Fix rounds already spent on this PR. */
   fixRoundsUsed: number
-  /** Whether the blueprint has an agent step that could fix a failure. */
-  hasAgent: boolean
+  /** Whether an agent can fix a failure (see canFix in src/agents). */
+  canFix: boolean
 }
 
 /**
  * What to do with a PR given its checks. Pure: the runner acts on it.
- * A failure goes to the agent while fix rounds are left; script-only
- * blueprints can't fix anything, so red is final for them.
+ * A failure goes to the agent while fix rounds are left, if the
+ * blueprint allows it; otherwise red is final.
  */
 export function ciAction(
   verdict: CiVerdict,
@@ -182,7 +182,7 @@ export function ciAction(
   })
   const giveUp = (result: "red" | "timed_out", reason: string): CiAction => {
     // Hung CI isn't the agent's to fix: only red checks go back to it.
-    if (result === "red" && ctx.hasAgent && ctx.fixRoundsUsed < ci.fix_rounds) {
+    if (result === "red" && ctx.canFix && ctx.fixRoundsUsed < ci.fix_rounds) {
       return { action: "fix", result, reason }
     }
     return { action: ci.on_red, result, reason }

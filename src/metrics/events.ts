@@ -57,8 +57,10 @@ function jobTags(
   job: Job,
   bp: Blueprint | undefined,
   policy: Policy,
+  /** An agent fixes this one, whatever the blueprint's steps are. */
+  fixes = false,
 ): Record<string, string> {
-  const agent = bp && usesAgent(bp) ? resolveAgent(job, policy) : {}
+  const agent = fixes || (bp && usesAgent(bp)) ? resolveAgent(job, policy) : {}
   return {
     job: job.job,
     blueprint: job.blueprint,
@@ -168,7 +170,7 @@ export function ciMetrics(
       type: "count",
       value: 1,
       tags: {
-        ...jobTags(job, bp, policy),
+        ...jobTags(job, bp, policy, action.action === "fix"),
         repo,
         result: action.result,
         action: action.action,
