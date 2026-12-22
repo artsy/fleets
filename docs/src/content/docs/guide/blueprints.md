@@ -52,6 +52,9 @@ steps:
 `as: files` saves what a step prints to `.fleets/files` in the checkout, where
 later steps can read it. `.fleets/` never ends up in the change.
 
+A step that finds there is nothing to do after all writes why to
+`.fleets/skip.md` and exits 0. The run ends there as `no_change`.
+
 ## The rules
 
 `fleets validate` refuses a blueprint that breaks any of these:

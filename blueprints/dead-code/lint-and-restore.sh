@@ -102,7 +102,7 @@ if [ "${#back[@]}" -gt 0 ]; then
 fi
 git add -A -- . ':(exclude).fleets'
 if git diff --cached --quiet HEAD; then
-  echo "Everything was put back: nothing left to remove." >&2
-  exit 1
+  echo "type-check or lint needs everything knip would remove" > .fleets/skip.md
+  exit 0
 fi
 echo "lint:$linter" >> .fleets/checks
