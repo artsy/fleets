@@ -38,7 +38,9 @@ Usage:
         [--agent <command>]              runs agent steps; prompt on stdin
         [--env NAME]...                  let run steps see this variable
         [--stage find|agent|check]       only this part, as its own CI job
-        [--from <dir>]                   the stage before's --out
+        [--stage fix|recheck]            after the run: fix a PR that failed CI
+        [--from <dir>]                   the --out of the stage or run before
+        [--failure <file>]               with fix: what failed in CI
         [--out dir] [--keep] [--config dir]
   fleets metrics <job> --result <file>   a minion's result as metric events
         [--config dir]
@@ -242,6 +244,7 @@ function run(root: string, jobName: string, args: string[]): number {
     env: flags(args, "--env"),
     stage,
     from: flag(args, "--from"),
+    failure: flag(args, "--failure"),
     keep: args.includes("--keep"),
     log: console.log,
   })

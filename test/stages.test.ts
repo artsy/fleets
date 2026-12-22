@@ -225,3 +225,121 @@ describe("fleets run --stage", () => {
     ])
   })
 })
+
+describe("fleets run --stage fix, then recheck", () => {
+  const SCRIPTS = [
+    { run: "echo a.txt b.txt", as: "todo" },
+    { run: "echo new > a.txt; echo new > b.txt; echo ran >> .fleets/changes" },
+    { run: "grep -q new a.txt", recheck: true },
+    { publish: "pr" },
+  ]
+  const FIX = { fix: { instruction: "Put b.txt back." } }
+
+  /** A finished run, and what to do after its PR failed CI. */
+  function failed(bpFields: object = FIX, steps: object[] = SCRIPTS) {
+    const dir = repo()
+    const failure = path.join(tmp(), "ci.log")
+    fs.writeFileSync(failure, "b.txt must say old\n")
+    const base = {
+      job: JobSchema.parse({
+        job: "j",
+        blueprint: "b",
+        fleet: "f",
+        trigger: { manual: true },
+      }),
+      bp: BlueprintSchema.parse({ blueprint: "b", ...bpFields, steps }),
+      bpDir: "/bp",
+      policy,
+      repo: dir,
+    }
+    const go = (extra: Partial<RunOptions>) => {
+      const out = path.join(tmp(), "out")
+      const result = runJob({ ...base, out, ...extra })
+      const read = (f: string) => fs.readFileSync(path.join(out, f), "utf8")
+      return { ...result, out, read }
+    }
+    const fix = (from: string, agent: string) =>
+      go({ stage: "fix", from, failure, agent })
+    return { go, fix, failure }
+  }
+
+  it("corrects a script's change, and checks it again", () => {
+    const { go, fix } = failed()
+    const run = go({})
+    expect(run).toMatchObject({ outcome: "dry_run", filesChanged: 2 })
+    const seen = path.join(tmp(), "seen")
+    const fixed = fix(
+      run.out,
+      `cat > ${seen}; cat .fleets/ci.log .fleets/change.diff >> ${seen}; echo old > b.txt`,
+    )
+    expect(fixed.outcome).toBeUndefined()
+    const prompt = fs.readFileSync(seen, "utf8")
+    expect(prompt).toContain("Put b.txt back.")
+    expect(prompt).toContain("b.txt must say old")
+    expect(prompt).toContain("+++ b/a.txt")
+    const again = go({ stage: "recheck", from: fixed.out })
+    // The whole change, from the first commit: only a.txt is left in it.
+    expect(again).toMatchObject({ outcome: "dry_run", filesChanged: 1 })
+    expect(again.read("change.diff")).not.toContain("b.txt")
+  })
+
+  it("refuses a fix that breaks the blueprint's check", () => {
+    const { go, fix } = failed()
+    const fixed = fix(go({}).out, "echo old > a.txt")
+    const again = go({ stage: "recheck", from: fixed.out })
+    expect(again.outcome).toBe("check_failed")
+  })
+
+  it("ends when the agent stops or changes nothing", () => {
+    const { go, fix } = failed()
+    const run = go({})
+    const idle = fix(run.out, "true")
+    expect(idle.outcome).toBe("no_change")
+    expect(go({ stage: "recheck", from: idle.out }).outcome).toBe("no_change")
+    const skip = fix(run.out, "echo flaky > .fleets/skip.md")
+    expect(skip.outcome).toBe("skipped_by_agent")
+  })
+
+  it("works after a run in stages, with every check after the agent", () => {
+    const { go, fix } = failed({}, STEPS)
+    const find = go({ stage: "find" })
+    const agent = go({ stage: "agent", from: find.out, agent: AGENT })
+    const check = go({ stage: "check", from: agent.out })
+    const seen = path.join(tmp(), "seen")
+    const fixed = fix(check.out, `cat > ${seen}; echo newer > a.txt`)
+    expect(fs.readFileSync(seen, "utf8")).toContain("do it")
+    // The check reads the note the find stage saved.
+    const again = go({ stage: "recheck", from: fixed.out })
+    expect(again.outcome).toBe("dry_run")
+    expect(again.read("change.diff")).toContain("+newer")
+  })
+
+  it("refuses what makes no sense, before running anything", () => {
+    const { go, fix, failure } = failed()
+    const run = go({})
+    const agent = "true"
+    expect(() => go({ stage: "fix", from: run.out, agent })).toThrow(
+      "--failure",
+    )
+    expect(() => go({ failure })).toThrow("--failure")
+    expect(() => go({ stage: "fix", from: run.out, failure })).toThrow(
+      "--agent",
+    )
+    expect(() =>
+      go({ stage: "fix", from: run.out, failure, agent, setup: "true" }),
+    ).toThrow("agent's key")
+    const plain = failed({}, [{ run: "echo new > a.txt" }, { publish: "pr" }])
+    expect(() => plain.fix(plain.go({}).out, agent)).toThrow("no agent may fix")
+    const nothing = failed(FIX, [
+      { run: "true", as: "todo" },
+      ...SCRIPTS.slice(1),
+    ])
+    expect(() => nothing.fix(nothing.go({}).out, agent)).toThrow(
+      "nothing to fix",
+    )
+    expect(() => go({ stage: "recheck", from: run.out })).toThrow(
+      "not the fix stage",
+    )
+    expect(() => fix(path.join(tmp(), "gone"), agent)).toThrow("cannot use")
+  })
+})

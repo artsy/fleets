@@ -27,6 +27,11 @@ type-check, linter and tests decide what stays removed.
   `*.graphql.ts`, Storybook's requires file).
 - **A file knip rewrote into anything but a removal is put back.**
 
+If the PR's own CI fails, an agent may put back the code the failed checks need
+([`fix:`](https://artsy.github.io/fleets/guide/blueprints/#when-ci-fails)).
+Then every step from `check-removals-only.sh` on runs again, so the PR still
+only removes code. With no agent configured, the PR is closed.
+
 ## What the runner provides
 
 - Each `run:` step runs in a clean checkout of the target repo, with
