@@ -288,6 +288,27 @@ describe("fleets run --stage fix, then recheck", () => {
     expect(again.read("change.diff")).not.toContain("b.txt")
   })
 
+  it("allows another round, on top of the first", () => {
+    const { go, fix } = failed()
+    const one = fix(go({}).out, "echo old > b.txt")
+    const first = go({ stage: "recheck", from: one.out })
+    const two = fix(first.out, "echo new too >> a.txt")
+    const second = go({ stage: "recheck", from: two.out })
+    expect(second).toMatchObject({ outcome: "dry_run", filesChanged: 1 })
+    expect(second.read("change.diff")).toContain("+new too")
+  })
+
+  it("shows the agent only the notes steps saved, and needs the change", () => {
+    const { go, fix } = failed()
+    const run = go({})
+    expect(run.read("notes/changes")).toBe("ran\n")
+    const seen = path.join(tmp(), "seen")
+    fix(run.out, `ls .fleets > ${seen}`)
+    expect(fs.readFileSync(seen, "utf8")).toBe("change.diff\nci.log\ntodo\n")
+    fs.rmSync(path.join(run.out, "change.diff"))
+    expect(() => fix(run.out, "true")).toThrow("no change.diff")
+  })
+
   it("counts the fix in max_files", () => {
     const { go, fix } = failed(FIX, SCRIPTS, { max_files: 2 })
     const fixed = fix(go({}).out, "echo more > c.txt")

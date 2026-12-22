@@ -21,7 +21,8 @@ const BEFORE: Record<Stage, readonly (Stage | "all")[]> = {
   find: [],
   agent: ["find"],
   check: ["agent"],
-  fix: ["check", "all"],
+  // recheck: another round, when the policy allows more than one.
+  fix: ["check", "all", "recheck"],
   recheck: ["fix"],
 }
 
@@ -126,7 +127,8 @@ export function readStage(
       `nothing to fix: ${dir} ended with ${state.outcome ?? "no result"}`,
     )
   }
-  if (!state.outcome && !fs.existsSync(path.join(dir, "change.diff"))) {
+  const unfinished = !state.outcome || stage === "fix"
+  if (unfinished && !fs.existsSync(path.join(dir, "change.diff"))) {
     throw new RunError(`${dir} has no change.diff`)
   }
   return state

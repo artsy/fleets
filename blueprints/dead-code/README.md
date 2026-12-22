@@ -30,7 +30,7 @@ type-check, linter and tests decide what stays removed.
 If the PR's own CI fails, an agent may put back the code the failed checks need
 ([`fix:`](https://artsy.github.io/fleets/guide/blueprints/#when-ci-fails)).
 Then every step from `check-removals-only.sh` on runs again, so the PR still
-only removes code. With no agent configured, the PR is closed.
+only removes code. With no agent configured, `ci.on_red` in the policy decides.
 
 ## What the runner provides
 

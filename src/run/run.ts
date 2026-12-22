@@ -360,7 +360,8 @@ export function runJob(options: RunOptions): RunResult {
     }
 
     // Repo code may have run in find. So nothing it could plant reaches the
-    // agent, and its key: only what the steps saved with as:, and no diff.
+    // agent, and its key: only what the steps saved with as:, and no diff. The
+    // fix stage needs the diff too: it's the change that was published.
     if (options.from) {
       const saved = bp.steps
         .slice(0, firstStep)
