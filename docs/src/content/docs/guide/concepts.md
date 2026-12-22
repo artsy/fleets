@@ -21,7 +21,7 @@ A blueprint is a list of steps. Each step is one of:
 
 - `run:` a command, run exactly as written, no model involved
 - `agent:` work done by an AI agent, from a `skill` or an `instruction`. Optional: a blueprint can be all `run:` steps when a script or codemod makes the change
-- `publish:` the only step that writes: `pr`, `report`, `comment` or `issue`
+- `publish:` the only step that writes: `pr`, `report` or `issue`
 
 `fleets validate` enforces:
 
@@ -36,7 +36,7 @@ Built-in blueprints are referenced as `fleets/<name>`; your own live in
 
 ## Jobs
 
-A job is a blueprint on a fleet with a trigger (`schedule`, `event` or
+A job is a blueprint on a fleet with a trigger (`schedule` or
 `manual`), optional limits, and `dry_run` (default `true`).
 
 ## Policy

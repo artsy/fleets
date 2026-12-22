@@ -13,7 +13,7 @@ the blueprint needs no agent and no model at all.
 | ---------- | --------------------------------------------------------- | -------------- |
 | `run:`     | Runs a command exactly as written                         | No             |
 | `agent:`   | An AI agent does work, from a `skill` or an `instruction` | Yes            |
-| `publish:` | Writes the result: `pr`, `report`, `comment` or `issue`   | No             |
+| `publish:` | Writes the result: `pr`, `report` or `issue`              | No             |
 
 ## Example
 
@@ -30,7 +30,7 @@ steps:
         deprecation reason. Change nothing else.
       input: locations
       max_files: 10
-  - run: yarn relay && yarn type-check && yarn jest --findRelatedTests {changed}
+  - run: yarn relay && yarn type-check && yarn jest --findRelatedTests $(git diff --name-only HEAD)
     retry_agent: 2
   - publish: pr
 ```
@@ -44,10 +44,13 @@ description: Import act from react instead of react-dom/test-utils.
 steps:
   - run: git grep -l "react-dom/test-utils" -- "*.tsx" "*.ts"
     as: files
-  - run: npx jscodeshift -t codemods/act-import.ts {files}
-  - run: yarn type-check && yarn jest --findRelatedTests {changed}
+  - run: npx jscodeshift -t codemods/act-import.ts $(cat .fleets/files)
+  - run: yarn type-check && yarn jest --findRelatedTests $(git diff --name-only HEAD)
   - publish: pr
 ```
+
+`as: files` saves what a step prints to `.fleets/files` in the checkout, where
+later steps can read it. `.fleets/` never ends up in the change.
 
 ## The rules
 

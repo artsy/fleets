@@ -55,6 +55,13 @@ describe("blueprintProblems", () => {
     )
   })
 
+  it("rejects a comment, which nothing can publish", () => {
+    const steps = [{ run: "check" }, { publish: "comment" }]
+    expect(BlueprintSchema.safeParse({ blueprint: "b", steps }).success).toBe(
+      false,
+    )
+  })
+
   it("rejects output, which publish replaced", () => {
     const parsed = BlueprintSchema.safeParse({ ...good, output: "pr" })
     expect(parsed.error?.issues[0]).toMatchObject({

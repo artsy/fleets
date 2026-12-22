@@ -8,7 +8,10 @@ description: Set up @artsy/fleets in a new private config repo, with every job i
 1. Confirm the repo is private. If it is public, stop and say why: run logs
    would expose what minions read.
 2. If `fleets.yml` already exists, stop and report; do not overwrite.
-3. Run `npx @artsy/fleets init`.
+3. fleets isn't on npm yet: clone https://github.com/artsy/fleets next to the
+   repo, run `yarn install && yarn build` there, and use
+   `node ../fleets/dist/cli/index.js` instead of `npx @artsy/fleets`.
+   Then run `npx @artsy/fleets init`.
 4. Run `npx @artsy/fleets validate` and fix anything it reports.
 5. Leave every job with `dry_run: true` and `policy.yml` unchanged.
 6. Open a PR. In its description, tell the person what only they can do:

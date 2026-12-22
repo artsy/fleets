@@ -21,7 +21,7 @@ description: Add a job that runs a blueprint on a fleet with a schedule or trigg
    dry_run: true
    ```
 
-   - `trigger`: `schedule: <when>`, `event: pull_request`, or `manual: true`.
+   - `trigger`: `schedule: <when>` or `manual: true`.
    - `limits` may only tighten policy, never loosen it.
    - Always start with `dry_run: true`.
    - Only add an `agent:` block (harness, model) if this job should use a

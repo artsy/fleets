@@ -14,6 +14,19 @@ yet: `fleets gh-aw` writes dry-run minion workflows for
 dispatches them yet.
 :::
 
+:::note[Not on npm yet]
+fleets isn't on npm yet, so `npx @artsy/fleets` doesn't work. Run it from a
+clone:
+
+```sh
+git clone https://github.com/artsy/fleets
+cd fleets && yarn install && yarn build
+```
+
+Then, in your config repo, write `node <path to the clone>/dist/cli/index.js`
+wherever these docs say `npx @artsy/fleets`.
+:::
+
 ## Setting up with an agent
 
 If you use a coding agent (Claude Code, Codex, Cursor, OpenCode or similar),
@@ -23,6 +36,9 @@ paste this into it from an empty private repo:
 Set up @artsy/fleets in this repository. Follow
 https://github.com/artsy/fleets/blob/main/docs/src/content/docs/guide/getting-started.md
 
+0. fleets isn't on npm yet: clone https://github.com/artsy/fleets next to
+   this repo, run `yarn install && yarn build` there, and use
+   `node ../fleets/dist/cli/index.js` instead of `npx @artsy/fleets` below.
 1. Run `npx @artsy/fleets init` here. If a fleets.yml already exists, stop
    and tell me.
 2. Run `npx @artsy/fleets validate` and fix anything it reports.

@@ -20,7 +20,7 @@ export const FleetSchema = z
   })
   .strict()
 
-export const OutputKind = z.enum(["pr", "report", "comment", "issue"])
+export const OutputKind = z.enum(["pr", "report", "issue"])
 
 const RunStep = z
   .object({
@@ -83,9 +83,12 @@ export const AgentConfigSchema = z
   })
   .strict()
 
+/**
+ * When a job should run. fleets starts nothing itself: `schedule` is text for
+ * people and for your own scheduler, and `fleets status` shows it.
+ */
 export const TriggerSchema = z.union([
   z.object({ schedule: z.string().min(1) }).strict(),
-  z.object({ event: z.enum(["pull_request", "issue_comment"]) }).strict(),
   z.object({ manual: z.literal(true) }).strict(),
 ])
 

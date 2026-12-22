@@ -6,6 +6,8 @@ title: CLI
 npx @artsy/fleets <command>
 ```
 
+Not on npm yet: [run it from a clone](/fleets/guide/getting-started/) for now.
+
 ## `fleets init [dir]`
 
 Copies the starter config into `dir` (default: the current folder). Refuses if
