@@ -1,11 +1,10 @@
 import { blueprintProblems } from "../src/blueprints/validate"
-import { type Blueprint, PolicySchema } from "../src/config/schema"
+import { type Blueprint, BlueprintSchema, PolicySchema } from "../src/config/schema"
 
 const policy = PolicySchema.parse({}).policy
 
 const good: Blueprint = {
   blueprint: "dead-code",
-  output: "pr",
   steps: [
     { run: "knip --reporter json", as: "candidates" },
     { agent: { skill: "dead-code", input: "candidates" } },
@@ -24,7 +23,6 @@ describe("blueprintProblems", () => {
       blueprintProblems(
         {
           blueprint: "health",
-          output: "report",
           steps: [{ run: "collect" }, { publish: "report" }],
         },
         policy,
@@ -53,11 +51,9 @@ describe("blueprintProblems", () => {
     )
   })
 
-  it("rejects a publish that does not match the output", () => {
-    const bp: Blueprint = { ...good, output: "report" }
-    expect(blueprintProblems(bp, policy)).toContain(
-      'publishes "pr" but declares output "report"',
-    )
+  it("rejects output, which publish replaced", () => {
+    const parsed = BlueprintSchema.safeParse({ ...good, output: "pr" })
+    expect(parsed.error?.issues[0].message).toContain("'output'")
   })
 
   it("caps agent retries at the policy maximum", () => {

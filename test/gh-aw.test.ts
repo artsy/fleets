@@ -12,7 +12,6 @@ const policy = PolicySchema.parse({
 
 const bp = BlueprintSchema.parse({
   blueprint: "dead-code",
-  output: "pr",
   steps: [
     { run: "npx knip --reporter json", as: "candidates" },
     {
@@ -126,7 +125,6 @@ describe("gh-aw", () => {
   it("refuses what gh-aw can't run", () => {
     const script = BlueprintSchema.parse({
       blueprint: "bump",
-      output: "pr",
       steps: [{ run: "bump" }, { publish: "pr" }],
     })
     expect(ghAwProblems(job(), script, policy)[0]).toContain(
@@ -164,7 +162,6 @@ describe("gh-aw", () => {
       path.join(dir, "blueprints", "tidy.yml"),
       yaml.dump({
         blueprint: "tidy",
-        output: "pr",
         steps: [
           { run: "find" },
           { agent: { instruction: "tidy" } },

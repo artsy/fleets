@@ -5,7 +5,6 @@ description: >
   repo's own type-check and linter decide, putting back any file the change
   breaks, and the related Jest tests must pass. At most MAX_FILES files
   (default 10) per PR.
-output: pr
 steps:
   # Code finds the work: unused exports, types and files, as knip sees them.
   - run: "$FLEETS_BLUEPRINT_DIR/run-knip.sh --include exports,types,files --reporter json"

@@ -6,7 +6,7 @@ description: Write a new blueprint (run, agent and publish steps) in a fleets co
 # Add a blueprint
 
 1. Write down the change in one sentence and how you would prove it is right.
-   If you can't say how to prove it, make it a report (`output: report`).
+   If you can't say how to prove it, make it a report (`publish: report`).
 2. Create `blueprints/<name>/blueprint.yml`. The name is lowercase with dashes.
    Longer `run:` steps go in scripts next to it, called as
    `"$FLEETS_BLUEPRINT_DIR/<script>"` (the built-in `dead-code` does this).
@@ -18,12 +18,11 @@ description: Write a new blueprint (run, agent and publish steps) in a fleets co
       Say what the agent must not change.
    3. `run:` that **checks** the result: type-check, lint, related tests.
       Add `retry_agent: 1` or `2` if a failure is worth one more try.
-   4. `publish:` matching `output` (`pr`, `report`, `comment` or `issue`).
+   4. `publish:` with the kind of result (`pr`, `report`, `comment` or `issue`).
 
    ```yaml
    blueprint: remove-stale-flags
    description: Remove feature flags that are fully rolled out.
-   output: pr
    steps:
      - run: node scripts/stale-flags.js --json
        as: flags

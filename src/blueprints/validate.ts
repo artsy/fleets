@@ -24,12 +24,6 @@ export function blueprintProblems(bp: Blueprint, policy: Policy): string[] {
   if (publishes !== 1 || kinds[last] !== "publish") {
     problems.push("needs exactly one publish step, as the last step")
   }
-  const publish = bp.steps[last]
-  if (publish && "publish" in publish && publish.publish !== bp.output) {
-    problems.push(
-      `publishes "${publish.publish}" but declares output "${bp.output}"`,
-    )
-  }
 
   const firstAgent = kinds.indexOf("agent")
   if (firstAgent === 0) {
