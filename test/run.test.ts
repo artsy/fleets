@@ -87,6 +87,10 @@ describe("fleets run", () => {
       git(dir, "remote", "set-url", "origin", url)
       expect(run(steps, { repo: dir }).repo).toBe(name)
     }
+    // A config that lists repos by short name keeps its own spelling.
+    expect(run(steps, { names: ["r", "x"] }).repo).toBe("r")
+    expect(run(steps, { names: ["r", "o/r"] }).repo).toBe("o/r")
+    expect(run(steps, { names: ["other/r"] }).repo).toBe("o/r")
     const dir = repo()
     git(dir, "remote", "remove", "origin")
     expect(run(steps, { repo: dir }).repo).toBe(path.basename(dir))

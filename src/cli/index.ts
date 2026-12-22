@@ -222,6 +222,10 @@ function run(root: string, jobName: string, args: string[]): number {
     bpDir: config.blueprintDirs[job.blueprint],
     policy: config.policy,
     repo,
+    names: [
+      ...Object.keys(config.repos),
+      ...(config.fleets[job.fleet].match.names ?? []),
+    ],
     out,
     setup: flag(args, "--setup"),
     agent,
