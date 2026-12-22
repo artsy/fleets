@@ -309,8 +309,10 @@ export function runJob(options: RunOptions): RunResult {
       }
     }
 
-    if (options.from) {
-      loadNotes(options.from, work)
+    if (options.from) loadNotes(options.from, work)
+    // Never in the agent stage: repo code may have run in find, and a file it
+    // planted could reach the agent, and its key, this way.
+    if (options.from && stage === "check") {
       const change = path.resolve(options.from, "change.diff")
       if (fs.statSync(change).size > 0) {
         git(["apply", "--index", "--binary", change])
@@ -327,6 +329,12 @@ export function runJob(options: RunOptions): RunResult {
       path.join(out, "change.diff"),
       git([...diff, "--binary", head]),
     )
+    if (stage === "find" && filesChanged > 0) {
+      throw new Stop(
+        "error",
+        `the find stage changed files, which it can't pass on:\n${files.split("\0").join("\n").trim()}`,
+      )
+    }
     if (stage && stage !== "check") {
       log(`Next stage: ${STAGES[STAGES.indexOf(stage) + 1]}`)
       return finish()

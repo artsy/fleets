@@ -123,14 +123,23 @@ describe("fleets run --stage", () => {
     expect(go("check", agent.out).outcome).toBe("check_failed")
   })
 
-  it("carries on from changes the find stage made", () => {
-    const steps = [
+  it("never brings files from the find stage to the agent", () => {
+    const planting = [
       { run: "echo b > b.txt; echo a.txt", as: "todo" },
       ...STEPS.slice(1),
     ]
-    const { go } = staged(steps)
-    const check = go("check", go("agent", go("find").out).out)
-    expect(check).toMatchObject({ outcome: "dry_run", filesChanged: 2 })
+    const refused = staged(planting)
+    expect(refused.go("find").outcome).toBe("error")
+    expect(refused.lines.join("\n")).toContain("b.txt")
+
+    // Not even when the hand-over itself was changed.
+    const { go } = staged(STEPS, `test ! -e planted; ${AGENT}`)
+    const find = go("find")
+    fs.writeFileSync(
+      path.join(find.out, "change.diff"),
+      "diff --git a/planted b/planted\nnew file mode 100644\n--- /dev/null\n+++ b/planted\n@@ -0,0 +1 @@\n+x\n",
+    )
+    expect(go("agent", find.out).outcome).toBeUndefined()
   })
 
   it("keeps the agent's key and setup apart", () => {

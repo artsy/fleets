@@ -214,11 +214,6 @@ function run(root: string, jobName: string, args: string[]): number {
   if (args.includes("--stage") && !STAGES.includes(stage as Stage)) {
     throw new Problems([`--stage takes one of ${STAGES.join(", ")}`])
   }
-  if (usesAgent(bp) && !agent && (!stage || stage === "agent")) {
-    throw new Problems([
-      `job ${jobName} has an agent step: pass the command that runs it with --agent`,
-    ])
-  }
   const out = path.resolve(
     flag(args, "--out") ??
       fs.mkdtempSync(path.join(os.tmpdir(), "fleets-out-")),
@@ -245,7 +240,7 @@ function run(root: string, jobName: string, args: string[]): number {
   const { outcome } = result
   console.log(
     outcome
-      ? `${outcome}. Diff, result and logs: ${out}`
+      ? `${outcome}. Results: ${out}`
       : `${stage} stage done. Pass it on with --from ${out}`,
   )
   return outcome === "check_failed" || outcome === "error" ? 1 : 0
