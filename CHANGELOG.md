@@ -1,3 +1,16 @@
+# v0.18.0 (Tue Dec 22 2026)
+
+#### 🚀  Enhancement
+
+- feat(run): a run step can end the run with nothing to do [#59](https://github.com/artsy/fleets/pull/59) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.17.1 (Tue Dec 22 2026)
 
 #### 🐛  Bug Fix
