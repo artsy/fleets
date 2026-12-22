@@ -192,7 +192,9 @@ describe("fleets run", () => {
     expect(skip.outcome).toBe("skipped_by_agent")
     expect(skip.log).toContain("not worth it")
     expect(run(steps, { agent: "exit 3" }).outcome).toBe("error")
-    expect(run([{ run: "exit 1" }, ...steps.slice(1)]).outcome).toBe("error")
+    expect(
+      run([{ run: "exit 1" }, ...steps.slice(1)], { agent: "true" }).outcome,
+    ).toBe("error")
   })
 
   it("enforces the job's file limit", () => {
@@ -245,9 +247,7 @@ describe("fleets run", () => {
     const args = ["run", "tidy", "--config", config]
     expect(main(args)).toBe(1)
     expect(main([...args, "--repo", repo(), "--out", out])).toBe(0)
-    expect(log).toHaveBeenLastCalledWith(
-      `dry_run. Diff, result and logs: ${out}`,
-    )
+    expect(log).toHaveBeenLastCalledWith(`dry_run. Results: ${out}`)
     expect(fs.existsSync(path.join(out, "change.diff"))).toBe(true)
 
     save([
@@ -258,5 +258,12 @@ describe("fleets run", () => {
     ])
     expect(main([...args, "--repo", repo()])).toBe(1)
     expect(err.mock.calls.at(-1)?.[0]).toContain("--agent")
+
+    const staged = ["run", "tidy", "--config", config, "--repo", repo()]
+    expect(main([...staged, "--stage", "verify"])).toBe(1)
+    expect(err.mock.calls.at(-1)?.[0]).toContain("find, agent, check")
+    // find needs no agent command, and a run that goes on exits 0.
+    expect(main([...staged, "--stage", "find"])).toBe(0)
+    expect(log.mock.calls.at(-1)?.[0]).toContain("find stage done")
   })
 })
