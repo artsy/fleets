@@ -9,11 +9,10 @@ export { BUILTIN_DIR, ConfigError, loadConfig, parseFile } from "./config/load"
 export * from "./config/schema"
 export type { Repo } from "./fleets/resolve"
 export { inFleet, resolveFleet } from "./fleets/resolve"
-export type { GhAwFile, Mode } from "./gh-aw/render"
+export type { GhAwFile } from "./gh-aw/render"
 export {
   GH_AW_ENGINES,
   ghAwProblems,
-  ghAwWorkflows,
   renderGhAw,
 } from "./gh-aw/render"
 export type {

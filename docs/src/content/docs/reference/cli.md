@@ -164,10 +164,8 @@ It runs on one repo, given as the `target_repo` input. Code decides the shape:
 
 There is no live workflow yet. Anyone can dispatch a workflow for any repo, so
 a live one would skip what `fleets plan` applies: fleet membership, pauses and
-opt-outs, dry-run days and the open-PR limit. It comes once an orchestrator
-runs the plan and is the only thing that dispatches minions. Then `publish: pr`
-becomes a draft `create-pull-request` safe output with `require-agent-success`,
-so a failed check stops the write.
+opt-outs, dry-run days and the open-PR limit. See the
+[Roadmap](/fleets/guide/roadmap/).
 
 `retry_agent` reaches the agent as an instruction, so the agent may run a check
 more often than the limit. That costs time and tokens but changes no outcome:
