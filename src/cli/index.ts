@@ -16,7 +16,7 @@ import {
   runMetrics,
 } from "../metrics/events"
 import { JobStateSchema, planJob } from "../policy/select"
-import { runJob } from "../run/run"
+import { RunError, runJob } from "../run/run"
 import { renderStatus } from "../status/render"
 
 const HELP = `fleets: roll out the same change across many repos
@@ -352,7 +352,8 @@ export function main(argv: string[]): number {
       for (const p of e.list) console.error(`✗ ${p}`)
       return 1
     }
-    console.error(e instanceof ConfigError ? `✗ ${e.message}` : e)
+    const known = e instanceof ConfigError || e instanceof RunError
+    console.error(known ? `✗ ${e.message}` : e)
     return 1
   }
 }

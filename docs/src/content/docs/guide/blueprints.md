@@ -100,8 +100,8 @@ this way: each step is a short script you can read and test on its own.
 ## Try it
 
 [`fleets run`](/fleets/reference/cli/#fleets-run-job---repo-dir---config-dir)
-runs a job's blueprint on a local checkout and shows the diff. It can't publish
-anything.
+runs a job's blueprint on a local checkout and shows the diff. fleets itself
+never publishes anything there.
 
 ```sh
 npx @artsy/fleets run <job> --repo ../web --setup "yarn install --immutable"

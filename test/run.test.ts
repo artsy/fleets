@@ -56,6 +56,42 @@ function run(steps: object[], extra: Partial<RunOptions> & object = {}) {
 }
 
 describe("fleets run", () => {
+  afterEach(() => {
+    delete process.env.TEST_KEY
+    delete process.env.TEST_EXTRA
+    jest.restoreAllMocks()
+  })
+
+  it("never touches files already in --out", () => {
+    const out = tmp()
+    fs.mkdirSync(path.join(out, "logs"))
+    fs.writeFileSync(path.join(out, "logs", "mine.log"), "mine")
+    const steps = [{ run: "echo new > a.txt" }, { publish: "pr" }]
+    expect(() => run(steps, { out })).toThrow("isn't empty")
+    expect(fs.readdirSync(path.join(out, "logs"))).toEqual(["mine.log"])
+  })
+
+  it("refuses a blueprint that breaks the rules", () => {
+    const steps = [{ agent: { instruction: "go" } }, { publish: "pr" }]
+    expect(() => run(steps, { agent: "true" })).toThrow("cannot come first")
+  })
+
+  it("names the repo as plans do, from origin", () => {
+    const steps = [{ run: "echo new > a.txt" }, { publish: "pr" }]
+    expect(run(steps).repo).toBe("o/r")
+    for (const [url, name] of [
+      ["git@example.com:o/r.git", "o/r"],
+      ["ssh://git@example.com:22/o/r", "o/r"],
+    ]) {
+      const dir = repo()
+      git(dir, "remote", "set-url", "origin", url)
+      expect(run(steps, { repo: dir }).repo).toBe(name)
+    }
+    const dir = repo()
+    git(dir, "remote", "remove", "origin")
+    expect(run(steps, { repo: dir }).repo).toBe(path.basename(dir))
+  })
+
   it("shows the change and leaves the checkout alone", () => {
     const dir = repo()
     fs.writeFileSync(path.join(dir, "a.txt"), "not committed\n")
@@ -100,13 +136,11 @@ describe("fleets run", () => {
     expect(agent).toContain("k-secret")
     expect(agent).toContain("model m")
     expect(agent).not.toContain("x-extra")
-    delete process.env.TEST_KEY
-    delete process.env.TEST_EXTRA
   })
 
   it("stops when the first step finds nothing", () => {
     const r = run([
-      { run: "true", as: "found" },
+      { run: "echo", as: "found" },
       { run: "exit 1" },
       { publish: "pr" },
     ])
@@ -204,9 +238,9 @@ describe("fleets run", () => {
     )
     save([{ run: 'bash "$FLEETS_BLUEPRINT_DIR/go.sh"' }, { publish: "pr" }])
     const out = tmp()
-    const args = ["run", "tidy", "--config", config, "--out", out]
+    const args = ["run", "tidy", "--config", config]
     expect(main(args)).toBe(1)
-    expect(main([...args, "--repo", repo()])).toBe(0)
+    expect(main([...args, "--repo", repo(), "--out", out])).toBe(0)
     expect(log).toHaveBeenLastCalledWith(
       `dry_run. Diff, result and logs: ${out}`,
     )
@@ -220,6 +254,5 @@ describe("fleets run", () => {
     ])
     expect(main([...args, "--repo", repo()])).toBe(1)
     expect(err.mock.calls.at(-1)?.[0]).toContain("--agent")
-    jest.restoreAllMocks()
   })
 })

@@ -4,6 +4,7 @@ import os from "node:os"
 import path from "node:path"
 import { agentTask, maxFiles, WORK_DIR } from "../agents/prompt"
 import { resolveAgent } from "../agents/resolve"
+import { blueprintProblems } from "../blueprints/validate"
 import type { Blueprint, Job, Policy, Step } from "../config/schema"
 import type { RunOutcome } from "../metrics/events"
 
@@ -21,7 +22,7 @@ export interface RunOptions {
   policy: Policy
   /** A local git checkout. Its last commit is used, never its working tree. */
   repo: string
-  /** Where the diff, the result and the logs go. */
+  /** Where the diff, the result and the logs go. New or empty. */
   out: string
   /** Runs first, e.g. to install dependencies. Must leave the clone clean. */
   setup?: string
@@ -48,6 +49,9 @@ const BASE_ENV =
 
 const STEP_TIMEOUT_MS = 60 * 60 * 1000
 
+/** The run can't start. */
+export class RunError extends Error {}
+
 /** Ends the run early with an outcome. */
 class Stop extends Error {
   constructor(
@@ -60,14 +64,18 @@ class Stop extends Error {
 
 export function runJob(options: RunOptions): RunResult {
   const { job, bp, policy, out, log = () => {} } = options
+  const problems = blueprintProblems(bp, policy)
+  if (problems.length) {
+    throw new RunError(`blueprint ${bp.blueprint}: ${problems.join("; ")}`)
+  }
+  // Never clear a folder someone named: it may hold files that aren't ours.
+  if (fs.existsSync(out) && fs.readdirSync(out).length > 0) {
+    throw new RunError(`${out} isn't empty: name a new or empty folder`)
+  }
   const started = Date.now()
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-run-"))
   const work = path.join(temp, "repo")
   const logs = path.join(out, "logs")
-  fs.rmSync(logs, { recursive: true, force: true })
-  for (const f of ["change.diff", "result.json", "pr-body.md", "issue.md"]) {
-    fs.rmSync(path.join(out, f), { force: true })
-  }
   fs.mkdirSync(logs, { recursive: true })
 
   const pick = (names: (string | undefined)[]) =>
@@ -169,7 +177,7 @@ export function runJob(options: RunOptions): RunResult {
         stdout: output,
       })
       if (ok) {
-        if (i === 0 && output && fs.statSync(output).size === 0) {
+        if (i === 0 && output && !fs.readFileSync(output, "utf8").trim()) {
           throw new Stop("no_change", "the first step found no work")
         }
         continue
@@ -190,6 +198,7 @@ export function runJob(options: RunOptions): RunResult {
   }
 
   let outcome: RunOutcome = "dry_run"
+  let name = path.basename(path.resolve(options.repo))
   let filesChanged = 0
   try {
     const head = git(["rev-parse", "HEAD"], options.repo).trim()
@@ -200,7 +209,10 @@ export function runJob(options: RunOptions): RunResult {
       cwd: options.repo,
       encoding: "utf8",
     }).stdout?.trim()
-    if (origin) git(["remote", "set-url", "origin", withoutLogin(origin)])
+    if (origin) {
+      git(["remote", "set-url", "origin", withoutLogin(origin)])
+      name = repoName(origin) ?? name
+    }
     git(["remote", "set-url", "--push", "origin", "fleets-dry-run:no-push"])
     fs.rmSync(path.join(work, WORK_DIR), { recursive: true, force: true })
 
@@ -252,7 +264,7 @@ export function runJob(options: RunOptions): RunResult {
   }
 
   const result: RunResult = {
-    repo: path.basename(path.resolve(options.repo)),
+    repo: name,
     outcome,
     durationMs: Date.now() - started,
     filesChanged: outcome === "dry_run" ? filesChanged : 0,
@@ -292,6 +304,13 @@ function prompt(
 /** A URL without a user or token in it. */
 function withoutLogin(url: string): string {
   return url.replace(/^(\w+:\/\/)[^/@]*@/, "$1")
+}
+
+/** owner/name from a remote URL (https or ssh), as plans name repos. */
+function repoName(url: string): string | undefined {
+  return /^(?:\w+:\/\/|[^/]+@)[^/:]+(?::\d+)?[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec(
+    withoutLogin(url),
+  )?.[1]
 }
 
 function tail(file: string, max = 4000): string {
