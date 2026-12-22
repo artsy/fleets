@@ -1,3 +1,16 @@
+# v0.13.0 (Tue Dec 22 2026)
+
+#### 🚀  Enhancement
+
+- refactor(gh-aw): remove the live workflow code, which nothing used [#51](https://github.com/artsy/fleets/pull/51) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.12.2 (Tue Dec 22 2026)
 
 #### 🐛  Bug Fix
