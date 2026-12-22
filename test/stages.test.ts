@@ -236,7 +236,11 @@ describe("fleets run --stage fix, then recheck", () => {
   const FIX = { fix: { instruction: "Put b.txt back." } }
 
   /** A finished run, and what to do after its PR failed CI. */
-  function failed(bpFields: object = FIX, steps: object[] = SCRIPTS) {
+  function failed(
+    bpFields: object = FIX,
+    steps: object[] = SCRIPTS,
+    limits: object = {},
+  ) {
     const dir = repo()
     const failure = path.join(tmp(), "ci.log")
     fs.writeFileSync(failure, "b.txt must say old\n")
@@ -246,6 +250,7 @@ describe("fleets run --stage fix, then recheck", () => {
         blueprint: "b",
         fleet: "f",
         trigger: { manual: true },
+        limits,
       }),
       bp: BlueprintSchema.parse({ blueprint: "b", ...bpFields, steps }),
       bpDir: "/bp",
@@ -283,6 +288,13 @@ describe("fleets run --stage fix, then recheck", () => {
     expect(again.read("change.diff")).not.toContain("b.txt")
   })
 
+  it("counts the fix in max_files", () => {
+    const { go, fix } = failed(FIX, SCRIPTS, { max_files: 2 })
+    const fixed = fix(go({}).out, "echo more > c.txt")
+    const again = go({ stage: "recheck", from: fixed.out })
+    expect(again.outcome).toBe("check_failed")
+  })
+
   it("refuses a fix that breaks the blueprint's check", () => {
     const { go, fix } = failed()
     const fixed = fix(go({}).out, "echo old > a.txt")
@@ -301,13 +313,18 @@ describe("fleets run --stage fix, then recheck", () => {
   })
 
   it("works after a run in stages, with every check after the agent", () => {
-    const { go, fix } = failed({}, STEPS)
+    const { go, fix } = failed(
+      { fix: { instruction: "And be careful." } },
+      STEPS,
+    )
     const find = go({ stage: "find" })
     const agent = go({ stage: "agent", from: find.out, agent: AGENT })
     const check = go({ stage: "check", from: agent.out })
     const seen = path.join(tmp(), "seen")
     const fixed = fix(check.out, `cat > ${seen}; echo newer > a.txt`)
-    expect(fs.readFileSync(seen, "utf8")).toContain("do it")
+    const asked = fs.readFileSync(seen, "utf8")
+    expect(asked).toContain("do it")
+    expect(asked).toContain("And be careful.")
     // The check reads the note the find stage saved.
     const again = go({ stage: "recheck", from: fixed.out })
     expect(again.outcome).toBe("dry_run")
