@@ -12,7 +12,7 @@ yet is here.
 | --- | --- |
 | Config and its rules | `fleets validate` |
 | Which repos a job runs on, dry run, open-PR limits, auto-pause | `fleets plan` |
-| Dry run of one job on one local checkout | `fleets run` |
+| Dry run of one job on one checkout, whole or one stage per CI job | `fleets run` |
 | What to do with a PR, given its CI | `fleets ci` |
 | Overview of fleets, jobs and overrides | `fleets status` |
 | Metric events for your own tool | `fleets plan --metrics`, `fleets metrics` |

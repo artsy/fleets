@@ -16,7 +16,8 @@ import {
   runMetrics,
 } from "../metrics/events"
 import { JobStateSchema, planJob } from "../policy/select"
-import { RunError, runJob } from "../run/run"
+import { runJob } from "../run/run"
+import { RunError, STAGES, type Stage } from "../run/stages"
 import { renderStatus } from "../status/render"
 
 const HELP = `fleets: roll out the same change across many repos
@@ -31,6 +32,8 @@ Usage:
         [--setup <command>]              first, e.g. install dependencies
         [--agent <command>]              runs agent steps; prompt on stdin
         [--env NAME]...                  let run steps see this variable
+        [--stage find|agent|check]       only this part, as its own CI job
+        [--from <dir>]                   the stage before's --out
         [--out dir] [--keep] [--config dir]
   fleets metrics <job> --result <file>   a minion's result as metric events
         [--config dir]
@@ -207,7 +210,11 @@ function run(root: string, jobName: string, args: string[]): number {
   const { job, bp } = findJob(config, jobName)
   const repo = path.resolve(flag(args, "--repo") as string)
   const agent = flag(args, "--agent")
-  if (usesAgent(bp) && !agent) {
+  const stage = flag(args, "--stage") as Stage | undefined
+  if (args.includes("--stage") && !STAGES.includes(stage as Stage)) {
+    throw new Problems([`--stage takes one of ${STAGES.join(", ")}`])
+  }
+  if (usesAgent(bp) && !agent && (!stage || stage === "agent")) {
     throw new Problems([
       `job ${jobName} has an agent step: pass the command that runs it with --agent`,
     ])
@@ -230,11 +237,18 @@ function run(root: string, jobName: string, args: string[]): number {
     setup: flag(args, "--setup"),
     agent,
     env: flags(args, "--env"),
+    stage,
+    from: flag(args, "--from"),
     keep: args.includes("--keep"),
     log: console.log,
   })
-  console.log(`${result.outcome}. Diff, result and logs: ${out}`)
-  return ["check_failed", "error"].includes(result.outcome) ? 1 : 0
+  const { outcome } = result
+  console.log(
+    outcome
+      ? `${outcome}. Diff, result and logs: ${out}`
+      : `${stage} stage done. Pass it on with --from ${out}`,
+  )
+  return outcome === "check_failed" || outcome === "error" ? 1 : 0
 }
 
 function metrics(root: string, jobName: string, resultFile: string): number {

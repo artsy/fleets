@@ -192,7 +192,9 @@ describe("fleets run", () => {
     expect(skip.outcome).toBe("skipped_by_agent")
     expect(skip.log).toContain("not worth it")
     expect(run(steps, { agent: "exit 3" }).outcome).toBe("error")
-    expect(run([{ run: "exit 1" }, ...steps.slice(1)]).outcome).toBe("error")
+    expect(
+      run([{ run: "exit 1" }, ...steps.slice(1)], { agent: "true" }).outcome,
+    ).toBe("error")
   })
 
   it("enforces the job's file limit", () => {

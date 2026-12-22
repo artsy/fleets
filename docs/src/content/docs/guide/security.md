@@ -24,6 +24,9 @@ code an agent just wrote. Run them in a job with no secrets, and install
 dependencies with their scripts off. Pass the diff on to the job that
 publishes, and check it there again.
 
+`fleets run` can do this split for you:
+[one stage per CI job](/fleets/reference/cli/#in-ci-one-stage-per-job).
+
 ## Every minion gets its own scope
 
 One repo, one job, a fresh environment, thrown away at the end. Minions share

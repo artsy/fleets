@@ -7,6 +7,18 @@ import { resolveAgent } from "../agents/resolve"
 import { blueprintProblems } from "../blueprints/validate"
 import type { Blueprint, Job, Policy, Step } from "../config/schema"
 import type { RunOutcome } from "../metrics/events"
+import {
+  type FinalResult,
+  loadNotes,
+  passOn,
+  RunError,
+  readStage,
+  STAGES,
+  type Stage,
+  saveNotes,
+  stageSteps,
+  writeStage,
+} from "./stages"
 
 /**
  * `fleets run`: a dry run of one job on one local checkout. It works in a
@@ -32,17 +44,18 @@ export interface RunOptions {
   agent?: string
   /** Names of environment variables that run steps may see. */
   env?: string[]
+  /** Run only this part, for a run split over CI jobs. */
+  stage?: Stage
+  /** The stage before's `out`. */
+  from?: string
   /** Leave the clone behind, to look around in. */
   keep?: boolean
   log?: (line: string) => void
 }
 
-export interface RunResult {
-  repo: string
-  outcome: RunOutcome
-  durationMs: number
-  filesChanged: number
-  retries: number
+export interface RunResult extends Omit<FinalResult, "outcome"> {
+  /** Missing when the run goes on in the next stage. */
+  outcome?: RunOutcome
 }
 
 /** Enough to run tools. Everything else, tokens above all, is left out. */
@@ -50,9 +63,6 @@ const BASE_ENV =
   /^(PATH|HOME|USER|LOGNAME|SHELL|LANG|LC_.*|TERM|TMPDIR|TZ|CI|SSL_CERT_(FILE|DIR)|NODE_EXTRA_CA_CERTS)$/
 
 const STEP_TIMEOUT_MS = 60 * 60 * 1000
-
-/** The run can't start. */
-export class RunError extends Error {}
 
 /** Ends the run early with an outcome. */
 class Stop extends Error {
@@ -65,7 +75,7 @@ class Stop extends Error {
 }
 
 export function runJob(options: RunOptions): RunResult {
-  const { job, bp, policy, out, log = () => {} } = options
+  const { job, bp, policy, out, stage, log = () => {} } = options
   const problems = blueprintProblems(bp, policy)
   if (problems.length) {
     throw new RunError(`blueprint ${bp.blueprint}: ${problems.join("; ")}`)
@@ -74,6 +84,28 @@ export function runJob(options: RunOptions): RunResult {
   if (fs.existsSync(out) && fs.readdirSync(out).length > 0) {
     throw new RunError(`${out} isn't empty: name a new or empty folder`)
   }
+  const [firstStep, lastStep] = stageSteps(bp, stage)
+  const hasAgent = bp.steps.slice(firstStep, lastStep).some((s) => "agent" in s)
+  if (hasAgent && !options.agent) {
+    throw new RunError("an agent step needs the command that runs it (--agent)")
+  }
+  if (options.from && !stage) throw new RunError("--from needs --stage")
+  if (stage === "agent" && options.setup) {
+    throw new RunError(
+      "the agent stage takes no setup: it would run next to the agent's key",
+    )
+  }
+  const before = stage && readStage(options.from, stage, job.job)
+  if (before?.outcome) {
+    // Nothing found, skipped or failed: every later stage says the same.
+    const from = options.from as string
+    fs.mkdirSync(out, { recursive: true })
+    const result = passOn(from, out)
+    writeStage(out, { ...before, stage: stage as Stage })
+    log(`Nothing to do: the ${before.stage} stage ended with ${before.outcome}`)
+    return result
+  }
+
   const started = Date.now()
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-run-"))
   const work = path.join(temp, "repo")
@@ -93,12 +125,16 @@ export function runJob(options: RunOptions): RunResult {
     ...(limit ? { MAX_FILES: String(limit) } : {}),
   }
   const agentConfig = resolveAgent(job, policy)
+  const key = agentConfig.api_key_env
+  if (stage && stage !== "agent" && key && process.env[key]) {
+    log(`! $${key} is set here. Keep it out of the ${stage} stage's job.`)
+  }
 
   const git = (args: string[], cwd = work): string => {
     const r = spawnSync(
       "git",
       ["-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", ...args],
-      { cwd, encoding: "utf8", maxBuffer: 1024 ** 3 },
+      { cwd, env: pick([]), encoding: "utf8", maxBuffer: 1024 ** 3 },
     )
     if (r.status !== 0) {
       throw new Stop("error", `git ${args[0]} failed: ${r.stderr?.trim()}`)
@@ -141,6 +177,11 @@ export function runJob(options: RunOptions): RunResult {
   const runAgent = (i: number, failure?: string) => {
     const step = bp.steps[i] as Extract<Step, { agent: unknown }>
     const names = [agentConfig.api_key_env, agentConfig.base_url_env]
+    // What code found is what checks go by: the agent can't change it.
+    const found = bp.steps.slice(0, i).flatMap((s) => {
+      const file = "run" in s && s.as && path.join(work, WORK_DIR, s.as)
+      return file && isFile(file) ? [{ file, data: fs.readFileSync(file) }] : []
+    })
     const { ok } = exec(
       failure ? `step ${i + 1}: agent, again` : `step ${i + 1}: agent`,
       options.agent as string,
@@ -153,8 +194,13 @@ export function runJob(options: RunOptions): RunResult {
       },
     )
     if (!ok) throw new Stop("error", "the agent command failed")
+    for (const { file, data } of found) {
+      fs.rmSync(file, { recursive: true, force: true })
+      fs.mkdirSync(path.dirname(file), { recursive: true })
+      fs.writeFileSync(file, data)
+    }
     const skip = path.join(work, WORK_DIR, "skip.md")
-    if (fs.existsSync(skip) && fs.readFileSync(skip, "utf8").trim()) {
+    if (isFile(skip) && fs.readFileSync(skip, "utf8").trim()) {
       throw new Stop(
         "skipped_by_agent",
         `the agent skipped it: ${fs.readFileSync(skip, "utf8").trim()}`,
@@ -165,7 +211,7 @@ export function runJob(options: RunOptions): RunResult {
   const steps = () => {
     const firstAgent = bp.steps.findIndex((s) => "agent" in s)
     let lastAgent = -1
-    for (let i = 0; i < bp.steps.length; i++) {
+    for (let i = firstStep; i < lastStep; i++) {
       const step = bp.steps[i]
       if ("publish" in step) return
       if ("agent" in step) {
@@ -194,16 +240,46 @@ export function runJob(options: RunOptions): RunResult {
         continue
       }
       // Before any change is made, a failure is a broken step, not a verdict.
-      const before = i === 0 || (firstAgent !== -1 && i < firstAgent)
-      throw new Stop(before ? "error" : "check_failed", `step ${i + 1} failed`)
+      const early = i === 0 || (firstAgent !== -1 && i < firstAgent)
+      throw new Stop(early ? "error" : "check_failed", `step ${i + 1} failed`)
     }
   }
 
-  let outcome: RunOutcome = "dry_run"
+  let outcome: RunOutcome | undefined
+  let head = before?.head ?? ""
   let name = path.basename(path.resolve(options.repo))
   let filesChanged = 0
+
+  const finish = (): RunResult => {
+    const result: RunResult = {
+      repo: name,
+      outcome,
+      durationMs: (before?.durationMs ?? 0) + Date.now() - started,
+      filesChanged: outcome === "dry_run" ? filesChanged : 0,
+      retries,
+    }
+    if (outcome) {
+      fs.writeFileSync(
+        path.join(out, "result.json"),
+        `${JSON.stringify(result, null, 2)}\n`,
+      )
+    }
+    if (stage) {
+      const { durationMs } = result
+      writeStage(out, { job: job.job, stage, head, outcome, durationMs })
+    }
+    return result
+  }
+
   try {
-    const head = git(["rev-parse", "HEAD"], options.repo).trim()
+    const now = git(["rev-parse", "HEAD"], options.repo).trim()
+    if (before && now !== before.head) {
+      throw new Stop(
+        "error",
+        `${options.repo} is at ${now}, but the ${before.stage} stage ran on ${before.head}`,
+      )
+    }
+    head = now
     git(["clone", "-q", "--no-checkout", options.repo, work], temp)
     git(["checkout", "-q", "--detach", head])
     // Some finders read the repo's name from origin. Nothing can push to it.
@@ -233,6 +309,14 @@ export function runJob(options: RunOptions): RunResult {
       }
     }
 
+    if (options.from) {
+      loadNotes(options.from, work)
+      const change = path.resolve(options.from, "change.diff")
+      if (fs.statSync(change).size > 0) {
+        git(["apply", "--index", "--binary", change])
+      }
+    }
+
     steps()
 
     git(["add", "-A", "--", ".", EXCLUDE])
@@ -243,6 +327,10 @@ export function runJob(options: RunOptions): RunResult {
       path.join(out, "change.diff"),
       git([...diff, "--binary", head]),
     )
+    if (stage && stage !== "check") {
+      log(`Next stage: ${STAGES[STAGES.indexOf(stage) + 1]}`)
+      return finish()
+    }
     const kind = bp.steps.map((s) => ("publish" in s ? s.publish : "")).join("")
     if (kind === "pr" && filesChanged === 0) {
       throw new Stop("no_change", "no file changed")
@@ -255,8 +343,9 @@ export function runJob(options: RunOptions): RunResult {
     }
     for (const f of ["pr-body.md", "issue.md"]) {
       const from = path.join(work, WORK_DIR, f)
-      if (fs.existsSync(from)) fs.copyFileSync(from, path.join(out, f))
+      if (isFile(from)) fs.copyFileSync(from, path.join(out, f))
     }
+    outcome = "dry_run"
     log(
       `Would publish: ${kind} (${filesChanged} file${filesChanged === 1 ? "" : "s"} changed)`,
     )
@@ -265,23 +354,15 @@ export function runJob(options: RunOptions): RunResult {
     outcome = e.outcome
     log(e.message)
   } finally {
+    if (stage) saveNotes(work, out)
     if (options.keep) log(`Kept the clone: ${work}`)
     else fs.rmSync(temp, { recursive: true, force: true })
   }
-
-  const result: RunResult = {
-    repo: name,
-    outcome,
-    durationMs: Date.now() - started,
-    filesChanged: outcome === "dry_run" ? filesChanged : 0,
-    retries,
-  }
-  fs.writeFileSync(
-    path.join(out, "result.json"),
-    `${JSON.stringify(result, null, 2)}\n`,
-  )
-  return result
+  return finish()
 }
+
+const isFile = (file: string) =>
+  fs.lstatSync(file, { throwIfNoEntry: false })?.isFile() ?? false
 
 const EXCLUDE = `:(exclude)${WORK_DIR}`
 

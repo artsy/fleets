@@ -91,6 +91,7 @@ isn't touched and uncommitted changes aren't included.
 | `--setup <command>` | Runs first, such as installing dependencies. It must not change files git would pick up |
 | `--agent <command>` | Runs `agent:` steps. Needed when the blueprint has one |
 | `--env NAME` | Lets `run:` steps see one of your environment variables. Repeat it for more |
+| `--stage`, `--from` | Run one part of the blueprint. See [In CI, one stage per job](#in-ci-one-stage-per-job) |
 | `--out <dir>` | Where `change.diff`, `result.json` and `logs/` go. Must be new or empty. Default: a new temporary folder |
 | `--keep` | Keeps the clone, to look around in |
 
@@ -122,6 +123,57 @@ empty means `no_change`. The command exits 1 on `check_failed` and `error`.
 
 It doesn't check whether the repo is in the job's fleet or paused: that's
 `fleets plan`.
+
+### In CI, one stage per job
+
+In one process, the agent's key would sit next to the repo's own code. In CI,
+split the run into three jobs. Only `agent` needs the key, and it runs nothing
+but your agent command.
+
+| Stage | Runs | Give it |
+| --- | --- | --- |
+| `find` | The steps before the agent | No secret |
+| `agent` | The agent steps | The agent's key. It takes no `--setup` |
+| `check` | The steps after the agent | No secret |
+
+Each stage starts from the one before: pass its `--out` as `--from`.
+
+```yaml
+jobs:
+  find:
+    steps:
+      # Check out the target repo into web/, and set up fleets.
+      - run: npx @artsy/fleets run docs-sync --repo web --stage find --out out
+      - uses: actions/upload-artifact@v4
+        with: { name: find, path: out }
+  agent:
+    needs: find
+    steps:
+      # Check out the same commit of web/, and install your agent.
+      - uses: actions/download-artifact@v4
+        with: { name: find, path: find }
+      - run: npx @artsy/fleets run docs-sync --repo web --stage agent --from find --out out --agent "$AGENT"
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }} # named by api_key_env
+      - uses: actions/upload-artifact@v4
+        with: { name: agent, path: out }
+  check:
+    needs: agent
+    steps:
+      # The same commit again.
+      - uses: actions/download-artifact@v4
+        with: { name: agent, path: agent }
+      - run: npx @artsy/fleets run docs-sync --repo web --stage check --from agent --out out --setup "yarn install --immutable"
+```
+
+- When a run is over early (nothing found, or the agent skipped it), the later
+  stages pass that on and exit 0. `result.json` appears once there is an outcome.
+- Every stage must work on the same commit.
+- `retry_agent` doesn't apply: a failed check ends the run, as the agent is in
+  another job.
+- Blueprints without an agent step can't be split. They need no key.
+- The repo's own code runs in `find` or `check`, so it can write to what they
+  hand over. Before publishing, look at the diff again in a job that runs none.
 
 ## `fleets metrics <job> --result <file> [--config dir]`
 
