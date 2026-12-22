@@ -1,3 +1,16 @@
+# v0.19.0 (Tue Dec 22 2026)
+
+#### 🚀  Enhancement
+
+- feat(AIE-244): let script-only blueprints have failing CI fixed [#62](https://github.com/artsy/fleets/pull/62) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.18.2 (Tue Dec 22 2026)
 
 #### 🐛  Bug Fix
