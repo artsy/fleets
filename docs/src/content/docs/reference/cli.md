@@ -114,8 +114,9 @@ It isn't a sandbox. Steps, and the repo's own code, run on your machine as you
 and can use your files and logins. Only run it on repos and blueprints you trust.
 :::
 
-`repo` in `result.json` is `owner/name` from the checkout's `origin`, or its folder
-name without one. `outcome` is one of those below, and the file works as
+`repo` in `result.json` is `owner/name` from the checkout's `origin`, or just
+`name` if that's how your fleet or `repos:` lists it. Without an `origin` it's the
+folder's name. `outcome` is one of those below, and the file works as
 `--result` for `fleets metrics`. A first step whose saved output (`as:`) is
 empty means `no_change`. The command exits 1 on `check_failed` and `error`.
 

@@ -22,6 +22,8 @@ export interface RunOptions {
   policy: Policy
   /** A local git checkout. Its last commit is used, never its working tree. */
   repo: string
+  /** Repo names as the config spells them, so results match its plans. */
+  names?: string[]
   /** Where the diff, the result and the logs go. New or empty. */
   out: string
   /** Runs first, e.g. to install dependencies. Must leave the clone clean. */
@@ -211,7 +213,9 @@ export function runJob(options: RunOptions): RunResult {
     }).stdout?.trim()
     if (origin) {
       git(["remote", "set-url", "origin", withoutLogin(origin)])
-      name = repoName(origin) ?? name
+      const full = repoName(origin) ?? name
+      const known = [full, path.basename(full)]
+      name = known.find((n) => options.names?.includes(n)) ?? full
     }
     git(["remote", "set-url", "--push", "origin", "fleets-dry-run:no-push"])
     fs.rmSync(path.join(work, WORK_DIR), { recursive: true, force: true })
@@ -253,7 +257,9 @@ export function runJob(options: RunOptions): RunResult {
       const from = path.join(work, WORK_DIR, f)
       if (fs.existsSync(from)) fs.copyFileSync(from, path.join(out, f))
     }
-    log(`Would publish: ${kind} (${filesChanged} files changed)`)
+    log(
+      `Would publish: ${kind} (${filesChanged} file${filesChanged === 1 ? "" : "s"} changed)`,
+    )
   } catch (e) {
     if (!(e instanceof Stop)) throw e
     outcome = e.outcome
