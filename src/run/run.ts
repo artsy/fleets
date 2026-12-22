@@ -285,6 +285,7 @@ export function runJob(options: RunOptions): RunResult {
     // Some finders read the repo's name from origin. Nothing can push to it.
     const origin = spawnSync("git", ["remote", "get-url", "origin"], {
       cwd: options.repo,
+      env: pick([]),
       encoding: "utf8",
     }).stdout?.trim()
     if (origin) {
