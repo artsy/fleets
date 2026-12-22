@@ -1,3 +1,16 @@
+# v0.14.0 (Tue Dec 22 2026)
+
+#### 🚀  Enhancement
+
+- refactor(blueprints): drop output, publish already says it [#52](https://github.com/artsy/fleets/pull/52) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.13.0 (Tue Dec 22 2026)
 
 #### 🚀  Enhancement
