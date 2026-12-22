@@ -49,6 +49,11 @@ merged and closed PRs.
 }
 ```
 
+`firstEnabled` is an ISO date. fleets doesn't write this file yet: without it,
+every job stays in dry run.
+
+A file that can't be read or doesn't fit is refused, with a line per problem.
+
 ## `fleets plan <job> --repos <file> --metrics`
 
 Prints the plan as metric events (JSON) instead of text: one `fleets.plans`
