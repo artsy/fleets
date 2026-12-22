@@ -7,7 +7,7 @@ import { configProblems } from "../blueprints/validate"
 import { ChecksSchema, ciAction, ciPolicy, ciVerdict } from "../ci/verdict"
 import { type Config, ConfigError, loadConfig } from "../config/load"
 import { RepoSchema, resolveFleet } from "../fleets/resolve"
-import { ghAwProblems, ghAwWorkflows } from "../gh-aw/render"
+import { ghAwProblems, renderGhAw } from "../gh-aw/render"
 import {
   ciMetrics,
   MinionResultSchema,
@@ -32,7 +32,7 @@ Usage:
         [--fix-rounds-used <n>] [--repo name] [--metrics] [--config dir]
   fleets status [--out file] [--check]   overview of fleets, jobs and agents
         [--config dir]
-  fleets gh-aw <job> [--out dir]         write the job's gh-aw minion workflows
+  fleets gh-aw <job> [--out dir]         write the job's dry-run gh-aw workflow
         [--config dir]
 
 --repos takes a JSON list of { name, topics, language?, archived? }. In CI the
@@ -133,10 +133,9 @@ function ghAw(root: string, jobName: string, out: string): number {
     ghAwProblems(job, bp, config.policy).map((p) => `job ${jobName}: ${p}`),
   )
   fs.mkdirSync(out, { recursive: true })
-  for (const file of ghAwWorkflows(job, bp, config.policy)) {
-    fs.writeFileSync(path.join(out, file.name), file.content)
-    console.log(`wrote ${path.join(out, file.name)} (${file.mode})`)
-  }
+  const file = renderGhAw(job, bp, config.policy)
+  fs.writeFileSync(path.join(out, file.name), file.content)
+  console.log(`wrote ${path.join(out, file.name)}`)
   console.log("Next: gh aw compile")
   return 0
 }

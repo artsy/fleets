@@ -4,7 +4,7 @@ import path from "node:path"
 import yaml from "js-yaml"
 import { main } from "../src/cli"
 import { BlueprintSchema, JobSchema, PolicySchema } from "../src/config/schema"
-import { ghAwProblems, ghAwWorkflows, renderGhAw } from "../src/gh-aw/render"
+import { ghAwProblems, renderGhAw } from "../src/gh-aw/render"
 
 const policy = PolicySchema.parse({
   policy: { agent: { harness: "claude-code" } },
@@ -46,7 +46,7 @@ function frontmatter(content: string): Yaml {
 
 describe("gh-aw", () => {
   it("keeps run steps as Actions steps around the agent", () => {
-    const fm = frontmatter(renderGhAw(job(), bp, policy, "live").content)
+    const fm = frontmatter(renderGhAw(job(), bp, policy).content)
     expect(fm.engine).toBe("claude")
     expect(fm.steps[0].uses).toMatch(/^actions\/checkout/)
     expect(fm.steps[1].run).toContain("npx knip --reporter json")
@@ -58,7 +58,7 @@ describe("gh-aw", () => {
   })
 
   it("puts only the agent steps in the prompt", () => {
-    const { content } = renderGhAw(job(), bp, policy, "live")
+    const { content } = renderGhAw(job(), bp, policy)
     const body = content.split("---\n").slice(2).join("---\n")
     expect(body).toContain("Remove these.")
     expect(body).toContain(".fleets/candidates")
@@ -66,30 +66,19 @@ describe("gh-aw", () => {
     expect(body).not.toContain("knip")
   })
 
-  it("writes only through a draft PR in live mode, capped by max_files", () => {
-    const fm = frontmatter(
-      renderGhAw(job({ limits: { max_files: 4 } }), bp, policy, "live").content,
-    )
-    expect(fm["safe-outputs"]["require-agent-success"]).toBe(true)
-    const pr = fm["safe-outputs"]["create-pull-request"]
-    expect(pr.draft).toBe(true)
-    expect(pr.max).toBe(1)
-    expect(pr["max-patch-files"]).toBe(4)
-    expect(pr["excluded-files"]).toEqual([".fleets/**"])
-    expect(pr["title-prefix"]).toBe("fleets: ")
-    expect(fm.permissions).toEqual({ contents: "read" })
-  })
-
-  it("gives a dry run no way to write", () => {
-    const file = renderGhAw(job(), bp, policy, "dry-run")
+  it("has no way to write, even for live jobs", () => {
+    const file = renderGhAw(job({ dry_run: false }), bp, policy)
     expect(file.name).toBe("fleets-cleanup-dry-run.md")
     expect(frontmatter(file.content)["safe-outputs"]).toBeUndefined()
+    expect(frontmatter(file.content).permissions).toEqual({ contents: "read" })
+    expect(file.content).not.toContain("FLEETS_WRITE_TOKEN")
   })
 
-  it("writes only the dry-run workflow, even for live jobs", () => {
-    expect(
-      ghAwWorkflows(job({ dry_run: false }), bp, policy).map((f) => f.mode),
-    ).toEqual(["dry-run"])
+  it("tells the agent the smallest file limit", () => {
+    const limited = job({ limits: { max_files: 4 } })
+    expect(renderGhAw(limited, bp, policy).content).toContain(
+      "Change at most 4 files.",
+    )
   })
 
   it("keeps a run step ending in a comment inside its subshell", () => {
@@ -100,9 +89,7 @@ describe("gh-aw", () => {
         ...bp.steps.slice(1),
       ],
     })
-    const fm = frontmatter(
-      renderGhAw(job(), commented, policy, "dry-run").content,
-    )
+    const fm = frontmatter(renderGhAw(job(), commented, policy).content)
     expect(fm.steps[1].run).toContain("(\nnpx knip # find unused\n) >")
   })
 
@@ -131,7 +118,7 @@ describe("gh-aw", () => {
 
   it("passes the model to the engine", () => {
     const fm = frontmatter(
-      renderGhAw(job({ agent: { model: "m" } }), bp, policy, "dry-run").content,
+      renderGhAw(job({ agent: { model: "m" } }), bp, policy).content,
     )
     expect(fm.engine).toEqual({ id: "claude", model: "m" })
   })

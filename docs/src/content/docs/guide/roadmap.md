@@ -32,7 +32,8 @@ clean checkout and acts on what `plan` and `ci` answer.
 - **Blueprints that name what they need**: tools, network and read-only
   secrets, and nothing more.
 - **Live gh-aw workflows**, once the orchestrator is the only thing that can
-  start them.
+  start them. They need `require-agent-success`: without it gh-aw publishes
+  even when a check failed.
 
 ### State and memory
 

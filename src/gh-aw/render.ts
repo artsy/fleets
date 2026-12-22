@@ -5,18 +5,18 @@ import type { Blueprint, Job, Policy, Step } from "../config/schema"
 
 /**
  * Turns a job and its blueprint into GitHub Agentic Workflows (gh-aw) minion
- * workflows. Code decides everything here: run steps stay deterministic
- * Actions steps around the agent, the agent only gets the agent steps as its
- * prompt, and the write path (a safe output) exists only in the live file.
- * Pure: inputs in, files out.
+ * workflow. Code decides everything here: run steps stay deterministic
+ * Actions steps around the agent, and the agent only gets the agent steps as
+ * its prompt. Dry run only: there is no safe output, so nothing can be written.
+ * Anyone can dispatch a workflow for any repo, so a live one would skip what
+ * `fleets plan` applies (fleet membership, pauses, dry-run days, the open-PR
+ * limit) until an orchestrator is the only dispatcher.
+ * Pure: inputs in, file out.
  */
 
-export type Mode = "live" | "dry-run"
-
 export interface GhAwFile {
-  /** File name under .github/workflows, e.g. fleets-weekly-cleanup.md */
+  /** File name under .github/workflows, e.g. fleets-tidy-dry-run.md */
   name: string
-  mode: Mode
   content: string
 }
 
@@ -33,7 +33,6 @@ export const WORK_DIR = ".fleets"
 /** A GitHub Actions expression, e.g. expr("inputs.x") → "${{ inputs.x }}". */
 const expr = (e: string) => `\${{ ${e} }}`
 const READ_TOKEN = expr("secrets.FLEETS_READ_TOKEN")
-const WRITE_TOKEN = expr("secrets.FLEETS_WRITE_TOKEN")
 const TARGET = expr("inputs.target_repo")
 
 type RunStep = Extract<Step, { run: string }>
@@ -112,51 +111,7 @@ function maxFiles(job: Job, agents: Step[]): number | undefined {
   return limits.length ? Math.min(...limits) : undefined
 }
 
-function safeOutputs(job: Job, bp: Blueprint, files?: number) {
-  const labels = ["fleets", `fleets:${job.job}`]
-  // gh-aw applies safe outputs even when the agent job failed, unless told
-  // otherwise. A failed check (a post-step) must stop the write.
-  const base = { "github-token": WRITE_TOKEN, "require-agent-success": true }
-  switch (bp.output) {
-    case "pr":
-      return {
-        ...base,
-        "create-pull-request": {
-          "target-repo": TARGET,
-          "title-prefix": "fleets: ",
-          labels,
-          draft: true,
-          max: 1,
-          "if-no-changes": "ignore",
-          ...(files ? { "max-patch-files": files } : {}),
-          "excluded-files": [`${WORK_DIR}/**`],
-          "protected-files": "blocked",
-        },
-      }
-    case "issue":
-      return {
-        ...base,
-        "create-issue": {
-          "target-repo": TARGET,
-          "title-prefix": "fleets: ",
-          labels,
-          max: 1,
-        },
-      }
-    default:
-      // report: read-only, the diff and step summary are the report.
-      return undefined
-  }
-}
-
-function prompt(
-  job: Job,
-  bp: Blueprint,
-  mode: Mode,
-  agents: Step[],
-  after: RunStep[],
-  files?: number,
-) {
+function prompt(job: Job, agents: Step[], after: RunStep[], files?: number) {
   const tasks = (agents as AgentStep[]).map(({ agent }) => {
     const lines: string[] = []
     if (agent.skill) lines.push(`Follow the skill \`${agent.skill}\`.`)
@@ -175,14 +130,8 @@ function prompt(
         `When you're done, run \`${s.run}\`. If it fails, fix your change and run it again, at most ${s.retry_agent} times.`,
     ),
     "If there is nothing to change, call `noop` with the reason.",
-    mode === "dry-run"
-      ? "This is a dry run: leave your change in the working tree. Do not commit, and do not open anything."
-      : bp.output === "pr"
-        ? "When you're done, open one pull request with `create_pull_request`. Its body says what changed and why."
-        : bp.output === "issue"
-          ? "When you're done, open one issue with `create_issue` that says what you found."
-          : "When you're done, summarise what you found.",
-    "Code checks your result after you finish. Nothing is published unless every check passes.",
+    "This is a dry run: leave your change in the working tree. Do not commit, and do not open anything.",
+    "Code checks your result after you finish.",
   ].filter(Boolean)
 
   return [
@@ -201,21 +150,15 @@ function prompt(
   ].join("\n")
 }
 
-/** One gh-aw workflow for a job in one mode. Call ghAwProblems first. */
-export function renderGhAw(
-  job: Job,
-  bp: Blueprint,
-  policy: Policy,
-  mode: Mode,
-): GhAwFile {
+/** The job's dry-run gh-aw workflow. Call ghAwProblems first. */
+export function renderGhAw(job: Job, bp: Blueprint, policy: Policy): GhAwFile {
   const { before, agents, after } = split(bp)
   const agent = resolveAgent(job, policy)
   const engine = GH_AW_ENGINES[agent.harness ?? ""]
   const files = maxFiles(job, agents)
-  const live = mode === "live"
 
   const frontmatter: Record<string, unknown> = {
-    description: `fleets job ${job.job} (blueprint ${job.blueprint}), ${mode}, on one repo`,
+    description: `fleets job ${job.job} (blueprint ${job.blueprint}), dry run, on one repo`,
     on: {
       workflow_dispatch: {
         inputs: {
@@ -271,15 +214,11 @@ export function renderGhAw(
       },
     ],
   }
-  const outputs = live ? safeOutputs(job, bp, files) : undefined
-  if (outputs) frontmatter["safe-outputs"] = outputs
 
   const header = [
     `# Generated by \`fleets gh-aw ${job.job}\`. Do not edit: change the job or`,
     "# blueprint and generate again, then run `gh aw compile`.",
-    live
-      ? "# Live: the only write is the safe output below."
-      : "# Dry run: no safe outputs, so this workflow cannot write anywhere.",
+    "# Dry run: no safe outputs, so this workflow cannot write anywhere.",
   ].join("\n")
 
   const content = [
@@ -288,26 +227,8 @@ export function renderGhAw(
     yaml.dump(frontmatter, { lineWidth: 100, noRefs: true }).trimEnd(),
     "---",
     "",
-    prompt(job, bp, mode, agents, after, files),
+    prompt(job, agents, after, files),
   ].join("\n")
 
-  return {
-    name: live ? `fleets-${job.job}.md` : `fleets-${job.job}-dry-run.md`,
-    mode,
-    content,
-  }
-}
-
-/**
- * The workflows to commit: only the dry-run one for now. A live workflow can be
- * dispatched by hand for any repo, so it would skip what `fleets plan` applies
- * (fleet membership, pauses, opt-outs, dry-run days, the open-PR limit). It
- * comes back once an orchestrator runs the plan and is the only dispatcher.
- */
-export function ghAwWorkflows(
-  job: Job,
-  bp: Blueprint,
-  policy: Policy,
-): GhAwFile[] {
-  return [renderGhAw(job, bp, policy, "dry-run")]
+  return { name: `fleets-${job.job}-dry-run.md`, content }
 }
