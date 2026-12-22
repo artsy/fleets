@@ -77,7 +77,7 @@ npx @artsy/fleets run weekly-cleanup --repo ../web --setup "yarn install --immut
 
 ```
 ✓ setup (8.0s)
-✓ step 1: $FLEETS_BLUEPRINT_DIR/run-knip.sh --include exports,types,files … (3.3s)
+✓ step 1: $FLEETS_BLUEPRINT_DIR/find.sh (3.3s)
 ...
 Would publish: pr (3 files changed)
 dry_run. Results: /tmp/fleets-out-x1y2z3

@@ -129,6 +129,37 @@ describe("dead-code: remove.sh", () => {
   })
 })
 
+describe("dead-code: find.sh", () => {
+  const find = (dir: string) => {
+    // A stand-in npx: like a config with side effects, it writes files.
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-npx-"))
+    fs.writeFileSync(
+      path.join(bin, "npx"),
+      '#!/bin/sh\necho "{}"; echo x >> src/a.ts; echo x > "new file.ts"; rm src/b.ts\n',
+      { mode: 0o755 },
+    )
+    return spawnSync("bash", [path.join(DIR, "find.sh")], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    })
+  }
+
+  it("leaves the checkout as it was", () => {
+    const dir = repo(base)
+    expect(find(dir)).toMatchObject({ status: 0, stdout: "{}\n" })
+    const status = execFileSync("git", ["status", "--porcelain"], { cwd: dir })
+    expect(status.toString()).toBe("")
+  })
+
+  it("refuses a checkout with changes of its own", () => {
+    const dir = repo(base)
+    fs.writeFileSync(path.join(dir, "notes.txt"), "mine")
+    expect(find(dir).status).toBe(1)
+    expect(fs.existsSync(path.join(dir, "notes.txt"))).toBe(true)
+  })
+})
+
 describe("dead-code: remove.sh, nothing to remove", () => {
   it("says so", () => {
     const dir = repo(base)
