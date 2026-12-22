@@ -31,8 +31,9 @@ config's `weekly-cleanup` job uses it.
    in between.
 8. **Publish** (pr).
 
-fleets has no runner for it yet: run the steps by hand or from your own
-workflow, in a clean checkout, with `$FLEETS_BLUEPRINT_DIR` set.
+Try it with [`fleets run`](/fleets/reference/cli/#fleets-run-job---repo-dir---config-dir).
+To open PRs, run the steps from your own workflow, in a clean checkout, with
+`$FLEETS_BLUEPRINT_DIR` set.
 
 Needs Node 20.19+ or 22.12+ (for knip) and the repo's dependencies installed.
 Settings and details: [`blueprints/dead-code/README.md`](https://github.com/artsy/fleets/tree/main/blueprints/dead-code).

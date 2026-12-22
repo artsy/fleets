@@ -47,6 +47,8 @@ in this repo) passing.
   - `src/blueprints`: blueprint rules (`validate.ts`).
   - `src/fleets`: which repos a fleet matches.
   - `src/policy`: plan a job (run or skip, dry run or live).
+  - `src/run`: dry-run a job on a local checkout (`fleets run`). Never add a
+    way to publish here.
   - `src/ci`: what to do with a PR, given its checks (`fleets ci`).
   - `src/metrics`: metric events (`fleets plan --metrics`, `fleets metrics`).
   - `src/status`: the status page (`fleets status`).

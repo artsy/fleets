@@ -39,6 +39,8 @@ description: Write a new blueprint (run, agent and publish steps) in a fleets co
 
 4. Don't name a model or an agent tool in the blueprint; that belongs to the
    job or policy, so the blueprint works with any.
-5. Run `npx @artsy/fleets validate`. It refuses an agent step first, a
+5. Try it on a local checkout: `npx @artsy/fleets run <job> --repo <dir>`. It
+   shows the diff and publishes nothing.
+6. Run `npx @artsy/fleets validate`. It refuses an agent step first, a
    missing check before publish, or retries above policy.
-6. Add a job for it in dry run (see `skills/add-job`); don't enable it live.
+7. Add a job for it in dry run (see `skills/add-job`); don't enable it live.

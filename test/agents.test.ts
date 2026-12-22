@@ -27,6 +27,7 @@ const config = (policy: ReturnType<typeof policyWith>, j = job): Config => ({
   root: ".",
   fleets: { all: { match: { all: true }, exclude: [] } },
   repos: {},
+  blueprintDirs: {},
   blueprints: { "dead-code": bp },
   jobs: { [j.job]: j },
   policy,

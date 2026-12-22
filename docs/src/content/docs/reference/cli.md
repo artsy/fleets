@@ -65,6 +65,63 @@ model, repo, action, mode and skip reason.
 fleets sends nothing itself. Your runner maps the events to your metrics tool
 (Datadog, Prometheus, StatsD...). See [Metrics](#metric-events).
 
+## `fleets run <job> --repo <dir> [--config dir]`
+
+A dry run of the job on one local checkout: runs every step of its blueprint
+and shows the change it would publish. fleets itself never pushes or opens anything here,
+whatever the job's `dry_run` says.
+
+```sh
+npx @artsy/fleets run weekly-cleanup --repo ../web --setup "yarn install --immutable"
+```
+
+```
+✓ setup (8.0s)
+✓ step 1: $FLEETS_BLUEPRINT_DIR/run-knip.sh --include exports,types,files … (3.3s)
+...
+Would publish: pr (3 files changed)
+dry_run. Diff, result and logs: /tmp/fleets-out-x1y2z3
+```
+
+It works in a throwaway clone of the checkout's last commit, so your checkout
+isn't touched and uncommitted changes aren't included.
+
+| Flag | What it does |
+| --- | --- |
+| `--setup <command>` | Runs first, such as installing dependencies. It must not change files git would pick up |
+| `--agent <command>` | Runs `agent:` steps. Needed when the blueprint has one |
+| `--env NAME` | Lets `run:` steps see one of your environment variables. Repeat it for more |
+| `--out <dir>` | Where `change.diff`, `result.json` and `logs/` go. Must be new or empty. Default: a new temporary folder |
+| `--keep` | Keeps the clone, to look around in |
+
+**Agent steps.** The `--agent` command gets the prompt on stdin and runs in the
+clone. It sees the variables that `api_key_env` and `base_url_env` name, and
+the job's model as `$FLEETS_MODEL`. Any tool works, for example:
+
+```sh
+--agent 'claude -p --model "$FLEETS_MODEL" --permission-mode acceptEdits'
+```
+
+To skip a repo, the agent writes why to `.fleets/skip.md`. A failed check with
+`retry_agent` goes back to it with the end of the check's log.
+
+**What steps can see.** `run:` steps get a basic environment (`PATH`, `HOME` and
+the like), `$FLEETS_BLUEPRINT_DIR`, and `$MAX_FILES` when the job or blueprint
+sets a limit. Your other variables, tokens included, are left out.
+
+:::caution
+It isn't a sandbox. Steps, and the repo's own code, run on your machine as you
+and can use your files and logins. Only run it on repos and blueprints you trust.
+:::
+
+`repo` in `result.json` is `owner/name` from the checkout's `origin`, or its folder
+name without one. `outcome` is one of those below, and the file works as
+`--result` for `fleets metrics`. A first step whose saved output (`as:`) is
+empty means `no_change`. The command exits 1 on `check_failed` and `error`.
+
+It doesn't check whether the repo is in the job's fleet or paused: that's
+`fleets plan`.
+
 ## `fleets metrics <job> --result <file> [--config dir]`
 
 Prints one minion's result as metric events. The runner writes the result when
