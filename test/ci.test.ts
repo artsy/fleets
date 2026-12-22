@@ -120,6 +120,28 @@ describe("ciAction", () => {
   })
 })
 
+describe("ciAction: a fix with no checks", () => {
+  it("waits past no_checks_minutes, then times out, never green", () => {
+    const none = ciVerdict({})
+    const ctx = { fixRoundsUsed: 1, hasAgent: true }
+    // fix_rounds: 2, so a round is left: a timeout still isn't the agent's.
+    const two = { ...ci, fix_rounds: 2 }
+    expect(ciAction(none, two, { ...ctx, ageMinutes: 119 })).toMatchObject({
+      action: "wait",
+      result: "pending",
+    })
+    expect(ciAction(none, two, { ...ctx, ageMinutes: 120 })).toEqual({
+      action: "close",
+      result: "timed_out",
+      reason: "no checks on the fix after 120 minutes",
+    })
+    expect(
+      ciAction(none, { ...ci, on_red: "keep" }, { ...ctx, ageMinutes: 120 })
+        .action,
+    ).toBe("keep")
+  })
+})
+
 describe("ciVerdict: skipped checks", () => {
   it("is skipped when every check was skipped, and never hands it over", () => {
     const v = ciVerdict({ check_runs: [run("test", "completed", "skipped")] })

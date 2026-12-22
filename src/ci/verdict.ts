@@ -195,6 +195,20 @@ export function ciAction(
     case "red":
       return giveUp("red", `failing: ${names(verdict.failing)}`)
     case "none":
+      // A fix round means CI was red before, so this repo has CI: the fix
+      // just hasn't been tested. Never call that green.
+      if (ctx.fixRoundsUsed > 0) {
+        return ctx.ageMinutes >= ci.wait_minutes
+          ? giveUp(
+              "timed_out",
+              `no checks on the fix after ${ci.wait_minutes} minutes`,
+            )
+          : {
+              action: "wait",
+              result: "pending",
+              reason: "no checks on the fix yet",
+            }
+      }
       return ctx.ageMinutes >= ci.no_checks_minutes
         ? done("no_ci", `no checks after ${ci.no_checks_minutes} minutes`)
         : { action: "wait", result: "pending", reason: "no checks yet" }
