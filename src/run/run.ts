@@ -2,18 +2,27 @@ import { spawnSync } from "node:child_process"
 import fs from "node:fs"
 import os from "node:os"
 import path from "node:path"
-import { agentTask, maxFiles, WORK_DIR } from "../agents/prompt"
+import {
+  agentTask,
+  CHANGE_FILE,
+  CI_FILE,
+  fixTask,
+  maxFiles,
+  WORK_DIR,
+} from "../agents/prompt"
 import { resolveAgent } from "../agents/resolve"
 import { blueprintProblems } from "../blueprints/validate"
 import type { Blueprint, Job, Policy, Step } from "../config/schema"
 import type { RunOutcome } from "../metrics/events"
 import {
   type FinalResult,
+  isRecheck,
   loadNotes,
+  NEXT,
   passOn,
   RunError,
   readStage,
-  STAGES,
+  runsAgent,
   type Stage,
   saveNotes,
   stageSteps,
@@ -48,6 +57,8 @@ export interface RunOptions {
   stage?: Stage
   /** The stage before's `out`. */
   from?: string
+  /** For the fix stage: a file with what failed in the PR's CI. */
+  failure?: string
   /** Leave the clone behind, to look around in. */
   keep?: boolean
   log?: (line: string) => void
@@ -86,17 +97,25 @@ export function runJob(options: RunOptions): RunResult {
   }
   const [firstStep, lastStep] = stageSteps(bp, stage)
   const hasAgent = bp.steps.slice(firstStep, lastStep).some((s) => "agent" in s)
-  if (hasAgent && !options.agent) {
+  if ((hasAgent || stage === "fix") && !options.agent) {
     throw new RunError("an agent step needs the command that runs it (--agent)")
   }
-  if (options.from && !stage) throw new RunError("--from needs --stage")
-  if (stage === "agent" && options.setup) {
+  if ((stage === "fix") !== (options.failure !== undefined)) {
     throw new RunError(
-      "the agent stage takes no setup: it would run next to the agent's key",
+      "the fix stage, and only that one, takes --failure: a file with what failed",
+    )
+  }
+  if (options.failure && !isFile(options.failure)) {
+    throw new RunError(`${options.failure} isn't a file`)
+  }
+  if (options.from && !stage) throw new RunError("--from needs --stage")
+  if (runsAgent(stage) && options.setup) {
+    throw new RunError(
+      `the ${stage} stage takes no setup: it would run next to the agent's key`,
     )
   }
   const before = stage && readStage(options.from, stage, job.job)
-  if (before?.outcome) {
+  if (before?.outcome && stage !== "fix") {
     // Nothing found, skipped or failed: every later stage says the same.
     const from = options.from as string
     fs.mkdirSync(out, { recursive: true })
@@ -126,7 +145,7 @@ export function runJob(options: RunOptions): RunResult {
   }
   const agentConfig = resolveAgent(job, policy)
   const key = agentConfig.api_key_env
-  if (stage && stage !== "agent" && key && process.env[key]) {
+  if (stage && !runsAgent(stage) && key && process.env[key]) {
     log(`! $${key} is set here. Keep it out of the ${stage} stage's job.`)
   }
 
@@ -180,25 +199,21 @@ export function runJob(options: RunOptions): RunResult {
     return isFile(file) ? fs.readFileSync(file, "utf8").trim() : ""
   }
 
-  const runAgent = (i: number, failure?: string) => {
-    const step = bp.steps[i] as Extract<Step, { agent: unknown }>
+  /** Runs the agent. `until`: the steps before this one may have saved notes. */
+  const callAgent = (label: string, input: string, until: number) => {
     const names = [agentConfig.api_key_env, agentConfig.base_url_env]
     // What code found is what checks go by: the agent can't change it.
-    const found = bp.steps.slice(0, i).flatMap((s) => {
+    const found = bp.steps.slice(0, until).flatMap((s) => {
       const file = "run" in s && s.as && path.join(work, WORK_DIR, s.as)
       return file && isFile(file) ? [{ file, data: fs.readFileSync(file) }] : []
     })
-    const { ok } = exec(
-      failure ? `step ${i + 1}: agent, again` : `step ${i + 1}: agent`,
-      options.agent as string,
-      {
-        input: prompt(step, limit, failure),
-        env: {
-          ...pick(names),
-          ...(agentConfig.model ? { FLEETS_MODEL: agentConfig.model } : {}),
-        },
+    const { ok } = exec(label, options.agent as string, {
+      input,
+      env: {
+        ...pick(names),
+        ...(agentConfig.model ? { FLEETS_MODEL: agentConfig.model } : {}),
       },
-    )
+    })
     if (!ok) throw new Stop("error", "the agent command failed")
     for (const { file, data } of found) {
       fs.rmSync(file, { recursive: true, force: true })
@@ -209,12 +224,36 @@ export function runJob(options: RunOptions): RunResult {
     if (why) throw new Stop("skipped_by_agent", `the agent skipped it: ${why}`)
   }
 
+  const runAgent = (i: number, failure?: string) => {
+    const step = bp.steps[i] as Extract<Step, { agent: unknown }>
+    const label = `step ${i + 1}: agent${failure ? ", again" : ""}`
+    callAgent(label, prompt(agentTask(step), limit, failure), i)
+  }
+
+  /** One try at a change whose PR failed CI. The checks run in recheck. */
+  const runFix = (change: string, failure: string) => {
+    const before = git(["write-tree"])
+    const notes = [
+      [CHANGE_FILE, change],
+      [CI_FILE, failure],
+    ].map(([name, from]) => ({ from, to: path.join(work, WORK_DIR, name) }))
+    fs.mkdirSync(path.join(work, WORK_DIR), { recursive: true })
+    for (const { from, to } of notes) fs.copyFileSync(from, to)
+    callAgent("fix: agent", prompt(fixTask(bp), limit), lastStep)
+    for (const { to } of notes) fs.rmSync(to, { recursive: true, force: true })
+    git(["add", "-A", "--", ".", EXCLUDE])
+    if (git(["write-tree"]) === before) {
+      throw new Stop("no_change", "the agent changed nothing")
+    }
+  }
+
   const steps = () => {
     const firstAgent = bp.steps.findIndex((s) => "agent" in s)
     let lastAgent = -1
     for (let i = firstStep; i < lastStep; i++) {
       const step = bp.steps[i]
       if ("publish" in step) return
+      if (stage === "recheck" && !isRecheck(bp, step)) continue
       if ("agent" in step) {
         lastAgent = i
         runAgent(i)
@@ -270,10 +309,14 @@ export function runJob(options: RunOptions): RunResult {
         `${JSON.stringify(result, null, 2)}\n`,
       )
     }
-    if (stage) {
-      const { durationMs } = result
-      writeStage(out, { job: job.job, stage, head, outcome, durationMs })
-    }
+    const { durationMs } = result
+    writeStage(out, {
+      job: job.job,
+      stage: stage ?? "all",
+      head,
+      outcome,
+      durationMs,
+    })
     return result
   }
 
@@ -317,18 +360,20 @@ export function runJob(options: RunOptions): RunResult {
     }
 
     // Repo code may have run in find. So nothing it could plant reaches the
-    // agent, and its key: only what the steps saved with as:, and no diff.
+    // agent, and its key: only what the steps saved with as:, and no diff. The
+    // fix stage needs the diff too: it's the change that was published.
     if (options.from) {
       const saved = bp.steps
         .slice(0, firstStep)
         .flatMap((s) => ("run" in s && s.as ? [s.as] : []))
-      loadNotes(options.from, work, stage === "agent" ? saved : undefined)
+      loadNotes(options.from, work, runsAgent(stage) ? saved : undefined)
     }
-    if (options.from && stage === "check") {
+    if (options.from && stage !== "agent") {
       const change = path.resolve(options.from, "change.diff")
       if (fs.statSync(change).size > 0) {
         git(["apply", "--index", "--binary", change])
       }
+      if (options.failure) runFix(change, path.resolve(options.failure))
     }
 
     steps()
@@ -347,8 +392,8 @@ export function runJob(options: RunOptions): RunResult {
         `the find stage changed files, which it can't pass on:\n${files.split("\0").join("\n").trim()}`,
       )
     }
-    if (stage && stage !== "check") {
-      log(`Next stage: ${STAGES[STAGES.indexOf(stage) + 1]}`)
+    if (stage && NEXT[stage]) {
+      log(`Next stage: ${NEXT[stage]}`)
       return finish()
     }
     const kind = bp.steps.map((s) => ("publish" in s ? s.publish : "")).join("")
@@ -374,7 +419,7 @@ export function runJob(options: RunOptions): RunResult {
     outcome = e.outcome
     log(e.message)
   } finally {
-    if (stage) saveNotes(work, out)
+    saveNotes(work, out)
     if (options.keep) log(`Kept the clone: ${work}`)
     else fs.rmSync(temp, { recursive: true, force: true })
   }
@@ -386,13 +431,9 @@ const isFile = (file: string) =>
 
 const EXCLUDE = `:(exclude)${WORK_DIR}`
 
-function prompt(
-  step: Extract<Step, { agent: unknown }>,
-  limit?: number,
-  failure?: string,
-): string {
+function prompt(task: string, limit?: number, failure?: string): string {
   return [
-    agentTask(step),
+    task,
     "",
     "Rules:",
     `- Only change files in this repository. In \`${WORK_DIR}/\`, only write the notes named here.`,

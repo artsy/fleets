@@ -18,7 +18,7 @@ describe("status", () => {
   it("lists every job with its fleet, mode and agent", () => {
     const text = renderStatus(loadConfig(starter()))
     expect(text).toContain(
-      "| weekly-cleanup | fleets/dead-code | pilot | weekly on tuesday | dry run | none (scripts only) |",
+      "| weekly-cleanup | fleets/dead-code | pilot | weekly on tuesday | dry run | only to fix failing CI: ",
     )
   })
 

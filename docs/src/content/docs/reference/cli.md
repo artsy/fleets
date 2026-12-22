@@ -182,6 +182,35 @@ jobs:
 - The repo's own code runs in `find` or `check`, so it can write to what they
   hand over. Before publishing, look at the diff again in a job that runs none.
 
+### After a PR fails CI: one fix
+
+When [`fleets ci`](#fleets-ci-job---checks-file---age-minutes-n) answers `fix`,
+two more stages take the finished run and make a corrected change:
+
+```sh
+# Holds the agent's key, so it runs no repo code.
+fleets run cleanup --repo ../web --stage fix --from out/run \
+  --failure ci.log --agent ./agent.sh --out out/fix
+
+# No secrets: runs the checks again, and so the repo's code.
+fleets run cleanup --repo ../web --stage recheck --from out/fix \
+  --setup "yarn install --immutable" --out out/recheck
+```
+
+`--repo` must be at the commit the run started from. `--failure` is a text file
+with what failed; fetching it is up to your runner. The agent finds it in
+`.fleets/ci.log` and the published change in `.fleets/change.diff`. Repo code
+had a hand in both, so give this agent file tools only, as in any agent stage.
+If the policy allows another round, start it from `recheck`'s `--out`.
+
+`recheck` runs the steps after the agent, or in a blueprint without one the
+steps marked [`recheck: true`](/fleets/guide/blueprints/#when-ci-fails). Its
+`change.diff` is the whole corrected change, from the same starting commit.
+Publish it to the same PR only when the outcome is `dry_run`. If the agent
+decides the failure isn't about this change, or changes nothing, the outcome is
+`skipped_by_agent` or `no_change`. Its duration includes the run before it, so
+report one of the two results to `fleets metrics`, not both.
+
 ## `fleets metrics <job> --result <file> [--config dir]`
 
 Prints one minion's result as metric events. The runner writes the result when

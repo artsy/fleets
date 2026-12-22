@@ -9,16 +9,39 @@ import { RUN_OUTCOMES } from "../metrics/events"
  * One run split over several processes, so CI can give each its own job: only
  * `agent` needs the agent's key, and it runs no blueprint or repo code. Each
  * stage leaves a folder that the next one starts from.
+ *
+ * fix and recheck come after a finished run whose PR failed the target repo's
+ * CI: fix gives the failure to an agent, recheck runs the checks again.
  */
-export const STAGES = ["find", "agent", "check"] as const
+export const STAGES = ["find", "agent", "check", "fix", "recheck"] as const
 export type Stage = (typeof STAGES)[number]
+
+/** The runs a stage can start from. "all" is a run that wasn't split. */
+const BEFORE: Record<Stage, readonly (Stage | "all")[]> = {
+  find: [],
+  agent: ["find"],
+  check: ["agent"],
+  // recheck: another round, when the policy allows more than one.
+  fix: ["check", "all", "recheck"],
+  recheck: ["fix"],
+}
+
+/** The stage that goes on from this one, if the run isn't over with it. */
+export const NEXT: Partial<Record<Stage, Stage>> = {
+  find: "agent",
+  agent: "check",
+  fix: "recheck",
+}
+
+/** Stages that hold the agent's key: no blueprint or repo code runs there. */
+export const runsAgent = (stage?: Stage) => stage === "agent" || stage === "fix"
 
 /** The run can't start. */
 export class RunError extends Error {}
 
 const StateSchema = z.object({
   job: z.string(),
-  stage: z.enum(STAGES),
+  stage: z.enum([...STAGES, "all"]),
   /** The commit every stage works on. */
   head: z.string(),
   /** Set once the run is over: later stages pass it on. */
@@ -46,6 +69,17 @@ export function stageSteps(bp: Blueprint, stage?: Stage): [number, number] {
   const publish = bp.steps.length - 1
   if (!stage) return [0, publish]
   const agents = bp.steps.flatMap((s, i) => ("agent" in s ? [i] : []))
+  if (stage === "fix" || stage === "recheck") {
+    if (agents.length === 0 && !bp.fix) {
+      throw new RunError(
+        "this blueprint has no agent step and no fix:, so no agent may fix it",
+      )
+    }
+    // An agent's change is followed only by checks. Without one, the
+    // blueprint marks them: see isRecheck.
+    const first = agents.length ? agents[agents.length - 1] + 1 : 0
+    return stage === "fix" ? [publish, publish] : [first, publish]
+  }
   if (agents.length === 0) {
     throw new RunError(
       "stages keep the agent's key apart, and this blueprint has no agent step: run it whole",
@@ -62,29 +96,39 @@ export function stageSteps(bp: Blueprint, stage?: Stage): [number, number] {
   return stage === "agent" ? [first, last + 1] : [last + 1, publish]
 }
 
+/** Whether the recheck stage runs this step, of the ones in its range. */
+export const isRecheck = (bp: Blueprint, step: Blueprint["steps"][number]) =>
+  bp.steps.some((s) => "agent" in s) || ("recheck" in step && !!step.recheck)
+
 /** What the stage before left, checked. */
 export function readStage(
   dir: string | undefined,
   stage: Stage,
   job: string,
 ): StageState | undefined {
-  const before = STAGES[STAGES.indexOf(stage) - 1]
-  if (!before) {
+  const before = BEFORE[stage]
+  if (before.length === 0) {
     if (dir) throw new RunError("find is the first stage: it takes no --from")
     return undefined
   }
   if (!dir) {
     throw new RunError(
-      `the ${stage} stage needs --from, the ${before} stage's --out`,
+      `the ${stage} stage needs --from, the ${stage === "fix" ? "finished run" : `${before[0]} stage`}'s --out`,
     )
   }
   const state = readFile(StateSchema, path.join(dir, STATE))
-  if (state.stage !== before || state.job !== job) {
+  if (!before.includes(state.stage) || state.job !== job) {
     throw new RunError(
-      `${dir} is from the ${state.stage} stage of ${state.job}, not the ${before} stage of ${job}`,
+      `${dir} is from the ${state.stage} stage of ${state.job}, not the ${before[0]} stage of ${job}`,
     )
   }
-  if (!state.outcome && !fs.existsSync(path.join(dir, "change.diff"))) {
+  if (stage === "fix" && state.outcome !== "dry_run") {
+    throw new RunError(
+      `nothing to fix: ${dir} ended with ${state.outcome ?? "no result"}`,
+    )
+  }
+  const unfinished = !state.outcome || stage === "fix"
+  if (unfinished && !fs.existsSync(path.join(dir, "change.diff"))) {
     throw new RunError(`${dir} has no change.diff`)
   }
   return state

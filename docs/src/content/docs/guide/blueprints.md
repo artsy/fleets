@@ -66,7 +66,8 @@ A step that finds there is nothing to do after all writes why to
 4. `retry_agent` only follows an agent step, and never exceeds the policy's
    `max_retry_rounds`.
 5. `fix:` in a blueprint without an agent comes with `recheck: true` on the
-   step before `publish: pr`, and on any other step that must run again.
+   step before `publish: pr`, and on any other step that must run again. Not on a step 1
+   that finds the work.
 
 ## When CI fails
 
