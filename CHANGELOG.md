@@ -1,3 +1,16 @@
+# v0.18.2 (Tue Dec 22 2026)
+
+#### 🐛  Bug Fix
+
+- fix(dead-code): the finder leaves the checkout clean [#61](https://github.com/artsy/fleets/pull/61) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.18.1 (Tue Dec 22 2026)
 
 #### 🐛  Bug Fix
