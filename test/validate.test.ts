@@ -1,5 +1,9 @@
 import { blueprintProblems } from "../src/blueprints/validate"
-import { type Blueprint, BlueprintSchema, PolicySchema } from "../src/config/schema"
+import {
+  type Blueprint,
+  BlueprintSchema,
+  PolicySchema,
+} from "../src/config/schema"
 
 const policy = PolicySchema.parse({}).policy
 
@@ -53,7 +57,10 @@ describe("blueprintProblems", () => {
 
   it("rejects output, which publish replaced", () => {
     const parsed = BlueprintSchema.safeParse({ ...good, output: "pr" })
-    expect(parsed.error?.issues[0].message).toContain("'output'")
+    expect(parsed.error?.issues[0]).toMatchObject({
+      code: "unrecognized_keys",
+      keys: ["output"],
+    })
   })
 
   it("caps agent retries at the policy maximum", () => {
