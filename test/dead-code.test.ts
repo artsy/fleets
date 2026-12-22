@@ -186,3 +186,27 @@ describe("dead-code: check-removals-only.sh, renames", () => {
     expect(r.status).toBe(1)
   })
 })
+
+describe("dead-code: run-knip.sh", () => {
+  // A stand-in npx: it finds something, which knip reports with exit 1 unless
+  // told not to. A download that failed exits 1 either way.
+  const knip = (download: "ok" | "fails") => {
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-npx-"))
+    fs.writeFileSync(
+      path.join(bin, "npx"),
+      download === "fails"
+        ? "#!/bin/sh\nexit 1\n"
+        : '#!/bin/sh\necho found\ncase "$*" in *--no-exit-code*) exit 0;; esac\nexit 1\n',
+      { mode: 0o755 },
+    )
+    return spawnSync("bash", [path.join(DIR, "run-knip.sh")], {
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    })
+  }
+
+  it("succeeds when knip finds something, and fails when it can't run", () => {
+    expect(knip("ok")).toMatchObject({ status: 0, stdout: "found\n" })
+    expect(knip("fails").status).toBe(1)
+  })
+})
