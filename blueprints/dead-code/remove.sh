@@ -12,14 +12,8 @@ mkdir -p .fleets
 : > .fleets/checks
 : > .fleets/restored
 MAX_FILES="${MAX_FILES:-10}"
-# knip exits 1 when it found (and fixed) something, above 1 when it broke.
-code=0
 "$(dirname "$0")/run-knip.sh" --include exports,types,files \
-  --fix --fix-type exports,types,files --allow-remove-files || code=$?
-if [ "$code" -gt 1 ]; then
-  echo "::error::knip exited with $code" >&2
-  exit 1
-fi
+  --fix --fix-type exports,types,files --allow-remove-files
 . "$(dirname "$0")/deletable.sh"
 # Files knip's run created (a config that generates files as a side effect).
 mapfile -t created < <(git ls-files --others --exclude-standard -- . ':(exclude).fleets')
