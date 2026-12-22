@@ -21,7 +21,6 @@ the blueprint needs no agent and no model at all.
 # blueprints/graphql-deprecations/blueprint.yml
 blueprint: graphql-deprecations
 description: Migrate queries off deprecated GraphQL fields.
-output: pr
 steps:
   - run: node scripts/find-deprecated-fields.js --json
     as: locations
@@ -42,7 +41,6 @@ A blueprint with no agent, where a codemod makes the change:
 # blueprints/react-act-import/blueprint.yml
 blueprint: react-act-import
 description: Import act from react instead of react-dom/test-utils.
-output: pr
 steps:
   - run: git grep -l "react-dom/test-utils" -- "*.tsx" "*.ts"
     as: files
@@ -55,7 +53,8 @@ steps:
 
 `fleets validate` refuses a blueprint that breaks any of these:
 
-1. Exactly one `publish:` step, and it is last. Its kind matches `output`.
+1. Exactly one `publish:` step, and it is last. Up to 0.12, blueprints also had
+   an `output:` line saying the same; it is refused now, so delete it.
 2. An `agent:` step never comes first: a `run:` step finds the work.
 3. The step before `publish:` is a `run:` step that checks the result.
 4. `retry_agent` only follows an agent step, and never exceeds the policy's
@@ -68,7 +67,7 @@ steps:
 - **Cap the work.** Use `max_files` so one PR stays easy to review.
 - **Check what matters.** The last `run:` step is what makes a PR trustworthy:
   type-check, lint and the tests related to the change at minimum.
-- **Reports first.** A blueprint with `output: report` needs no write access and
+- **Reports first.** A blueprint that ends with `publish: report` needs no write access and
   is the safest way to try a new idea.
 
 ## Where blueprints live

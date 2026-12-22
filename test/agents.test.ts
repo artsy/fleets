@@ -15,7 +15,6 @@ const job = JobSchema.parse({
 
 const bp = BlueprintSchema.parse({
   blueprint: "dead-code",
-  output: "pr",
   steps: [
     { run: "find" },
     { agent: { instruction: "remove" } },
@@ -64,7 +63,6 @@ describe("agents", () => {
   it("keeps model names out of blueprints", () => {
     const withModel = {
       blueprint: "x",
-      output: "pr",
       steps: [
         { run: "find" },
         { agent: { instruction: "do", model: "some-model" } },

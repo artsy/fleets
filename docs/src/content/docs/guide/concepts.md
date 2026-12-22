@@ -25,7 +25,7 @@ A blueprint is a list of steps. Each step is one of:
 
 `fleets validate` enforces:
 
-1. Exactly one `publish:` step, and it is last. Its kind matches `output`.
+1. Exactly one `publish:` step, and it is last.
 2. An `agent:` step is never first: code finds the work.
 3. The step before `publish:` is a `run:` step that checks the result.
 4. `retry_agent` (hand a failure back to the agent) only follows an agent

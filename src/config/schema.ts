@@ -55,7 +55,6 @@ export const BlueprintSchema = z
   .object({
     blueprint: name,
     description: z.string().optional(),
-    output: OutputKind,
     steps: z.array(StepSchema).min(1),
   })
   .strict()

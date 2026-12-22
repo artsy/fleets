@@ -16,7 +16,6 @@ const job = JobSchema.parse({
 })
 const bp = BlueprintSchema.parse({
   blueprint: "dead-code",
-  output: "pr",
   steps: [
     { run: "find" },
     { agent: { instruction: "x" } },
@@ -111,7 +110,6 @@ describe("metrics", () => {
   it("tags script-only blueprints with no agent", () => {
     const script = BlueprintSchema.parse({
       blueprint: "bump",
-      output: "pr",
       steps: [{ run: "bump" }, { publish: "pr" }],
     })
     const [runs] = runMetrics(job, script, policy, {
