@@ -338,3 +338,56 @@ describe("fleets ci", () => {
     expect(main(["ci", "x"])).toBe(1)
   })
 })
+
+describe("a script-only job whose CI failures an agent may fix", () => {
+  afterEach(() => jest.restoreAllMocks())
+
+  it("answers fix, and says everywhere that an agent may run", () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-fix-"))
+    const write = (file: string, text: string) => {
+      fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true })
+      fs.writeFileSync(path.join(dir, file), text)
+    }
+    write("fleets.yml", "fleets:\n  f:\n    match: { all: true }\n")
+    write("policy.yml", "policy:\n  agent: { harness: any, model: m }\n")
+    write(
+      "blueprints/tidy.yml",
+      "blueprint: tidy\nfix: { instruction: put it back }\nsteps:\n  - run: tidy\n  - run: check\n    recheck: true\n  - publish: pr\n",
+    )
+    write(
+      "jobs/tidy.yml",
+      "job: tidy\nblueprint: tidy\nfleet: f\ntrigger: { manual: true }\n",
+    )
+    write("repos.json", '[{ "name": "web", "topics": [] }]')
+    write(
+      "red.json",
+      JSON.stringify({ check_runs: [run("lint", "completed", "failure")] }),
+    )
+    const out: string[] = []
+    jest.spyOn(console, "log").mockImplementation((s: string) => {
+      out.push(s)
+    })
+    const config = ["--config", dir]
+    const checks = [
+      "--checks",
+      path.join(dir, "red.json"),
+      "--age-minutes",
+      "3",
+    ]
+    main(["ci", "tidy", ...checks, ...config])
+    main(["ci", "tidy", ...checks, "--metrics", ...config])
+    main(["ci", "tidy", ...checks, "--fix-rounds-used", "1", ...config])
+    expect(JSON.parse(out[0]).action).toBe("fix")
+    expect(JSON.parse(out[1])[0].tags).toMatchObject({
+      action: "fix",
+      harness: "any",
+      model: "m",
+    })
+    expect(JSON.parse(out[2]).action).toBe("close")
+    main(["plan", "tidy", "--repos", path.join(dir, "repos.json"), ...config])
+    main(["status", ...config])
+    const text = out.join("\n")
+    expect(text).toContain("Agent, only to fix failing CI: any, model m")
+    expect(text).toContain("| only to fix failing CI: any, model m |")
+  })
+})

@@ -1,4 +1,9 @@
-import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
+import {
+  canFix,
+  describeAgent,
+  resolveAgent,
+  usesAgent,
+} from "../agents/resolve"
 import type { Config } from "../config/load"
 import type { Fleet, Job } from "../config/schema"
 
@@ -49,10 +54,12 @@ export function renderStatus(config: Config): string {
     )
     for (const job of jobs) {
       const bp = config.blueprints[job.blueprint]
-      const agent =
-        bp && usesAgent(bp)
-          ? describeAgent(resolveAgent(job, config.policy))
-          : "none (scripts only)"
+      const described = describeAgent(resolveAgent(job, config.policy))
+      let agent = "none (scripts only)"
+      if (bp && usesAgent(bp)) agent = described
+      else if (bp && canFix(job, bp, config.policy)) {
+        agent = `only to fix failing CI: ${described}`
+      }
       lines.push(
         `| ${[
           job.job,

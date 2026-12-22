@@ -59,7 +59,8 @@ export const BlueprintSchema = z
     description: z.string().optional(),
     /**
      * When the PR's own CI fails, hand it to an agent, with this instruction.
-     * Blueprints with an agent step don't need it: that agent gets the failure.
+     * Blueprints with an agent step don't need it: that agent gets the failure,
+     * and this instruction too if there is one.
      */
     fix: z
       .object({ instruction: z.string().min(1) })

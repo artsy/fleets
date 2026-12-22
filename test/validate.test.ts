@@ -122,6 +122,11 @@ describe("blueprintProblems: fix", () => {
     ).toBe("")
   })
 
+  it("never runs the finder again", () => {
+    const steps = [{ ...check }, { run: "c", recheck: true }, { publish: "pr" }]
+    expect(problems(steps)).toContain("step 1 finds the work")
+  })
+
   it("rejects a fix for something that isn't a PR", () => {
     expect(problems([check, { publish: "issue" }])).toContain(
       "fix needs publish: pr",

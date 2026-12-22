@@ -198,6 +198,9 @@ function plan(
   )
   if (usesAgent(bp)) {
     console.log(`Agent: ${describeAgent(resolveAgent(job, config.policy))}`)
+  } else if (canFix(job, bp, config.policy)) {
+    const agent = describeAgent(resolveAgent(job, config.policy))
+    console.log(`Agent, only to fix failing CI: ${agent}`)
   }
   if (result.paused) console.log(`⏸ paused: ${result.paused}`)
   for (const d of result.decisions) {

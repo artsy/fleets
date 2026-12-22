@@ -56,6 +56,9 @@ export function blueprintProblems(bp: Blueprint, policy: Policy): string[] {
       )
     }
   } else if (bp.fix) {
+    if (rechecks[0] && last > 1) {
+      problems.push("step 1 finds the work, so it can't have recheck: true")
+    }
     if (!rechecks[last - 1]) {
       problems.push(
         "fix needs recheck: true on the checks that run again, at least on the step before publish",

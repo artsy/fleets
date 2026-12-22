@@ -92,7 +92,8 @@ steps:
 The agent's fix is a new change, so code checks it again: every step marked
 `recheck: true` runs once more. Mark the steps that check the change, or
 rebuild what follows from it, never the ones that find work or make the change.
-A job with no agent configured never asks for a fix.
+A job with no agent configured never asks for a fix. `limits.max_files` counts
+the whole change, the fix included.
 
 ## Tips
 
