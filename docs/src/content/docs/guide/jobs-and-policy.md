@@ -74,7 +74,8 @@ that CI before anyone is asked to look at it:
 - **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
   the agent's to fix.
 - **No checks at all after `no_checks_minutes`:** the repo has no CI, so the
-  PR counts as green.
+  PR counts as green. After a fix round it clearly has CI, so the PR waits
+  instead, and after `wait_minutes` `on_red` applies.
 - **Every check skipped** (CI that skips drafts, say): the PR waits, and
   after `wait_minutes` `on_red` applies. It's never green on its own.
 - **Jobs only tighten.** A job's `ci:` can wait less, require more checks,
@@ -85,7 +86,7 @@ that CI before anyone is asked to look at it:
 `fleets ci` decides from the PR's checks, and your runner acts on the answer.
 Push fix rounds with a token whose pushes start the target repo's workflows (a
 GitHub App's does; the default `GITHUB_TOKEN`'s doesn't). Otherwise CI never
-runs, and after `no_checks_minutes` the untested fix counts as green.
+runs on the fix, and the PR times out.
 Each decision is a `fleets.ci` metric.
 
 | Setting             | Default | Effect                                                 |
