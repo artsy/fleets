@@ -199,6 +199,21 @@ describe("fleets run", () => {
     })
   })
 
+  it("doesn't take a failed check's skip note for the agent's", () => {
+    const check =
+      "echo mine > .fleets/skip.md; grep -q 2 a.txt; rm .fleets/skip.md"
+    const r = run(
+      [
+        { run: "echo work", as: "todo" },
+        { agent: { instruction: "do it" } },
+        { run: check, retry_agent: 1 },
+        { publish: "pr" },
+      ],
+      { agent: "grep -q 1 a.txt && echo 2 > a.txt || echo 1 > a.txt" },
+    )
+    expect(r).toMatchObject({ outcome: "dry_run", retries: 1 })
+  })
+
   it("tells the agent's skip, a broken step and a broken agent apart", () => {
     const steps = [
       { run: "echo work", as: "todo" },
