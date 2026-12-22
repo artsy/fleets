@@ -68,7 +68,7 @@ describe("ciVerdict", () => {
 })
 
 describe("ciAction", () => {
-  const ctx = { ageMinutes: 5, fixRoundsUsed: 0, hasAgent: false }
+  const ctx = { ageMinutes: 5, fixRoundsUsed: 0, canFix: false }
 
   it("marks a green PR ready, or keeps it with on_green: keep", () => {
     const green = ciVerdict({ check_runs: [run("a", "completed", "success")] })
@@ -91,7 +91,7 @@ describe("ciAction", () => {
 
   it("hands a red PR to the agent while fix rounds are left", () => {
     const red = ciVerdict({ check_runs: [run("lint", "completed", "failure")] })
-    const agent = { ...ctx, hasAgent: true }
+    const agent = { ...ctx, canFix: true }
     expect(ciAction(red, ci, agent).action).toBe("fix")
     expect(ciAction(red, ci, { ...agent, fixRoundsUsed: 1 }).action).toBe(
       "close",
@@ -123,7 +123,7 @@ describe("ciAction", () => {
 describe("ciAction: a fix with no checks", () => {
   it("waits past no_checks_minutes, then times out, never green", () => {
     const none = ciVerdict({})
-    const ctx = { fixRoundsUsed: 1, hasAgent: true }
+    const ctx = { fixRoundsUsed: 1, canFix: true }
     // fix_rounds: 2, so a round is left: a timeout still isn't the agent's.
     const two = { ...ci, fix_rounds: 2 }
     expect(ciAction(none, two, { ...ctx, ageMinutes: 119 })).toMatchObject({
@@ -146,7 +146,7 @@ describe("ciVerdict: skipped checks", () => {
   it("is skipped when every check was skipped, and never hands it over", () => {
     const v = ciVerdict({ check_runs: [run("test", "completed", "skipped")] })
     expect(v.state).toBe("skipped")
-    const ctx = { fixRoundsUsed: 0, hasAgent: false }
+    const ctx = { fixRoundsUsed: 0, canFix: false }
     expect(ciAction(v, ci, { ...ctx, ageMinutes: 30 }).action).toBe("wait")
     expect(ciAction(v, ci, { ...ctx, ageMinutes: 120 })).toMatchObject({
       action: "close",
@@ -161,7 +161,7 @@ describe("ciAction: timeouts", () => {
     const a = ciAction(pending, ci, {
       ageMinutes: 200,
       fixRoundsUsed: 0,
-      hasAgent: true,
+      canFix: true,
     })
     expect(a).toMatchObject({ action: "close", result: "timed_out" })
   })

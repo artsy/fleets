@@ -65,12 +65,13 @@ that CI before anyone is asked to look at it:
 
 - **Green:** every check passed. With `on_green: ready` the draft becomes
   ready for review; with `keep` it stays a draft.
-- **Red:** a check failed. If the blueprint has an `agent:` step and
+- **Red:** a check failed. If the blueprint has an `agent:` step or a
+  [`fix:`](/fleets/guide/blueprints/#when-ci-fails), the job has an agent and
   `fix_rounds` are left, the failures go back to the agent. Its fix goes
   through the blueprint's checks and is published to the same PR, and the wait
   starts again. Otherwise `on_red` applies: `close` closes
   the PR with a comment naming the failing checks, `keep` leaves it open.
-  Script-only blueprints can't fix anything, so red is final for them.
+  Without either, red is final.
 - **Still running after `wait_minutes`:** `on_red` applies; hung CI isn't
   the agent's to fix.
 - **No checks at all after `no_checks_minutes`:** the repo has no CI, so the
@@ -93,7 +94,7 @@ Each decision is a `fleets.ci` metric.
 | ------------------- | ------- | ------------------------------------------------------ |
 | `wait_minutes`      | 120     | Give up on checks still running after this             |
 | `no_checks_minutes` | 15      | With no checks by then, the repo has no CI             |
-| `fix_rounds`        | 1       | Agent blueprints: times failing checks go to the agent |
+| `fix_rounds`        | 1       | Times failing checks go to an agent, where the blueprint allows it |
 | `on_green`          | `ready` | `ready` for review, or `keep` as a draft               |
 | `on_red`            | `close` | `close` the PR, or `keep` it open                      |
 | `ignore_checks`     | `[]`    | Check names that never count                           |

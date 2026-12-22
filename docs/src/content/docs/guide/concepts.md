@@ -30,6 +30,8 @@ A blueprint is a list of steps. Each step is one of:
 3. The step before `publish:` is a `run:` step that checks the result.
 4. `retry_agent` (hand a failure back to the agent) only follows an agent
    step, and never exceeds the policy's `max_retry_rounds`.
+5. A blueprint that lets an agent [fix failing CI](/fleets/guide/blueprints/#when-ci-fails)
+   says which checks run again after it.
 
 Built-in blueprints are referenced as `fleets/<name>`; your own live in
 `blueprints/<name>/blueprint.yml` or `blueprints/<name>.yml`.
