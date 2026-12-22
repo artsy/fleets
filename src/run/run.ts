@@ -174,6 +174,12 @@ export function runJob(options: RunOptions): RunResult {
   let retries = 0
   const retried = new Map<number, number>()
 
+  /** Why a step or the agent wants to stop here, if it said so. */
+  const skipNote = () => {
+    const file = path.join(work, WORK_DIR, "skip.md")
+    return isFile(file) ? fs.readFileSync(file, "utf8").trim() : ""
+  }
+
   const runAgent = (i: number, failure?: string) => {
     const step = bp.steps[i] as Extract<Step, { agent: unknown }>
     const names = [agentConfig.api_key_env, agentConfig.base_url_env]
@@ -199,13 +205,8 @@ export function runJob(options: RunOptions): RunResult {
       fs.mkdirSync(path.dirname(file), { recursive: true })
       fs.writeFileSync(file, data)
     }
-    const skip = path.join(work, WORK_DIR, "skip.md")
-    if (isFile(skip) && fs.readFileSync(skip, "utf8").trim()) {
-      throw new Stop(
-        "skipped_by_agent",
-        `the agent skipped it: ${fs.readFileSync(skip, "utf8").trim()}`,
-      )
-    }
+    const why = skipNote()
+    if (why) throw new Stop("skipped_by_agent", `the agent skipped it: ${why}`)
   }
 
   const steps = () => {
@@ -228,6 +229,8 @@ export function runJob(options: RunOptions): RunResult {
         if (i === 0 && output && !fs.readFileSync(output, "utf8").trim()) {
           throw new Stop("no_change", "the first step found no work")
         }
+        const why = skipNote()
+        if (why) throw new Stop("no_change", `nothing to do: ${why}`)
         continue
       }
       const used = retried.get(i) ?? 0

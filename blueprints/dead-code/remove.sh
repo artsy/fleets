@@ -48,3 +48,6 @@ if [ "${#changed[@]}" -gt "$MAX_FILES" ]; then
   for f in "${changed[@]:$MAX_FILES}"; do git checkout -q HEAD -- "$f"; done
 fi
 git status --short -- . ':(exclude).fleets'
+if git diff --quiet HEAD -- . ':(exclude).fleets'; then
+  echo "knip found nothing to remove" > .fleets/skip.md
+fi

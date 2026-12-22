@@ -151,6 +151,24 @@ describe("fleets run", () => {
     expect(r.outcome).toBe("no_change")
   })
 
+  it("stops when a step says there is nothing to do", () => {
+    const r = run([
+      { run: "echo new > a.txt" },
+      { run: "echo all in use > .fleets/skip.md" },
+      { run: "exit 1" },
+      { publish: "pr" },
+    ])
+    expect(r).toMatchObject({ outcome: "no_change", filesChanged: 0 })
+    expect(r.log).toContain("nothing to do: all in use")
+    // A step that failed is a failure, whatever it wrote.
+    const failed = run([
+      { run: "echo x > a.txt" },
+      { run: "echo no > .fleets/skip.md; exit 1" },
+      { publish: "pr" },
+    ])
+    expect(failed.outcome).toBe("check_failed")
+  })
+
   it("is no_change when a PR would be empty", () => {
     expect(run([{ run: "true" }, { publish: "pr" }]).outcome).toBe("no_change")
   })

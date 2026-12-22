@@ -164,6 +164,23 @@ describe("dead-code: verify-and-restore.sh", () => {
     ).toContain("src/b.ts")
   })
 
+  it("says there is nothing to do when the code needs it all", () => {
+    const dir = withTypecheck(
+      [
+        'if (require("fs").existsSync("src/b.ts")) process.exit(0)',
+        `console.log("src/c.ts(1,22): error TS2307: Cannot find module './b' or its corresponding type declarations.")`,
+        "process.exit(2)",
+      ].join("\n"),
+    )
+    fs.rmSync(path.join(dir, "src/b.ts"))
+    expect(run("verify-and-restore.sh", dir).status).toBe(0)
+    expect(
+      fs.readFileSync(path.join(dir, ".fleets/skip.md"), "utf8"),
+    ).toContain("still needs")
+    // A runner that doesn't read skip.md stops at the last guard instead.
+    expect(run("check-removals-only.sh", dir).status).toBe(1)
+  })
+
   it("stops on an error the removals don't explain", () => {
     const dir = withTypecheck(
       "console.log(\"src/other.ts(3,1): error TS1005: ';' expected.\")\nprocess.exit(2)\n",

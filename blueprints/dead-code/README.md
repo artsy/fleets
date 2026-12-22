@@ -49,6 +49,7 @@ type-check, linter and tests decide what stays removed.
 In `.fleets/` in the checkout, which is never part of the change:
 
 - `restored`: files put back, one per line.
+- `skip.md`: why there is nothing to remove, when that is so. The run ends there.
 - `checks`: which checks ran (`lint:Biome`, `tests:<count>`), for the PR body.
 
 ## Permissions

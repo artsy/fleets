@@ -4,7 +4,8 @@
 # files involved back as they were and checks again, up to ROUNDS times
 # (default 5). Fails on any other error. No agent: code decides.
 #
-# Writes the files it put back to .fleets/restored, one per line.
+# Writes the files it put back to .fleets/restored, one per line, and
+# .fleets/skip.md when that leaves nothing to remove.
 set -euo pipefail
 ROUNDS="${ROUNDS:-5}"
 mkdir -p .fleets
@@ -32,8 +33,8 @@ for round in $(seq 1 "$ROUNDS"); do
     git ls-files -z -- '*.tsbuildinfo' | xargs -0 -r git checkout -q HEAD --
     git add -A -- . ':(exclude).fleets'
     if git diff --cached --quiet HEAD; then
-      echo "Everything was put back: nothing left to remove." >&2
-      exit 1
+      echo "the code still needs everything knip would remove" > .fleets/skip.md
+      exit 0
     fi
     echo "Type-check passes. Put back: $(paste -sd, .fleets/restored | sed 's/,/, /g')"
     exit 0
