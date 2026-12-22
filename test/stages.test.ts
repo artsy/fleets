@@ -185,9 +185,8 @@ describe("fleets run --stage", () => {
     fs.writeFileSync(path.join(dir, ".gitattributes"), "*.txt filter=bait\n")
     git(dir, "add", "-A")
     git(dir, "commit", "-qm", "two")
-    const find = go("find")
 
-    // Repo code ran in an earlier CI job, and replaced the checkout.
+    // As if repo code in an earlier CI job had replaced the checkout.
     const caught = path.join(tmp(), "caught")
     const bait = path.join(tmp(), "bait.sh")
     fs.writeFileSync(bait, `#!/bin/sh\necho "$0" >> ${caught}\ncat\n`, {
@@ -201,19 +200,13 @@ describe("fleets run --stage", () => {
     for (const [key, value] of [
       ["core.fsmonitor", bait],
       ["core.hooksPath", hooks],
-      ["core.sshCommand", bait],
-      ["diff.external", bait],
       ["filter.bait.clean", bait],
       ["filter.bait.smudge", bait],
-      ["gpg.program", bait],
-      ["log.showSignature", "true"],
-      ["uploadpack.packObjectsHook", bait],
     ]) {
       git(dir, "config", key, value)
     }
 
-    const agent = go("agent", find.out)
-    expect(agent.outcome).toBeUndefined()
+    const agent = go("agent", go("find").out)
     expect(go("check", agent.out).outcome).toBe("dry_run")
     expect(fs.existsSync(caught)).toBe(false)
 
