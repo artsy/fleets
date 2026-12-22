@@ -6,7 +6,7 @@ type-check, linter and tests decide what stays removed.
 
 | Step | Kind | What it does |
 | --- | --- | --- |
-| `run-knip.sh --reporter json` | run | Lists unused exports, types and files (`as: candidates`) |
+| `find.sh` | run | Lists unused exports, types and files (`as: candidates`), and leaves the checkout clean |
 | `remove.sh` | run | `knip --fix`, then keeps the change small and safe (below) |
 | `check-removals-only.sh` | run | Fails unless the change only deletes code |
 | `verify-and-restore.sh` | run | Type-check; puts back files the code still needs, up to 5 rounds |

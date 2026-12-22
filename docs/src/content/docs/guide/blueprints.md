@@ -92,7 +92,7 @@ set to the blueprint's folder, so it calls them like this:
 ```yaml
 # blueprints/dead-code/blueprint.yml
 steps:
-  - run: "$FLEETS_BLUEPRINT_DIR/run-knip.sh --reporter json"
+  - run: "$FLEETS_BLUEPRINT_DIR/find.sh"
     as: candidates
   - run: "$FLEETS_BLUEPRINT_DIR/remove.sh"
 ```

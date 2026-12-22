@@ -7,7 +7,7 @@ description: >
   (default 10) per PR.
 steps:
   # Code finds the work: unused exports, types and files, as knip sees them.
-  - run: "$FLEETS_BLUEPRINT_DIR/run-knip.sh --include exports,types,files --reporter json"
+  - run: "$FLEETS_BLUEPRINT_DIR/find.sh"
     as: candidates
   # A script makes the change: knip removes them, capped at MAX_FILES files.
   # Generated files and files other tools may use are left alone.
