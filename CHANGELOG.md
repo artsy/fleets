@@ -1,3 +1,16 @@
+# v0.15.0 (Tue Dec 22 2026)
+
+#### 🚀  Enhancement
+
+- chore: remove settings nothing can use, and say how to run fleets today [#53](https://github.com/artsy/fleets/pull/53) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.14.0 (Tue Dec 22 2026)
 
 #### 🚀  Enhancement
