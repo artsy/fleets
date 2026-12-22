@@ -4,7 +4,7 @@ import type { Fleet, RepoOverride } from "../config/schema"
 /** A repo as `--repos` lists it. Extra fields, as GitHub's API has, are fine. */
 export const RepoSchema = z.object({
   name: z.string().min(1),
-  topics: z.array(z.string()),
+  topics: z.array(z.string()).default([]),
   language: z.string().nullish(),
   archived: z.boolean().optional(),
 })
