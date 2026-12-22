@@ -5,7 +5,7 @@ import type { Blueprint, Job, Policy, Step } from "../config/schema"
 
 /**
  * Turns a job and its blueprint into GitHub Agentic Workflows (gh-aw) minion
- * workflows. Code decides everything here: run steps stay deterministic
+ * workflow. Code decides everything here: run steps stay deterministic
  * Actions steps around the agent, and the agent only gets the agent steps as
  * its prompt. Dry run only: there is no safe output, so nothing can be written.
  * Anyone can dispatch a workflow for any repo, so a live one would skip what

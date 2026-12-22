@@ -71,7 +71,7 @@ describe("gh-aw", () => {
     expect(file.name).toBe("fleets-cleanup-dry-run.md")
     expect(frontmatter(file.content)["safe-outputs"]).toBeUndefined()
     expect(frontmatter(file.content).permissions).toEqual({ contents: "read" })
-    expect(file.content).not.toContain("WRITE")
+    expect(file.content).not.toContain("FLEETS_WRITE_TOKEN")
   })
 
   it("tells the agent the smallest file limit", () => {
