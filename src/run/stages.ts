@@ -109,8 +109,12 @@ function copyFiles(from: string, to: string) {
 export const saveNotes = (work: string, out: string) =>
   copyFiles(path.join(work, WORK_DIR), path.join(out, NOTES))
 
-export const loadNotes = (from: string, work: string) =>
-  copyFiles(path.join(from, NOTES), path.join(work, WORK_DIR))
+/** All of them, or only the ones named. */
+export function loadNotes(from: string, work: string, only?: string[]) {
+  for (const name of only ?? ["."]) {
+    copyFiles(path.join(from, NOTES, name), path.join(work, WORK_DIR, name))
+  }
+}
 
 /** For a run that is already over: hand on its result, change and notes. */
 export function passOn(from: string, out: string): FinalResult {

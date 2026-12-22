@@ -133,8 +133,12 @@ describe("fleets run --stage", () => {
     expect(refused.lines.join("\n")).toContain("b.txt")
 
     // Not even when the hand-over itself was changed.
-    const { go } = staged(STEPS, `test ! -e planted; ${AGENT}`)
+    const { go } = staged(
+      STEPS,
+      `test ! -e planted; test "$(ls .fleets)" = todo; ${AGENT}`,
+    )
     const find = go("find")
+    fs.writeFileSync(path.join(find.out, "notes", "skip.md"), "planted")
     fs.writeFileSync(
       path.join(find.out, "change.diff"),
       "diff --git a/planted b/planted\nnew file mode 100644\n--- /dev/null\n+++ b/planted\n@@ -0,0 +1 @@\n+x\n",
