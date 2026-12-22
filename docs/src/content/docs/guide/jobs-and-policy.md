@@ -24,7 +24,7 @@ dry_run: true
 | `job`       | Name, lowercase with dashes                                  |
 | `blueprint` | Your blueprint's name, or `fleets/<name>` for a built-in     |
 | `fleet`     | A fleet from `fleets.yml`                                    |
-| `trigger`   | `schedule: <when>`, `event: pull_request`, or `manual: true` |
+| `trigger`   | `schedule: <when>` or `manual: true`. fleets starts nothing itself yet: your scheduler does |
 | `limits`    | Can tighten policy limits, never loosen them                 |
 | `dry_run`   | `true` (default): report what would change, open no PRs      |
 | `agent`     | Optional: agent tool and model for this job, over the policy default. See [Agents and models](/fleets/guide/agents-and-models/) |
@@ -103,7 +103,8 @@ Each decision is a `fleets.ci` metric.
 For each repo in the job's fleet, `fleets plan` decides:
 
 1. **Job paused?** If its merge rate is below `min_merge_rate` over at least
-   `min_prs_before_auto_pause` PRs, every repo is skipped.
+   `min_prs_before_auto_pause` PRs, every repo is skipped. This needs a history: pass one with
+   `--state`, as fleets doesn't record it yet.
 2. **Repo paused or job off?** From `repos:` in `fleets.yml`.
 3. **Mode.** Dry run while the job says so or is younger than `dry_run_days`;
    live otherwise.

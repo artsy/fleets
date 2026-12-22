@@ -13,9 +13,7 @@ const cell = (s: string) => s.replace(/\|/g, "\\|")
 
 export function describeTrigger(job: Job): string {
   const t = job.trigger
-  if ("schedule" in t) return t.schedule
-  if ("event" in t) return `on ${t.event}`
-  return "manual"
+  return "schedule" in t ? t.schedule : "manual"
 }
 
 export function describeFleet(fleet: Fleet): string {

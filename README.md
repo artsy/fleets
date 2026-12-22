@@ -10,11 +10,18 @@ You write a change once as a **blueprint**, aim it at a **fleet** of repos with 
 
 ## Getting started
 
-In a **private** config repo:
+fleets isn't on npm yet, so run it from a clone:
 
 ```sh
-npx @artsy/fleets init       # fleets.yml, policy.yml, jobs/
-npx @artsy/fleets validate
+git clone https://github.com/artsy/fleets
+(cd fleets && yarn install && yarn build)
+```
+
+Then, in a **private** config repo next to it:
+
+```sh
+node ../fleets/dist/cli/index.js init       # fleets.yml, policy.yml, jobs/
+node ../fleets/dist/cli/index.js validate
 ```
 
 Every new job starts in dry run. Using a coding agent? See [Using with agents](https://artsy.github.io/fleets/guide/agents/).

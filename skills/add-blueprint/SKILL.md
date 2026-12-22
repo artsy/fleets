@@ -18,7 +18,7 @@ description: Write a new blueprint (run, agent and publish steps) in a fleets co
       Say what the agent must not change.
    3. `run:` that **checks** the result: type-check, lint, related tests.
       Add `retry_agent: 1` or `2` if a failure is worth one more try.
-   4. `publish:` with the kind of result (`pr`, `report`, `comment` or `issue`).
+   4. `publish:` with the kind of result (`pr`, `report` or `issue`).
 
    ```yaml
    blueprint: remove-stale-flags
@@ -32,7 +32,7 @@ description: Write a new blueprint (run, agent and publish steps) in a fleets co
            Change nothing else.
          input: flags
          max_files: 10
-     - run: yarn type-check && yarn lint && yarn jest --findRelatedTests {changed}
+     - run: yarn type-check && yarn lint && yarn jest --findRelatedTests $(git diff --name-only HEAD)
        retry_agent: 2
      - publish: pr
    ```
