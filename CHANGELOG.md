@@ -1,3 +1,16 @@
+# v0.16.1 (Tue Dec 22 2026)
+
+#### 🐛  Bug Fix
+
+- fix(run): name the repo as the config does [#56](https://github.com/artsy/fleets/pull/56) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.16.0 (Tue Dec 22 2026)
 
 #### 🚀  Enhancement
