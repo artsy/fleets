@@ -53,7 +53,8 @@ steps:
 
 `fleets validate` refuses a blueprint that breaks any of these:
 
-1. Exactly one `publish:` step, and it is last.
+1. Exactly one `publish:` step, and it is last. Up to 0.12, blueprints also had
+   an `output:` line saying the same; it is refused now, so delete it.
 2. An `agent:` step never comes first: a `run:` step finds the work.
 3. The step before `publish:` is a `run:` step that checks the result.
 4. `retry_agent` only follows an agent step, and never exceeds the policy's
