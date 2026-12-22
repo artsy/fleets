@@ -1,3 +1,16 @@
+# v0.15.1 (Tue Dec 22 2026)
+
+#### 🐛  Bug Fix
+
+- fix(dead-code): finding unused code is not a failed step [#54](https://github.com/artsy/fleets/pull/54) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.15.0 (Tue Dec 22 2026)
 
 #### 🚀  Enhancement
