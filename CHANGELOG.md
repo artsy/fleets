@@ -1,3 +1,16 @@
+# v0.18.1 (Tue Dec 22 2026)
+
+#### 🐛  Bug Fix
+
+- fix(run): a failed step's skip note is not the agent's [#60](https://github.com/artsy/fleets/pull/60) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.18.0 (Tue Dec 22 2026)
 
 #### 🚀  Enhancement
