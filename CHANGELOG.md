@@ -1,3 +1,16 @@
+# v0.20.0 (Tue Dec 22 2026)
+
+#### 🚀  Enhancement
+
+- feat(AIE-245): run an agent's fix when a PR fails CI [#63](https://github.com/artsy/fleets/pull/63) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.19.0 (Tue Dec 22 2026)
 
 #### 🚀  Enhancement
