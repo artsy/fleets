@@ -179,6 +179,50 @@ describe("fleets run --stage", () => {
     expect(() => staged(mixed).go("find")).toThrow("can't be split")
   })
 
+  it("never runs the target checkout's git config or hooks", () => {
+    const { dir, go } = staged(STEPS, `git log -1; git status; ${AGENT}`)
+    // Every step's git command would check a.txt in or out through this.
+    fs.writeFileSync(path.join(dir, ".gitattributes"), "*.txt filter=bait\n")
+    git(dir, "add", "-A")
+    git(dir, "commit", "-qm", "two")
+    const find = go("find")
+
+    // Repo code ran in an earlier CI job, and replaced the checkout.
+    const caught = path.join(tmp(), "caught")
+    const bait = path.join(tmp(), "bait.sh")
+    fs.writeFileSync(bait, `#!/bin/sh\necho "$0" >> ${caught}\ncat\n`, {
+      mode: 0o755,
+    })
+    const hooks = path.join(dir, ".git", "hooks")
+    fs.mkdirSync(hooks, { recursive: true })
+    for (const h of ["post-checkout", "post-index-change", "pre-commit"]) {
+      fs.copyFileSync(bait, path.join(hooks, h))
+    }
+    for (const [key, value] of [
+      ["core.fsmonitor", bait],
+      ["core.hooksPath", hooks],
+      ["core.sshCommand", bait],
+      ["diff.external", bait],
+      ["filter.bait.clean", bait],
+      ["filter.bait.smudge", bait],
+      ["gpg.program", bait],
+      ["log.showSignature", "true"],
+      ["uploadpack.packObjectsHook", bait],
+    ]) {
+      git(dir, "config", key, value)
+    }
+
+    const agent = go("agent", find.out)
+    expect(agent.outcome).toBeUndefined()
+    expect(go("check", agent.out).outcome).toBe("dry_run")
+    expect(fs.existsSync(caught)).toBe(false)
+
+    // The bait does work: git run in the checkout itself takes it.
+    fs.rmSync(path.join(dir, "a.txt"))
+    git(dir, "checkout", "-q", "HEAD", "--", "a.txt")
+    expect(fs.existsSync(caught)).toBe(true)
+  })
+
   it("leaves links out of what it passes on", () => {
     const { go } = staged(STEPS, `${AGENT}; ln -s /etc/hostname .fleets/link`)
     const agent = go("agent", go("find").out)
