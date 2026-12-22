@@ -28,6 +28,8 @@ export interface Config {
   /** Per-repo overrides from fleets.yml `repos:`. */
   repos: FleetsFile["repos"]
   blueprints: Record<string, Blueprint>
+  /** Each blueprint's folder, for $FLEETS_BLUEPRINT_DIR. */
+  blueprintDirs: Record<string, string>
   jobs: Record<string, Job>
   policy: Policy
 }
@@ -65,7 +67,7 @@ function yamlFiles(dir: string): string[] {
 
 /** Blueprints live as `<dir>/<name>/blueprint.yml` or `<dir>/<name>.yml`. */
 function loadBlueprints(dir: string, prefix: string) {
-  const out: Record<string, Blueprint> = {}
+  const out: Record<string, { bp: Blueprint; dir: string }> = {}
   if (!fs.existsSync(dir)) return out
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const file = entry.isDirectory()
@@ -73,7 +75,10 @@ function loadBlueprints(dir: string, prefix: string) {
       : path.join(dir, entry.name)
     if (!file.endsWith(".yml") || !fs.existsSync(file)) continue
     const bp = parseFile(BlueprintSchema, file)
-    out[`${prefix}${bp.blueprint}`] = bp
+    out[`${prefix}${bp.blueprint}`] = {
+      bp,
+      dir: path.resolve(path.dirname(file)),
+    }
   }
   return out
 }
@@ -90,9 +95,16 @@ export function loadConfig(root: string): Config {
     ? parseFile(PolicySchema, policyFile).policy
     : PolicySchema.parse({}).policy
 
-  const blueprints = {
+  const loaded = {
     ...loadBlueprints(BUILTIN_DIR, "fleets/"),
     ...loadBlueprints(path.join(root, "blueprints"), ""),
+  }
+
+  const blueprints: Config["blueprints"] = {}
+  const blueprintDirs: Config["blueprintDirs"] = {}
+  for (const [name, { bp, dir }] of Object.entries(loaded)) {
+    blueprints[name] = bp
+    blueprintDirs[name] = dir
   }
 
   const jobs: Record<string, Job> = {}
@@ -102,5 +114,5 @@ export function loadConfig(root: string): Config {
     jobs[job.job] = job
   }
 
-  return { root, fleets, repos, blueprints, jobs, policy }
+  return { root, fleets, repos, blueprints, blueprintDirs, jobs, policy }
 }

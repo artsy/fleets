@@ -8,8 +8,8 @@ Your organisation's GitHub App, installed on the repos you want, is what opens
 PRs.
 
 :::caution[Early]
-The config format, validation and planning work today. Running minions doesn't
-yet: `fleets gh-aw` writes dry-run minion workflows for
+The config format, validation, planning and local dry runs work today. Running
+jobs across a fleet and opening PRs doesn't yet: `fleets gh-aw` writes dry-run minion workflows for
 [GitHub Agentic Workflows](https://github.github.com/gh-aw/), but nothing
 dispatches them yet.
 :::
@@ -94,7 +94,12 @@ Job weekly-cleanup: blueprint fleets/dead-code on fleet pilot (2 repos)
   skip  my-org/admin: repo paused
 ```
 
-Nothing runs; it shows what would.
+Nothing runs; it shows what would. To see the change a job would make, try it
+on a checkout you have locally:
+
+```sh
+npx @artsy/fleets run weekly-cleanup --repo ../web --setup "yarn install --immutable"
+```
 
 ## 4. Pick your pilot repos
 

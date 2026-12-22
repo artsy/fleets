@@ -35,4 +35,6 @@ export type {
   SkipCode,
 } from "./policy/select"
 export { JobStateSchema, mergeRate, planJob } from "./policy/select"
+export type { RunOptions, RunResult } from "./run/run"
+export { runJob } from "./run/run"
 export { describeFleet, describeTrigger, renderStatus } from "./status/render"

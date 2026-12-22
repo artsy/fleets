@@ -12,14 +12,16 @@ yet is here.
 | --- | --- |
 | Config and its rules | `fleets validate` |
 | Which repos a job runs on, dry run, open-PR limits, auto-pause | `fleets plan` |
+| Dry run of one job on one local checkout | `fleets run` |
 | What to do with a PR, given its CI | `fleets ci` |
 | Overview of fleets, jobs and overrides | `fleets status` |
 | Metric events for your own tool | `fleets plan --metrics`, `fleets metrics` |
 | Dry-run workflows for blueprints with an agent | `fleets gh-aw` |
 | Removing unused TypeScript code | The built-in `dead-code` blueprint |
 
-fleets has no runner yet. Your own workflow runs each blueprint step in a
-clean checkout and acts on what `plan` and `ci` answer.
+`fleets run` only does dry runs, one repo at a time. To run jobs across a fleet
+or open PRs, your own workflow runs each blueprint step in a clean checkout and
+acts on what `plan` and `ci` answer.
 
 ## Planned
 

@@ -4,8 +4,10 @@ description: One run of fleets, from schedule to PR, and what each step can touc
 ---
 
 :::note
-fleets decides; it doesn't run anything itself yet. Until its own runner
-exists, a workflow of yours runs the steps below. See the
+fleets can try one job on one local checkout
+([`fleets run`](/fleets/reference/cli/#fleets-run-job---repo-dir---config-dir)),
+but it doesn't start jobs or open PRs yet. Until it does, a workflow of yours
+runs the steps below. See the
 [Roadmap](/fleets/guide/roadmap/).
 :::
 

@@ -1,4 +1,5 @@
 import yaml from "js-yaml"
+import { agentTask, maxFiles, WORK_DIR } from "../agents/prompt"
 import { resolveAgent } from "../agents/resolve"
 import { kindOf } from "../blueprints/validate"
 import type { Blueprint, Job, Policy, Step } from "../config/schema"
@@ -26,9 +27,6 @@ export const GH_AW_ENGINES: Record<string, string> = {
   codex: "codex",
   copilot: "copilot",
 }
-
-/** Where run steps keep their outputs (`as:`), inside the checkout. */
-export const WORK_DIR = ".fleets"
 
 /** A GitHub Actions expression, e.g. expr("inputs.x") → "${{ inputs.x }}". */
 const expr = (e: string) => `\${{ ${e} }}`
@@ -103,24 +101,8 @@ function runStep(step: RunStep, i: number) {
   return { name: `fleets step ${i + 1}`, run: out }
 }
 
-function maxFiles(job: Job, agents: Step[]): number | undefined {
-  const limits = [
-    job.limits.max_files,
-    ...agents.map((s) => ("agent" in s ? s.agent.max_files : undefined)),
-  ].filter((n): n is number => n !== undefined)
-  return limits.length ? Math.min(...limits) : undefined
-}
-
 function prompt(job: Job, agents: Step[], after: RunStep[], files?: number) {
-  const tasks = (agents as AgentStep[]).map(({ agent }) => {
-    const lines: string[] = []
-    if (agent.skill) lines.push(`Follow the skill \`${agent.skill}\`.`)
-    if (agent.instruction) lines.push(agent.instruction.trim())
-    if (agent.input) {
-      lines.push(`Your input is in \`${WORK_DIR}/${agent.input}\`.`)
-    }
-    return lines.join("\n\n")
-  })
+  const tasks = (agents as AgentStep[]).map(agentTask)
   const retries = after.filter((s) => s.retry_agent)
   const rules = [
     `Only change files in this repository. Never change \`${WORK_DIR}/\`.`,
@@ -155,7 +137,7 @@ export function renderGhAw(job: Job, bp: Blueprint, policy: Policy): GhAwFile {
   const { before, agents, after } = split(bp)
   const agent = resolveAgent(job, policy)
   const engine = GH_AW_ENGINES[agent.harness ?? ""]
-  const files = maxFiles(job, agents)
+  const files = maxFiles(job.limits.max_files, agents)
 
   const frontmatter: Record<string, unknown> = {
     description: `fleets job ${job.job} (blueprint ${job.blueprint}), dry run, on one repo`,

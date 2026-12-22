@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { z } from "zod"
 import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
@@ -15,6 +16,7 @@ import {
   runMetrics,
 } from "../metrics/events"
 import { JobStateSchema, planJob } from "../policy/select"
+import { runJob } from "../run/run"
 import { renderStatus } from "../status/render"
 
 const HELP = `fleets: roll out the same change across many repos
@@ -25,6 +27,11 @@ Usage:
   fleets plan <job> --repos <file>       show which repos a job would touch
         [--state <file>] [--config dir]
         [--metrics]                      print the plan as metric events (JSON)
+  fleets run <job> --repo <dir>          dry run of the job on a local checkout
+        [--setup <command>]              first, e.g. install dependencies
+        [--agent <command>]              runs agent steps; prompt on stdin
+        [--env NAME]...                  let run steps see this variable
+        [--out dir] [--keep] [--config dir]
   fleets metrics <job> --result <file>   a minion's result as metric events
         [--config dir]
   fleets ci <job> --checks <file>         what to do with a PR, given its checks
@@ -45,6 +52,11 @@ check-runs and combined-status APIs return them.`
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name)
   return i === -1 ? undefined : args[i + 1]
+}
+
+/** Every value of a flag that can be given more than once. */
+function flags(args: string[], name: string): string[] {
+  return args.flatMap((a, i) => (a === name && args[i + 1] ? args[i + 1] : []))
 }
 
 /** Stops the command; main prints one line per problem and exits 1. */
@@ -190,6 +202,37 @@ function plan(
   return 0
 }
 
+function run(root: string, jobName: string, args: string[]): number {
+  const config = checkedConfig(root)
+  const { job, bp } = findJob(config, jobName)
+  const repo = path.resolve(flag(args, "--repo") as string)
+  const agent = flag(args, "--agent")
+  if (usesAgent(bp) && !agent) {
+    throw new Problems([
+      `job ${jobName} has an agent step: pass the command that runs it with --agent`,
+    ])
+  }
+  const out = path.resolve(
+    flag(args, "--out") ??
+      fs.mkdtempSync(path.join(os.tmpdir(), "fleets-out-")),
+  )
+  const result = runJob({
+    job,
+    bp,
+    bpDir: config.blueprintDirs[job.blueprint],
+    policy: config.policy,
+    repo,
+    out,
+    setup: flag(args, "--setup"),
+    agent,
+    env: flags(args, "--env"),
+    keep: args.includes("--keep"),
+    log: console.log,
+  })
+  console.log(`${result.outcome}. Diff, result and logs: ${out}`)
+  return ["check_failed", "error"].includes(result.outcome) ? 1 : 0
+}
+
 function metrics(root: string, jobName: string, resultFile: string): number {
   const config = checkedConfig(root)
   const { job, bp } = findJob(config, jobName)
@@ -255,6 +298,13 @@ export function main(argv: string[]): number {
           flag(args, "--state"),
           args.includes("--metrics"),
         )
+      }
+      case "run": {
+        if (!args[0] || !flag(args, "--repo")) {
+          console.error("Usage: fleets run <job> --repo <dir>")
+          return 1
+        }
+        return run(root, args[0], args)
       }
       case "metrics": {
         const resultFile = flag(args, "--result")
