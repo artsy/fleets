@@ -1,3 +1,16 @@
+# v0.12.2 (Tue Dec 22 2026)
+
+#### 🐛  Bug Fix
+
+- fix(plan): check the state and repos files [#50](https://github.com/artsy/fleets/pull/50) ([@claude](https://github.com/claude) [@MounirDhahri](https://github.com/MounirDhahri))
+
+#### Authors: 2
+
+- Claude ([@claude](https://github.com/claude))
+- Mounir Dhahri ([@MounirDhahri](https://github.com/MounirDhahri))
+
+---
+
 # v0.12.1 (Tue Dec 22 2026)
 
 #### 🐛  Bug Fix
