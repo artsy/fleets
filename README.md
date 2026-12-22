@@ -1,4 +1,4 @@
-# fleets [![Version](https://img.shields.io/badge/version-v0.15.0-081A40)](CHANGELOG.md) [![MIT license](https://img.shields.io/badge/license-MIT-FFBC00)](LICENSE)
+# fleets [![Version](https://img.shields.io/badge/version-v0.15.1-081A40)](CHANGELOG.md) [![MIT license](https://img.shields.io/badge/license-MIT-FFBC00)](LICENSE)
 
 Roll out any change across many repos, with scripts or agents.
 
