@@ -75,6 +75,17 @@ describe("planJob", () => {
     })
   })
 
+  it("stays in dry run when the start date can't be read", () => {
+    const plan = planJob(
+      job,
+      repos.slice(0, 1),
+      policy,
+      { firstEnabled: "22/12/2026", repos: {} },
+      now,
+    )
+    expect(plan.decisions[0]).toMatchObject({ mode: "dry-run" })
+  })
+
   it("stays in dry run when the job says so", () => {
     const dry = { ...job, dry_run: true }
     const plan = planJob(

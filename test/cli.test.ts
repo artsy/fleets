@@ -57,6 +57,38 @@ describe("cli", () => {
     expect(out).not.toContain("Agent:")
   })
 
+  it("plan refuses files it can't read, one line per problem", () => {
+    const dir = tmp()
+    main(["init", dir])
+    const file = (name: string, text: string) => {
+      const f = path.join(dir, name)
+      fs.writeFileSync(f, text)
+      return f
+    }
+    const good = file("repos.json", '[{ "name": "a", "topics": [] }]')
+    const plan = (repos: string, ...rest: string[]) => {
+      err.mockClear()
+      const args = ["--repos", repos, "--config", dir, ...rest]
+      expect(main(["plan", "weekly-cleanup", ...args])).toBe(1)
+      return err.mock.calls.map((c) => c[0])
+    }
+
+    expect(plan(file("broken.json", "{oops"))[0]).toContain(
+      "broken.json: cannot read JSON",
+    )
+    expect(plan(path.join(dir, "missing.json"))[0]).toContain("no such file")
+    expect(plan(file("typo.json", '[{ "nam": "a", "topics": [] }]'))).toEqual([
+      `✗ ${path.join(dir, "typo.json")}: 0.name: Required`,
+    ])
+    const state = file(
+      "state.json",
+      '{ "firstEnabled": "22/12/2026", "repos": { "a": { "openPRs": 1 } } }',
+    )
+    const problems = plan(good, "--state", state).join("\n")
+    expect(problems).toContain("firstEnabled: use an ISO date")
+    expect(problems).toContain("repos.a.openPrs: Required")
+  })
+
   it("validate reports a repo override for an unknown job", () => {
     const dir = tmp()
     main(["init", dir])

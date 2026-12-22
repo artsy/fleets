@@ -1,19 +1,29 @@
+import { z } from "zod"
 import type { Job, Policy } from "../config/schema"
 import type { Repo } from "../fleets/resolve"
 
+const isoDate = "use an ISO date, e.g. 2026-12-01"
+const count = z.number().int().nonnegative()
+
 /** What the state store remembers about one job in one repo. */
-export interface JobRepoState {
-  openPrs: number
-  merged: number
-  closedUnmerged: number
-}
+export const JobRepoStateSchema = z
+  .object({ openPrs: count, merged: count, closedUnmerged: count })
+  .strict()
+export type JobRepoState = z.infer<typeof JobRepoStateSchema>
 
 /** What the state store remembers about one job across the fleet. */
-export interface JobState {
-  /** ISO date the job was first enabled; drives the dry-run period. */
-  firstEnabled?: string
-  repos: Record<string, JobRepoState>
-}
+export const JobStateSchema = z
+  .object({
+    /** ISO date the job was first enabled; drives the dry-run period. */
+    firstEnabled: z
+      .string()
+      .date(isoDate)
+      .or(z.string().datetime({ offset: true, message: isoDate }))
+      .optional(),
+    repos: z.record(z.string(), JobRepoStateSchema).default({}),
+  })
+  .strict()
+export type JobState = z.infer<typeof JobStateSchema>
 
 /** Why a repo was skipped, as a stable code for metrics and tooling. */
 export type SkipCode =
@@ -69,11 +79,12 @@ export function planJob(
     }
   }
 
-  const inDryRunPeriod =
-    !state.firstEnabled ||
-    daysBetween(state.firstEnabled, now) < policy.dry_run_days
+  // Written so that a date nobody can read (NaN) stays in dry run.
+  const pastDryRunPeriod =
+    state.firstEnabled !== undefined &&
+    daysBetween(state.firstEnabled, now) >= policy.dry_run_days
   const mode: "live" | "dry-run" =
-    job.dry_run || inDryRunPeriod ? "dry-run" : "live"
+    job.dry_run || !pastDryRunPeriod ? "dry-run" : "live"
 
   const maxOpen = Math.min(
     job.limits.open_prs_per_repo ?? policy.max_open_prs_per_job_per_repo,
