@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 import fs from "node:fs"
 import path from "node:path"
-import type { z } from "zod"
+import { z } from "zod"
 import { describeAgent, resolveAgent, usesAgent } from "../agents/resolve"
 import { configProblems } from "../blueprints/validate"
 import { ChecksSchema, ciAction, ciPolicy, ciVerdict } from "../ci/verdict"
 import { type Config, ConfigError, loadConfig } from "../config/load"
-import { type Repo, resolveFleet } from "../fleets/resolve"
+import { RepoSchema, resolveFleet } from "../fleets/resolve"
 import { ghAwProblems, renderGhAw } from "../gh-aw/render"
 import {
   ciMetrics,
@@ -14,7 +14,7 @@ import {
   planMetrics,
   runMetrics,
 } from "../metrics/events"
-import { type JobState, planJob } from "../policy/select"
+import { JobStateSchema, planJob } from "../policy/select"
 import { renderStatus } from "../status/render"
 
 const HELP = `fleets: roll out the same change across many repos
@@ -45,10 +45,6 @@ check-runs and combined-status APIs return them.`
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name)
   return i === -1 ? undefined : args[i + 1]
-}
-
-function readJson<T>(file: string): T {
-  return JSON.parse(fs.readFileSync(file, "utf8")) as T
 }
 
 /** Stops the command; main prints one line per problem and exits 1. */
@@ -84,11 +80,17 @@ function readChecked<T extends z.ZodTypeAny>(
   schema: T,
   file: string,
 ): z.output<T> {
-  const parsed = schema.safeParse(readJson<unknown>(file))
+  let data: unknown
+  try {
+    data = JSON.parse(fs.readFileSync(file, "utf8"))
+  } catch (e) {
+    throw new Problems([`${file}: cannot read JSON: ${(e as Error).message}`])
+  }
+  const parsed = schema.safeParse(data)
   if (parsed.success) return parsed.data
   throw new Problems(
     parsed.error.issues.map(
-      (i) => `${file}: ${i.path.join(".")}: ${i.message}`,
+      (i) => `${file}: ${i.path.join(".") || "(root)"}: ${i.message}`,
     ),
   )
 }
@@ -159,11 +161,11 @@ function plan(
 ): number {
   const config = checkedConfig(root)
   const { job, bp } = findJob(config, jobName)
-  const repos = readJson<Repo[]>(reposFile).map((r) => ({
+  const repos = readChecked(z.array(RepoSchema), reposFile).map((r) => ({
     ...r,
     override: config.repos[r.name],
   }))
-  const state = stateFile ? readJson<JobState>(stateFile) : undefined
+  const state = stateFile ? readChecked(JobStateSchema, stateFile) : undefined
   const members = resolveFleet(config.fleets[job.fleet], repos)
   const result = planJob(job, members, config.policy, state)
 

@@ -1,11 +1,16 @@
+import { z } from "zod"
 import type { Fleet, RepoOverride } from "../config/schema"
 
+/** A repo as `--repos` lists it. Extra fields, as GitHub's API has, are fine. */
+export const RepoSchema = z.object({
+  name: z.string().min(1),
+  topics: z.array(z.string()).default([]),
+  language: z.string().nullish(),
+  archived: z.boolean().optional(),
+})
+
 /** What the engine knows about a repo the app is installed on. */
-export interface Repo {
-  name: string
-  topics: string[]
-  language?: string | null
-  archived?: boolean
+export interface Repo extends z.infer<typeof RepoSchema> {
   /** The repo's entry under `repos:` in fleets.yml, if any. */
   override?: RepoOverride
 }
