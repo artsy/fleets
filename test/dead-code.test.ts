@@ -129,6 +129,24 @@ describe("dead-code: remove.sh", () => {
   })
 })
 
+describe("dead-code: remove.sh, nothing to remove", () => {
+  it("says so", () => {
+    const dir = repo(base)
+    // A stand-in npx, so knip runs and changes nothing.
+    const bin = fs.mkdtempSync(path.join(os.tmpdir(), "fleets-npx-"))
+    fs.writeFileSync(path.join(bin, "npx"), "#!/bin/sh\n", { mode: 0o755 })
+    const r = spawnSync("bash", [path.join(DIR, "remove.sh")], {
+      cwd: dir,
+      encoding: "utf8",
+      env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+    })
+    expect(r.status).toBe(0)
+    expect(
+      fs.readFileSync(path.join(dir, ".fleets/skip.md"), "utf8"),
+    ).toContain("nothing to remove")
+  })
+})
+
 describe("dead-code: verify-and-restore.sh", () => {
   // A fake type-check that prints tsc's error format, without TypeScript.
   const withTypecheck = (script: string) =>

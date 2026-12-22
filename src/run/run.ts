@@ -233,6 +233,9 @@ export function runJob(options: RunOptions): RunResult {
         if (why) throw new Stop("no_change", `nothing to do: ${why}`)
         continue
       }
+      // It failed, so its note doesn't count. Left there, it would look like
+      // the agent's.
+      fs.rmSync(path.join(work, WORK_DIR, "skip.md"), { force: true })
       const used = retried.get(i) ?? 0
       if (lastAgent !== -1 && used < (step.retry_agent ?? 0)) {
         // The agent gets the failure, then every check after it runs again.
